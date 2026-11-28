@@ -1816,11 +1816,20 @@ function buildLine(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
   const spr=plane(TX.spruce,150,8,{alpha:true,order:-20});spr.position.set(cx,3.6,-16);scene.add(spr);
   const field=plane(TX.field,w+60,30,{order:-12});field.rotation.x=-Math.PI/2;field.position.set(cx,-0.02,-4);scene.add(field);
   const track=plane(TX.track,w+60,1.8,{order:-10});track.rotation.x=-Math.PI/2;track.position.set(cx,0.01,0);scene.add(track);
-  for(let x=a.x0-20;x<a.x1+20;x+=15){put(TX.pole,100,100,1400,x,0,-4.5);}
+  const telegraph=new THREE.Group();scene.add(telegraph);
+  for(let x=a.x0-20;x<a.x1+20;x+=15){telegraph.add(put(TX.pole,100,100,1400,x,0,-4.5));}
   const wm=new THREE.LineBasicMaterial({color:col(mix(P.ink,P.skyBot,0.3))});
-  for(const y of [12.6,12.2]){const pts=[];for(let x=a.x0-20;x<a.x1+20;x+=15){for(let u=0;u<=1;u+=0.1)pts.push(new THREE.Vector3(x+15*u,y-0.4*4*u*(1-u),-4.52));}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm));}
+  for(const y of [12.6,12.2]){const pts=[];for(let x=a.x0-20;x<a.x1+20;x+=15){for(let u=0;u<=1;u+=0.1)pts.push(new THREE.Vector3(x+15*u,y-0.4*4*u*(1-u),-4.52));}telegraph.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm));}
   // the train, built facing right; its origin at the back of the last coach, on the rail
   const g=new THREE.Group();g.visible=false;scene.add(g);const C={g,x:a.x0,v:0,d:0,wheels:[],puffs:[],emit:0};W.trainOut=C;
+  // The reader can stay in the tracking shot indefinitely. Move the repeating set past the train.
+  C.scrollScenery=distance=>{
+    for(const layer of [country,spr,field,track]){
+      const tex=layer.material.map;
+      tex.offset.x=(distance*tex.repeat.x/layer.geometry.parameters.width)%1;
+    }
+    telegraph.position.x=-(distance%15);
+  };
   const add=(tex,ax,ay,x,y,z,o)=>{const s=S(tex,100,ax,ay,o);s.position.set(x,y,z);g.add(s);return s;};
   add(TX.coachOut,0,340,0,0.18,0);add(TX.coachOut,0,340,10.2,0.18,0);add(TX.tender,0,280,20.4,0.18,0);add(TX.loco,0,420,24.5,0.18,0);
   const wheel=(tex,px,x,r)=>{const s=S(tex,100,px/2,px/2);s.position.set(x,0.18+r,0.05);s.scale.setScalar(r/(px/200));s.mat.color.setScalar(0.55);g.add(s);C.wheels.push({s,r,x});};
@@ -1830,11 +1839,14 @@ function buildLine(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
   const lamp=S(TX.glow,256/5,128,128,{add:true,fog:false,opacity:0.95});lamp.position.set(24.5+6.7,0.18+3.06,0.1);g.add(lamp);W.gas.push(lamp);
   for(let x=1;x<20;x+=2.4){const wg=S(TX.glow,256/2.2,128,128,{add:true,fog:false,opacity:0.3});wg.position.set(x,2.3,0.08);g.add(wg);}
   for(let i=0;i<28;i++){const p=haze(S(TX.puff,90,64,64));p.visible=false;scene.add(p);C.puffs.push({s:p,age:9});}}
-function lineTick(dt){const C=W.trainOut;if(!C||!C.g.visible)return;C.x+=C.v*dt;C.d+=C.v*dt;C.g.position.set(C.x,0,0);
+function lineTick(dt){const C=W.trainOut;if(!C||!C.g.visible)return;
+  const travel=C.v*dt;C.d+=travel;
+  if(CUT.follow)C.scrollScenery(C.d);else C.x+=travel;
+  C.g.position.set(C.x,0,0);
   for(const w of C.wheels)w.s.rotation.z=-C.d/w.r;
   const a=-C.d/0.8,pin=x=>new THREE.Vector3(x+0.42*Math.cos(a),0.98+0.42*Math.sin(a),0.12),pa=C.rod.geometry.attributes.position,p0=pin(26.6),p1=pin(28.2);pa.setXYZ(0,p0.x,p0.y,p0.z);pa.setXYZ(1,p1.x,p1.y,p1.z);pa.needsUpdate=true;
   C.emit-=dt;if(C.emit<=0){C.emit=0.11;const p=C.puffs.reduce((o,q)=>q.age>o.age?q:o);p.age=0;p.s.visible=true;p.s.position.set(C.x+24.5+6.1,4.2,0.02);p.v=[rr(-0.4,0.3),rr(1.6,2.3)];}
-  for(const p of C.puffs){if(!p.s.visible)continue;p.age+=dt;if(p.age>3.6){p.s.visible=false;continue;}const u=p.age/3.6;p.v[1]*=1-0.9*dt;p.s.position.x+=p.v[0]*dt;p.s.position.y+=p.v[1]*dt;
+  for(const p of C.puffs){if(!p.s.visible)continue;p.age+=dt;if(p.age>3.6){p.s.visible=false;continue;}const u=p.age/3.6;p.v[1]*=1-0.9*dt;p.s.position.x+=p.v[0]*dt-(CUT.follow?travel:0);p.s.position.y+=p.v[1]*dt;
     p.s.scale.setScalar(0.7+u*2.8);p.s.mat.opacity=0.85*(1-u);p.s.quaternion.copy(camera.quaternion);}}
 
 /* ================= THE OPENING =================
@@ -1855,7 +1867,7 @@ async function runOpening(){
   const C=W.cabS,O=window.STORY.opening,TR=W.trainOut;
   try{
     // outside: the evening train crosses the dark country. The camera rides alongside, then lets it go by.
-    await cutFade(()=>{enterArea('line');CUT.hideMe=true;Object.assign(TR,{x:438,v:6.4,d:0,emit:0});TR.g.visible=true;CUT.line=true;CUT.follow=true;
+    await cutFade(()=>{enterArea('line');CUT.hideMe=true;Object.assign(TR,{x:(AREA.x0+AREA.x1)/2-26,v:6.4,d:0,emit:0});TR.g.position.set(TR.x,0,0);TR.scrollScenery(0);TR.g.visible=true;CUT.line=true;CUT.follow=true;
       const x=TR.x+26;ME.x=x;ME.z=0;CUT.cam={pos:[x,3.3,15.5],look:[x,2.1,-2],k:40};camPos.set(...CUT.cam.pos);camLook.set(...CUT.cam.look);applyTime();});
     await cutWait(1.2);
     await cutSay(O.line);
