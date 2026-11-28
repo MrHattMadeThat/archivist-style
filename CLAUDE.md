@@ -47,8 +47,8 @@ Read `README.md` first. This file is for agents working in the repo.
   `area`. `interact()` routes them. The prompt bubble is clickable (for touch).
 - **Mr. Harrow** (invented Curator): a standing rig (body, head, eyes, gesturing arm), same cel style. He stands in
   his office, or beside your desk during case 1 (`STORY.stages[...].harrow`). His collision box moves with him.
-- **Story state** is saved in localStorage `archivist:save-v1`: stage, boxes fetched (`have`), papers carried, desk
-  progress per case. Only **New game** on the start menu clears it (see below); `?fresh` is gone.
+- **Story state** is saved in localStorage keys `archivist:slot-1` through `archivist:slot-3`: stage, boxes fetched
+  (`have`), papers carried, and desk progress per case. File 1 reads the old `archivist:save-v1` until its first slot write.
 - While the desk or a shelf is open, `document.body.dataset.overlay` is set: the world ignores keys and pointer, and
   skips rendering while the (opaque) desk is up.
 - The desk's content is in `js/desk/cases.js` and `js/desk/sources.js`. Word every task with `docs/WRITING_TASKS.md`
@@ -197,16 +197,14 @@ Read `README.md` first. This file is for agents working in the repo.
 
 ## Start menu and pause menu (2026-11-26)
 
-- **User's rule: no Start over button in the game window.** The only way to begin again is **New game** on the start
-  menu (`#title`). With a save (or after playing this visit) New game asks first, then clears the save, sets
-  sessionStorage `archivist:begin` and reloads; that flag skips the start menu once so the new game starts straight away.
-- The start menu shows on every load: **Continue** (with the current To do) when there is a save, and **New game**.
+- The start menu (`#title`) shows three save files. Choose **Continue** on an occupied file or **New game** on an empty
+  one. **Start over** is available from the start menu and asks before replacing progress. Each occupied file offers a
+  JSON download. Importing a backup into an occupied file also asks before replacing it.
 - **Pause**: the button (top right; the dialogue box covered it at the bottom) or **Esc** in the world, including during
   dialogue. Esc with a catalogue card open still closes the card. `#pausemenu` is a `<dialog>`: Resume (Esc also
-  resumes) and Main menu. It never erases anything. No pause inside the desk or stacks (Esc closes those).
+  resumes), Download save, Options and Main menu. Esc closes the desk or stacks.
 - `paused()` (title up or pause open) stops `frame()` entirely: no stepping, no animation, keys ignored.
-- Testing: clear `localStorage['archivist:save-v1']` for a fresh game, and set `sessionStorage['archivist:begin']='1'`
-  before a reload to skip the start menu.
+- Testing: use an empty save file, or choose **Start over** on the file used for testing.
 
 ## Chapters 2 and 3, and new task types (2026-11-27)
 
@@ -282,7 +280,7 @@ Read `README.md` first. This file is for agents working in the repo.
 - **The newspaper** (`js/desk/paper.js`, `Activities.paper()`): the real Standard of 18 May 1910, set in type (with
   `UnifrakturMaguntia` and `Oswald` from Google Fonts) and as the scan in `sources/`, comet stories marked.
 - **Town catalogue cards** (`TOWN_CARDS`, pushed into `EXHIBITS` with `area`, `place` and `head: 'Your index card'`).
-- A saved game starts where its stage happens (`START` in `boot`). The bed only works at stage `sleep`; the desk at a
+- A saved game resumes at its story checkpoint (`START` near `loadSaveFile`). The bed only works at stage `sleep`; the desk at a
   stage with no case can play `STORY.deskEvent` (the stuck drawer).
 - Fixed in passing: on Union Street a comment had swallowed the line that puts up the telegraph poles.
 - Verified in the browser at 1366 × 650 (2026-11-27): the whole path from a new game to chapter 2, no errors. Not

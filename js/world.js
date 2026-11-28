@@ -1546,10 +1546,13 @@ function renderCat(){ui.count.textContent=`${seen.size}/${EXHIBITS.length} exami
 /* ================= STORY: the first evening at work =================
    The stages, their objectives and every line people say are in js/story.js (window.STORY). This part runs them:
    talking, the doors, the desk and the shelves move the story on. Saved in localStorage. */
-const SAVE_KEY='archivist:save-v1';
-const newGame=()=>({v:1,stage:'arrive',have:[],carrying:[],desk:{}});
-let G=(()=>{try{return Object.assign(newGame(),JSON.parse(localStorage.getItem(SAVE_KEY))||{});}catch(e){return newGame();}})();
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));}catch(e){}}
+const saves=window.ArchivistSaves;
+let G=saves.newGame(),activeSlot=null,activeRaw=null,saveError='';
+function persist(){
+  if(activeSlot===null)return;
+  try{activeRaw=saves.write(activeSlot,G,activeRaw);saveError='';}
+  catch(e){saveError=e.name==='Error'?e.message:'Browser autosave failed. Download a backup from the pause menu.';}
+}
 const STAGE=()=>window.STORY.stages[G.stage]||{};
 const busy=()=>!!(cardOpen||DLG.open||FADE.on||document.body.dataset.overlay||CUT.on);
 function setStage(s){G.stage=s;persist();placeHarrow();placeCast();applyTime();renderObj();}
@@ -2118,7 +2121,7 @@ function titleTick(dt){TITLE.t+=dt;const t=TITLE.t%TITLE.loop,c=titleCam(t);camP
   // the loop starts again behind a quick fade
   ui.fade.classList.toggle('on',TITLE.t>1&&(t>TITLE.loop-0.5||t<0.25));}
 /* the menus: the arrow keys move through the buttons; the pointing hand follows; a soft click on each move */
-function menuButtons(root){return[...root.querySelectorAll('.menu:not([hidden]) button')].filter(b=>b.offsetParent&&!b.closest('[hidden]'));}
+function menuButtons(root){return[...root.querySelectorAll('.menu:not([hidden]) button:not(:disabled)')].filter(b=>b.offsetParent&&!b.closest('[hidden]'));}
 function setupMenuHands(){
   const hands=[[titleScreen,window.HAND.make(titleScreen,'menu',58),52],[pauseMenu,window.HAND.make(pauseMenu,'menu',44),34]];
   for(const[root,hand,dx] of hands){
@@ -2129,35 +2132,146 @@ function setupMenuHands(){
     root.addEventListener('pointerover',e=>{const b=e.target.closest('.menu button');if(b&&document.activeElement!==b){b.focus({preventScroll:true});point(b);}});
     root.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=menuButtons(root);if(!bs.length)return;e.preventDefault();
       const i=bs.indexOf(document.activeElement),n=e.key==='ArrowDown'?(i+1)%bs.length:(i-1+bs.length)%bs.length;bs[i<0?0:n].focus();point(bs[i<0?0:n]);});}}
-/* ---------- start menu and pause menu ----------
-   New game on the start menu is the only way to begin again; the pause menu never erases anything.
-   A new game over an old one clears the save and reloads, then skips the start menu once (BEGIN_KEY). */
-const BEGIN_KEY='archivist:begin';let playedThisVisit=false;
+/* ---------- start menu and pause menu ---------- */
+const $=id=>document.getElementById(id);
 const objText=()=>{const st=STAGE();return typeof st.obj==='function'?st.obj(AREA.id):st.obj||'';};
-const hasSave=()=>{try{return localStorage.getItem(SAVE_KEY)!==null;}catch(e){return false;}};
-const menuBtn=()=>document.getElementById('menubtn');
+const menuBtn=()=>$('menubtn');
 function haltPlayer(){stopWalking();drag.on=false;}
 function showTitle(){
-  document.getElementById('newgame').textContent='New game';
+  // Reloading during the opening releases its pending dialogue and animation callbacks.
+  if(CUT.on){location.reload();return;}
   haltPlayer();if(pauseMenu.open)pauseMenu.close();
-  const can=playedThisVisit||hasSave(),cont=document.getElementById('continue');
-  cont.hidden=!can;document.getElementById('newgame').classList.toggle('big',!can);document.getElementById('continue-where').textContent=can&&objText()?'To do: '+objText():'';
-  document.getElementById('titlemenu').hidden=false;document.getElementById('titleconfirm').hidden=true;document.getElementById('credits').hidden=true;titleScreen.classList.remove('reading');
-  menuBtn().hidden=true;enterTitle();titleScreen.hidden=false;(can?cont:document.getElementById('newgame')).focus();titleScreen.pointHand?.();}
-function startPlay(){leaveTitle();titleScreen.hidden=true;menuBtn().hidden=false;playedThisVisit=true;last=performance.now();vp.focus({preventScroll:true});
+  $('titlemenu').hidden=false;$('titleconfirm').hidden=true;$('credits').hidden=true;titleScreen.classList.remove('reading');
+  menuBtn().hidden=true;enterTitle();titleScreen.hidden=false;renderSaveFiles();
+  focusSaveFile(activeSlot||1);}
+function startPlay(){titleScreen.hidden=true;menuBtn().hidden=false;last=performance.now();vp.focus({preventScroll:true});
   if(G.stage==='arrive'&&!G.opening&&!CUT.on)runOpening();}// a new game opens on the train
+const START={home1:['street',F72_DOOR,-3.2],hanlon1:['lodgings',405,2.6],sleep:['lodgings',405,2.6],breakfast:['lodgings',414.4,-1.4],comet:['square',317.6,2.2]};
+function loadSaveFile(slot,entry,raw){
+  leaveTitle();
+  if(activeSlot!==slot||activeRaw!==raw){
+    MuseumAudio.stopVoice();
+    Object.assign(DLG,{open:false,lines:[],i:0,reply:null,end:null,who:null});
+    ui.dlg.hidden=true;cardOpen=null;ui.wrap.hidden=true;
+    G=entry.game;activeSlot=slot;activeRaw=raw;saveError='';
+    seen.clear();renderCat();
+    const [area,x,z]=START[G.stage]||(G.stage==='arrive'?['street',183.5,-3.4]:['museum',-6.8,2.6]);
+    enterArea(area);Object.assign(ME,{x,z,view:{mode:G.stage==='arrive'?'side':'front',facing:1},flip:null,dist:0,amp:0});
+    placeHarrow();placeCast();applyTime();renderObj();snapCamera();
+  }
+  startPlay();
+}
+function focusSaveFile(slot){
+  ($(`save-file-${slot}`)||$('title-options')).focus();titleScreen.pointHand?.();
+}
+function fileObjective(game){
+  if(game.stage==='arrive'&&!game.opening)return 'Board the train to Saint John.';
+  const objective=window.STORY.stages[game.stage].obj;
+  return typeof objective==='function'?objective(START[game.stage]?.[0]||(game.stage==='arrive'?'street':'museum')):objective;
+}
+let confirmSave=null,importTarget=null;
+function renderSaveFiles(message=saveError){
+  const list=$('save-files');list.replaceChildren();
+  const button=(label,action)=>{
+    const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
+  };
+  for(const slot of saves.slots){
+    const row=document.createElement('li'),details=document.createElement('p'),actions=document.createElement('div');
+    const name=`File ${slot}`;
+    let data;
+    try{data=saves.read(slot);}
+    catch{message='Browser storage is unavailable. Enable it to use save files.';break;}
+    const {entry,raw}=data;
+    const inMemory=activeSlot===slot&&activeRaw===raw;
+    const main=button(`${name} · ${entry?'Continue':raw===null?'New game':'Unreadable'}`,()=>{
+      if(entry)openSaveFile(slot,data);
+      else replaceSaveFile(slot,data);
+    });
+    if(raw!==null&&!entry)main.setAttribute('aria-label',`${name} is unreadable. Start a new game.`);
+    main.id=`save-file-${slot}`;main.className='save-main';
+    details.id=`save-details-${slot}`;main.setAttribute('aria-describedby',details.id);
+    const game=inMemory?G:entry?.game;
+    details.textContent=game?fileObjective(game):raw===null?'Empty':'Import a backup or start a new game.';
+    if(entry?.savedAt){
+      const time=document.createElement('time');
+      time.dateTime=entry.savedAt;time.textContent=new Date(entry.savedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+      details.append(' · ',time);
+    }
+    const addAction=(label,action)=>{
+      const control=button(label,action);control.setAttribute('aria-label',`${label} for ${name}`);actions.append(control);
+    };
+    actions.className='save-actions';
+    if(game)addAction('Download save',()=>{
+      saves.download(slot,inMemory?{game:G,savedAt:entry?.savedAt??null}:entry);
+      $('save-status').textContent=`Downloading ${name}.`;
+    });
+    addAction('Import save',()=>{importTarget={slot,data};$('save-import').click();});
+    if(entry)addAction('Start over',()=>replaceSaveFile(slot,data));
+    row.append(main,details,actions);list.append(row);
+  }
+  $('save-status').textContent=message;
+}
+function saveActionFailed(slot,error){
+  renderSaveFiles(error.name==='Error'?error.message:'Browser storage could not save this file.');
+  focusSaveFile(slot);
+}
+function openSaveFile(slot,{raw,entry}){
+  try{
+    if(saves.read(slot).raw!==raw)throw new Error('This file changed in another tab. Select it again.');
+    loadSaveFile(slot,entry,raw);
+  }catch(e){saveActionFailed(slot,e);}
+}
+function replaceSaveFile(slot,{raw},entry){
+  const importing=!!entry;
+  function commit(){
+    try{
+      const game=entry?.game||saves.newGame();
+      const written=saves.write(slot,game,raw);
+      if(!importing){loadSaveFile(slot,{game},written);return;}
+      if(slot===activeSlot){activeSlot=null;activeRaw=null;saveError='';}
+      renderSaveFiles(`Imported into File ${slot}.`);focusSaveFile(slot);
+    }catch(e){saveActionFailed(slot,e);}
+  }
+  if(raw===null){commit();return;}
+  $('save-confirm-text').textContent=importing
+    ?`Replace File ${slot} with the imported save?`
+    :`Start a new game in File ${slot}? This erases the progress in that file.`;
+  $('save-confirm-yes').textContent=importing?'Replace file':'Start over';
+  confirmSave={slot,commit};$('titlemenu').hidden=true;$('titleconfirm').hidden=false;$('save-confirm-no').focus();
+}
+function closeSaveConfirm(){
+  const pending=confirmSave;confirmSave=null;
+  $('titleconfirm').hidden=true;$('titlemenu').hidden=false;return pending;
+}
 function openPause(){
-  if(paused()||document.body.dataset.overlay)return;haltPlayer();
-  const t=objText();document.getElementById('pause-obj').innerHTML=t?'<b>To do</b>'+esc(t):'';
-  pauseMenu.showModal();document.getElementById('resume').focus();pauseMenu.pointHand?.();}
+  if(paused()||FADE.on||document.body.dataset.overlay)return;haltPlayer();
+  const t=objText();$('pause-obj').innerHTML=t?'<b>To do</b>'+esc(t):'';
+  $('pause-download').hidden=activeSlot===null;
+  $('pause-save-status').textContent=saveError||(activeSlot===null?'':`Progress autosaves to File ${activeSlot} in this browser.`);
+  pauseMenu.showModal();$('resume').focus();pauseMenu.pointHand?.();}
 function setupMenus(){
-  const $=id=>document.getElementById(id);
-  $('continue').onclick=startPlay;
-  $('newgame').onclick=()=>{
-    if(!playedThisVisit&&!hasSave())return startPlay();
-    $('titlemenu').hidden=true;$('titleconfirm').hidden=false;$('newgame-no').focus();};
-  $('newgame-no').onclick=()=>{$('titleconfirm').hidden=true;$('titlemenu').hidden=false;$('newgame').focus();};
-  $('newgame-yes').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);sessionStorage.setItem(BEGIN_KEY,'1');}catch(e){}location.reload();};
+  $('save-confirm-no').onclick=()=>focusSaveFile(closeSaveConfirm().slot);
+  $('save-confirm-yes').onclick=()=>closeSaveConfirm().commit();
+  const input=$('save-import');
+  input.onchange=async()=>{
+    const file=input.files[0],target=importTarget;input.value='';
+    if(!file||!target)return;
+    try{
+      if(file.size>1024*1024)throw new Error('This file is too large to be an Archivist save.');
+      const raw=await file.text();
+      if(target!==importTarget||titleScreen.hidden||$('titlemenu').hidden)return;
+      let entry;
+      try{entry=saves.parse(raw);}
+      catch(e){throw new Error(e instanceof SyntaxError?'Choose a valid Archivist save file.':e.message);}
+      replaceSaveFile(target.slot,target.data,entry);
+    }catch(e){
+      if(target===importTarget&&!titleScreen.hidden&&!$('titlemenu').hidden)saveActionFailed(target.slot,e);
+    }
+  };
+  $('pause-download').onclick=()=>{
+    saves.download(activeSlot,{game:G,savedAt:new Date().toISOString()});
+    $('pause-save-status').textContent=`Downloading File ${activeSlot}.`;
+  };
   menuBtn().onclick=openPause;$('skipbtn').onclick=e=>{e.stopPropagation();skipOpening();};
   $('to-title').onclick=showTitle;
   const opts=$('options');let optFrom=null;
@@ -2166,7 +2280,7 @@ function setupMenus(){
   opts.addEventListener('close',()=>{optFrom?.focus();(pauseMenu.open?pauseMenu:titleScreen).pointHand?.();});
   $('title-credits').onclick=()=>{$('titlemenu').hidden=true;$('credits').hidden=false;titleScreen.classList.add('reading');$('credits-back').focus();titleScreen.pointHand?.();};
   $('credits-back').onclick=()=>{$('credits').hidden=true;$('titlemenu').hidden=false;titleScreen.classList.remove('reading');$('title-credits').focus();titleScreen.pointHand?.();};
-  titleScreen.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('credits').hidden)$('credits-back').click();else if(!$('titleconfirm').hidden)$('newgame-no').click();});
+  titleScreen.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('credits').hidden)$('credits-back').click();else if(!$('titleconfirm').hidden)$('save-confirm-no').click();});
   setupMenuHands();
   pauseMenu.addEventListener('close',()=>{last=performance.now();if(titleScreen.hidden)vp.focus({preventScroll:true});});}
 async function boot(){
@@ -2177,18 +2291,9 @@ async function boot(){
   ui.marker=window.HAND.make(vp,'quest',130);
   setupMenus();
   document.getElementById('loading').hidden=true;
-  if(G.stage==='arrive'){enterArea('street');ME.x=183.5;ME.z=-3.4;ME.view={mode:'side',facing:1};}// a new game starts outside
-  const START={home1:['street',F72_DOOR,-3.2],hanlon1:['lodgings',405,2.6],sleep:['lodgings',405,2.6],breakfast:['lodgings',414.4,-1.4],comet:['square',317.6,2.2]};
-  if(START[G.stage]){const[a,x,z]=START[G.stage];enterArea(a);ME.x=x;ME.z=z;ME.view={mode:'front',facing:1};}
   applyTime();
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
-  if(sessionStorage.getItem(BEGIN_KEY)){
-    sessionStorage.removeItem(BEGIN_KEY);
-    // The reload cleared browser audio activation. Board from a gesture in this document.
-    const board=document.getElementById('newgame');
-    board.textContent='Board the train';board.focus();
-  }
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
     night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
