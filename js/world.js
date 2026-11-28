@@ -1330,8 +1330,18 @@ function build(){
   TX.sconce=T(140,210,drawSconce,{border:4});TX.glow=T(256,256,drawGlow,{border:0,grain:false});TX.moth=T(120,90,drawMoth,{border:4});TX.blob=T(128,64,drawBlob,{border:0,grain:false});
 
   /* every area: floor, cut face, walls, partitions, gas light */
-  W.gas=[];W.skies=[];W.moons=[];
-  for(const a of Object.values(AREAS)){const w=a.x1-a.x0,cx=(a.x0+a.x1)/2;if(a.outdoor){const n0=W.gas.length;({train:buildTrain,street:buildStreet,square:buildSquare,line:buildLine})[a.id](a);for(let i=n0;i<W.gas.length;i++)W.gas[i].outdoor=true;continue;}
+  W.gas=[];W.skies=[];W.moons=[];W.outdoorSets={};
+  for(const a of Object.values(AREAS)){const w=a.x1-a.x0,cx=(a.x0+a.x1)/2;
+    if(a.outdoor){
+      const firstObject=scene.children.length,n0=W.gas.length;
+      ({train:buildTrain,street:buildStreet,square:buildSquare,line:buildLine})[a.id](a);
+      // Backdrops and track extend past their area's bounds. Show them only in their own scene.
+      const set=new THREE.Group();
+      set.add(...scene.children.slice(firstObject));
+      scene.add(set);W.outdoorSets[a.id]=set;set.visible=a===AREA;
+      for(let i=n0;i<W.gas.length;i++)W.gas[i].outdoor=true;
+      continue;
+    }
     const fl=plane(a.id==='basement'?TX.stoneFloor:TX.floor,w,10,{order:-10});fl.rotation.x=-Math.PI/2;fl.position.x=cx;scene.add(fl);
     const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
     for(const r of a.rooms){const wl=plane(r.wallTex,10,6.5,{});wl.position.set((r.x0+r.x1)/2,3.25,-5);scene.add(wl);
@@ -1558,6 +1568,7 @@ const CAM0={h:4.8,back:10.6,look:2.3,ahead:1.9,m:3.8},CAMV=()=>AREA.cam||CAM0;
 const camX=x=>clamp(x,AREA.x0+CAMV().m,AREA.x1-CAMV().m);
 function snapCamera(){const c=CAMV();camPos.set(camX(ME.x),c.h,ME.z+c.back);camLook.set(camX(ME.x),c.look,ME.z-c.ahead);}
 function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pending=null;
+  for(const [areaId,set] of Object.entries(W.outdoorSets))set.visible=areaId===id;
   applyTime();renderObj();}
 const FADE={on:false};
 function fade(mid,done){FADE.on=true;ui.fade.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{ui.fade.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done();},160);},80);},170);}
