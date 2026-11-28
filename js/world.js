@@ -2100,7 +2100,8 @@ function buildTitle(){
   const c=S(TX.comet,58,792,96,{add:true,fog:false,opacity:0.9});c.position.set(219,14.5,-24);c.rotation.z=-0.26;c.visible=false;scene.add(c);W.titleComet=c;
   W.titleFog=[];for(let i=0;i<8;i++){const s=haze(S(TX.puff,26,64,64,{opacity:0.16}));s.position.set(rr(164,236),rr(0.6,1.8),rr(-1.5,4));s.scale.setScalar(rr(3,5.5));s.visible=false;scene.add(s);W.titleFog.push({s,v:rr(0.25,0.6)});}}
 function enterTitle(){if(TITLE.on)return;TITLE.on=true;TITLE.saved={area:AREA.id,x:ME.x,z:ME.z,view:ME.view};TITLE.t=0;TITLE.cabAt=7;TITLE.walkAt=2.5;
-  enterArea('street');document.body.classList.add('at-title');W.titleComet.visible=true;for(const f of W.titleFog)f.s.visible=true;
+  enterArea('street');document.body.classList.add('at-title');RIG.root.visible=RIG.shadow.visible=false;// (pose() doesn't run on the title)
+  W.titleComet.visible=true;for(const f of W.titleFog)f.s.visible=true;
   const c=titleCam(0);camPos.set(...c.pos);camLook.set(...c.look);applyTime();}
 function leaveTitle(){if(!TITLE.on)return;TITLE.on=false;document.body.classList.remove('at-title');ui.fade.classList.remove('on');
   W.titleComet.visible=false;for(const f of W.titleFog)f.s.visible=false;
@@ -2126,10 +2127,10 @@ function setupMenuHands(){
   const hands=[[titleScreen,window.HAND.make(titleScreen,'menu',58),52],[pauseMenu,window.HAND.make(pauseMenu,'menu',44),34]];
   for(const[root,hand,dx] of hands){
     // (the hand is position: fixed, and neither the title nor the dialog is transformed, so screen coordinates work)
-    const point=b=>{if(!b||!b.closest('.menu')||!b.getClientRects().length)return hand.hide();const r=b.getBoundingClientRect();hand.at(r.left+dx,r.top+Math.min(r.height/2,21),'right');};
+    const point=b=>{if(!b||!b.closest('.menu')||b.closest('.nohand')||!b.getClientRects().length)return hand.hide();const r=b.getBoundingClientRect();hand.at(r.left+dx,r.top+Math.min(r.height/2,21),'right');};
     root.pointHand=()=>point(document.activeElement);
     root.addEventListener('focusin',e=>{point(e.target.closest('.menu button'));MuseumAudio.play('wood_1',0.14,1.35);});
-    root.addEventListener('pointerover',e=>{const b=e.target.closest('.menu button');if(b&&document.activeElement!==b){b.focus({preventScroll:true});point(b);}});
+    root.addEventListener('pointerover',e=>{const b=e.target.closest('.menu button');if(b&&!b.closest('.nohand')&&document.activeElement!==b){b.focus({preventScroll:true});point(b);}});
     root.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=menuButtons(root);if(!bs.length)return;e.preventDefault();
       const i=bs.indexOf(document.activeElement),n=e.key==='ArrowDown'?(i+1)%bs.length:(i-1+bs.length)%bs.length;bs[i<0?0:n].focus();point(bs[i<0?0:n]);});}}
 /* ---------- start menu and pause menu ---------- */
@@ -2137,18 +2138,27 @@ const $=id=>document.getElementById(id);
 const objText=()=>{const st=STAGE();return typeof st.obj==='function'?st.obj(AREA.id):st.obj||'';};
 const menuBtn=()=>$('menubtn');
 function haltPlayer(){stopWalking();drag.on=false;}
+/* The title screen shows one view at a time (#title's data-view): 'main' (the menu on the left), or a sheet in the
+   middle: 'files' (the three save files, to load or to start a new game in), 'confirm', 'credits', 'sources'. */
+const TITLE_VIEWS={main:'titlemain',files:'files',confirm:'titleconfirm',credits:'credits',sources:'sources'};
+function titleView(v,focus){
+  for(const[k,id] of Object.entries(TITLE_VIEWS))$(id).hidden=k!==v;
+  titleScreen.dataset.view=v;
+  const el=focus||{main:()=>$('title-continue').hidden?$('title-new'):$('title-continue'),files:()=>titleScreen.querySelector('.fc-go'),
+    confirm:()=>$('save-confirm-no'),credits:()=>$('credits-back'),sources:()=>$('sources-back')}[v]();
+  if(v==='credits'||v==='sources')$(TITLE_VIEWS[v]).scrollTop=0;
+  el?.focus({preventScroll:true});titleScreen.pointHand?.();}
 function showTitle(){
   // Reloading during the opening releases its pending dialogue and animation callbacks.
   if(CUT.on){location.reload();return;}
-  haltPlayer();if(pauseMenu.open)pauseMenu.close();
-  $('titlemenu').hidden=false;$('titleconfirm').hidden=true;$('credits').hidden=true;titleScreen.classList.remove('reading');
-  menuBtn().hidden=true;enterTitle();titleScreen.hidden=false;renderSaveFiles();
-  focusSaveFile(activeSlot||1);}
+  haltPlayer();if(pauseMenu.open)pauseMenu.close();confirmSave=null;
+  menuBtn().hidden=true;enterTitle();titleScreen.hidden=false;
+  renderMain();titleView('main');}
 function startPlay(){titleScreen.hidden=true;menuBtn().hidden=false;last=performance.now();vp.focus({preventScroll:true});
   if(G.stage==='arrive'&&!G.opening&&!CUT.on)runOpening();}// a new game opens on the train
 const START={home1:['street',F72_DOOR,-3.2],hanlon1:['lodgings',405,2.6],sleep:['lodgings',405,2.6],breakfast:['lodgings',414.4,-1.4],comet:['square',317.6,2.2]};
 function loadSaveFile(slot,entry,raw){
-  leaveTitle();
+  leaveTitle();saves.setLastUsed(slot);
   if(activeSlot!==slot||activeRaw!==raw){
     MuseumAudio.stopVoice();
     Object.assign(DLG,{open:false,lines:[],i:0,reply:null,end:null,who:null});
@@ -2161,59 +2171,89 @@ function loadSaveFile(slot,entry,raw){
   }
   startPlay();
 }
-function focusSaveFile(slot){
-  ($(`save-file-${slot}`)||$('title-options')).focus();titleScreen.pointHand?.();
-}
 function fileObjective(game){
   if(game.stage==='arrive'&&!game.opening)return 'Board the train to Saint John.';
   const objective=window.STORY.stages[game.stage].obj;
   return typeof objective==='function'?objective(START[game.stage]?.[0]||(game.stage==='arrive'?'street':'museum')):objective;
 }
-let confirmSave=null,importTarget=null;
-function renderSaveFiles(message=saveError){
+// which chapter a save is in, from the order of the stages in js/story.js
+function chapterOf(game){
+  const order=Object.keys(window.STORY.stages),i=order.indexOf(game.stage);
+  if(game.stage==='free')return['The end, for now','The museum is yours'];
+  if(i>=order.indexOf('fetch5'))return['Chapter 3','The ruins that drew a border'];
+  if(i>=order.indexOf('fetch4'))return['Chapter 2','Two accounts'];
+  return['Chapter 1','The new archivist'];
+}
+const STORAGE_OFF='Browser storage is turned off, so the game can’t save. Turn it on to play.';
+function readFiles(){return saves.slots.map(slot=>({slot,data:saves.read(slot)}));}// throws if storage is off
+// the game in a file: the one in memory if you just came from it (it may be newer than the stored copy)
+const gameIn=(slot,{entry,raw})=>activeSlot===slot&&activeRaw===raw?G:entry?.game;
+let confirmSave=null,importTarget=null,continueFile=null,filesMode='load';
+/* the main menu: Continue (the file played last) · New game · Load game · Options · Credits · Sources */
+function renderMain(message=saveError){
+  let files=null;
+  try{files=readFiles();}catch{message=STORAGE_OFF;}
+  const live=(files||[]).filter(f=>f.data.entry),last=saves.lastUsed();
+  continueFile=live.find(f=>f.slot===last)||live.sort((a,b)=>(Date.parse(b.data.entry.savedAt)||0)-(Date.parse(a.data.entry.savedAt)||0))[0]||null;
+  $('title-continue').hidden=!continueFile;
+  if(continueFile){const game=gameIn(continueFile.slot,continueFile.data),[n,name]=chapterOf(game);
+    $('continue-detail').textContent=`File ${continueFile.slot} · ${n}: ${name}`;}
+  $('title-new').disabled=$('title-load').disabled=!files;
+  $('title-status').textContent=message;
+}
+function newGame(){
+  let files;
+  try{files=readFiles();}catch{renderMain(STORAGE_OFF);return;}
+  // the first empty file, without asking; if all three are in use, choose one to start over in
+  const empty=files.find(f=>f.data.raw===null);
+  if(empty)replaceSaveFile(empty.slot,empty.data);
+  else openFiles('new');
+}
+function openFiles(mode,message='',slot=null){
+  filesMode=mode;renderSaveFiles(message);
+  titleView('files',slot&&$(`save-file-${slot}`));
+}
+/* the save files: one index card each */
+function renderSaveFiles(message=''){
   const list=$('save-files');list.replaceChildren();
-  const button=(label,action)=>{
-    const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;
-  };
-  for(const slot of saves.slots){
-    const row=document.createElement('li'),details=document.createElement('p'),actions=document.createElement('div');
-    const name=`File ${slot}`;
-    let data;
-    try{data=saves.read(slot);}
-    catch{message='Browser storage is unavailable. Enable it to use save files.';break;}
-    const {entry,raw}=data;
-    const inMemory=activeSlot===slot&&activeRaw===raw;
-    const main=button(`${name} · ${entry?'Continue':raw===null?'New game':'Unreadable'}`,()=>{
-      if(entry)openSaveFile(slot,data);
-      else replaceSaveFile(slot,data);
-    });
-    if(raw!==null&&!entry)main.setAttribute('aria-label',`${name} is unreadable. Start a new game.`);
-    main.id=`save-file-${slot}`;main.className='save-main';
-    details.id=`save-details-${slot}`;main.setAttribute('aria-describedby',details.id);
-    const game=inMemory?G:entry?.game;
-    details.textContent=game?fileObjective(game):raw===null?'Empty':'Import a backup or start a new game.';
-    if(entry?.savedAt){
-      const time=document.createElement('time');
-      time.dateTime=entry.savedAt;time.textContent=new Date(entry.savedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-      details.append(' · ',time);
-    }
-    const addAction=(label,action)=>{
-      const control=button(label,action);control.setAttribute('aria-label',`${label} for ${name}`);actions.append(control);
-    };
-    actions.className='save-actions';
-    if(game)addAction('Download save',()=>{
-      saves.download(slot,inMemory?{game:G,savedAt:entry?.savedAt??null}:entry);
-      $('save-status').textContent=`Downloading ${name}.`;
-    });
-    addAction('Import save',()=>{importTarget={slot,data};$('save-import').click();});
-    if(entry)addAction('Start over',()=>replaceSaveFile(slot,data));
-    row.append(main,details,actions);list.append(row);
+  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el;};
+  const button=(label,cls,action)=>{const el=make('button',cls,label);el.type='button';el.onclick=action;return el;};
+  $('files-title').textContent=filesMode==='new'?'New game':'Load game';
+  $('files-sub').textContent=filesMode==='new'
+    ?'All three files are in use. Choose one to start over in.'
+    :'Three files, kept in this browser. Download a backup to take a file to another computer.';
+  let files;
+  try{files=readFiles();}catch{$('save-status').textContent=STORAGE_OFF;return;}
+  for(const{slot,data} of files){
+    const {entry,raw}=data,name=`File ${slot}`,game=gameIn(slot,data),broken=raw!==null&&!entry;
+    const card=make('li','file-card'+(game?'':broken?' broken':' empty'));card.dataset.slot=slot;
+    const head=make('div','fc-head');head.append(make('span','fc-tag',name));
+    if(entry?.savedAt){const time=make('time','fc-time');time.dateTime=entry.savedAt;
+      time.textContent='Saved '+new Date(entry.savedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});head.append(time);}
+    card.append(head);
+    const what=make('div','fc-what');what.id=`save-details-${slot}`;
+    if(game){const[n,ch]=chapterOf(game),h=make('h3','fc-chapter');h.append(make('small','',n),make('span','',ch));
+      what.append(h,make('p','fc-obj',fileObjective(game)));}
+    else what.append(make('h3','fc-chapter fc-none',broken?'Can’t be read':'Empty'),
+      make('p','fc-obj',broken?'Something in this file is damaged. Import a backup, or start a new game in it.':'No game saved here yet.'));
+    card.append(what);
+    const go=button(game?(filesMode==='new'?'Start over here':'Load'):'New game here','fc-go'+(game&&filesMode==='load'?' brass':''),()=>{
+      if(game&&filesMode==='load')openSaveFile(slot,data);else replaceSaveFile(slot,data);});
+    go.id=`save-file-${slot}`;go.setAttribute('aria-label',`${go.textContent}: ${name}`);go.setAttribute('aria-describedby',what.id);
+    const links=make('div','fc-links');
+    const link=(label,action)=>{const b=button(label,'fc-link',action);b.setAttribute('aria-label',`${label}: ${name}`);links.append(b);};
+    if(game)link('Download backup',()=>{
+      saves.download(slot,activeSlot===slot&&activeRaw===raw?{game:G,savedAt:entry?.savedAt??null}:entry);
+      $('save-status').textContent=`Downloading ${name}.`;});
+    link('Import backup',()=>{importTarget={slot,data};$('save-import').click();});
+    if(game&&filesMode==='load')link('Start over',()=>replaceSaveFile(slot,data));
+    card.append(go,links);list.append(card);
   }
   $('save-status').textContent=message;
 }
 function saveActionFailed(slot,error){
-  renderSaveFiles(error.name==='Error'?error.message:'Browser storage could not save this file.');
-  focusSaveFile(slot);
+  const msg=error.name==='Error'?error.message:'Browser storage could not save this file.';
+  if(titleScreen.dataset.view==='main')renderMain(msg);else openFiles(filesMode,msg,slot);
 }
 function openSaveFile(slot,{raw,entry}){
   try{
@@ -2229,44 +2269,43 @@ function replaceSaveFile(slot,{raw},entry){
       const written=saves.write(slot,game,raw);
       if(!importing){loadSaveFile(slot,{game},written);return;}
       if(slot===activeSlot){activeSlot=null;activeRaw=null;saveError='';}
-      renderSaveFiles(`Imported into File ${slot}.`);focusSaveFile(slot);
+      openFiles(filesMode,`Imported into File ${slot}.`,slot);
     }catch(e){saveActionFailed(slot,e);}
   }
   if(raw===null){commit();return;}
   $('save-confirm-text').textContent=importing
-    ?`Replace File ${slot} with the imported save?`
-    :`Start a new game in File ${slot}? This erases the progress in that file.`;
-  $('save-confirm-yes').textContent=importing?'Replace file':'Start over';
-  confirmSave={slot,commit};$('titlemenu').hidden=true;$('titleconfirm').hidden=false;$('save-confirm-no').focus();
+    ?`Replace File ${slot} with the backup?`
+    :`Start a new game in File ${slot}? The progress saved in it will be erased.`;
+  $('save-confirm-yes').textContent=importing?'Replace it':'Erase and start';
+  confirmSave={slot,commit};titleView('confirm');
 }
 function closeSaveConfirm(){
   const pending=confirmSave;confirmSave=null;
-  $('titleconfirm').hidden=true;$('titlemenu').hidden=false;return pending;
+  openFiles(filesMode,'',pending?.slot);return pending;
 }
 function openPause(){
   if(paused()||FADE.on||document.body.dataset.overlay)return;haltPlayer();
   const t=objText();$('pause-obj').innerHTML=t?'<b>To do</b>'+esc(t):'';
   $('pause-download').hidden=activeSlot===null;
-  $('pause-save-status').textContent=saveError||(activeSlot===null?'':`Progress autosaves to File ${activeSlot} in this browser.`);
+  $('pause-save-status').textContent=saveError||(activeSlot===null?'':`Progress saves by itself to File ${activeSlot} in this browser.`);
   pauseMenu.showModal();$('resume').focus();pauseMenu.pointHand?.();}
 function setupMenus(){
-  $('save-confirm-no').onclick=()=>focusSaveFile(closeSaveConfirm().slot);
-  $('save-confirm-yes').onclick=()=>closeSaveConfirm().commit();
+  $('save-confirm-no').onclick=()=>closeSaveConfirm();
+  $('save-confirm-yes').onclick=()=>{const c=confirmSave;confirmSave=null;c?.commit();};
   const input=$('save-import');
   input.onchange=async()=>{
     const file=input.files[0],target=importTarget;input.value='';
     if(!file||!target)return;
+    const stillHere=()=>target===importTarget&&!titleScreen.hidden&&titleScreen.dataset.view==='files';
     try{
-      if(file.size>1024*1024)throw new Error('This file is too large to be an Archivist save.');
+      if(file.size>1024*1024)throw new Error('This file is too large to be a save from The Bottom Shelf.');
       const raw=await file.text();
-      if(target!==importTarget||titleScreen.hidden||$('titlemenu').hidden)return;
+      if(!stillHere())return;
       let entry;
       try{entry=saves.parse(raw);}
-      catch(e){throw new Error(e instanceof SyntaxError?'Choose a valid Archivist save file.':e.message);}
+      catch(e){throw new Error(e instanceof SyntaxError?'Choose a save file downloaded from The Bottom Shelf.':e.message);}
       replaceSaveFile(target.slot,target.data,entry);
-    }catch(e){
-      if(target===importTarget&&!titleScreen.hidden&&!$('titlemenu').hidden)saveActionFailed(target.slot,e);
-    }
+    }catch(e){if(stillHere())saveActionFailed(target.slot,e);}
   };
   $('pause-download').onclick=()=>{
     saves.download(activeSlot,{game:G,savedAt:new Date().toISOString()});
@@ -2274,14 +2313,29 @@ function setupMenus(){
   };
   menuBtn().onclick=openPause;$('skipbtn').onclick=e=>{e.stopPropagation();skipOpening();};
   $('to-title').onclick=showTitle;
+  $('title-continue').onclick=()=>{if(continueFile)openSaveFile(continueFile.slot,continueFile.data);};
+  $('title-new').onclick=newGame;
+  $('title-load').onclick=()=>openFiles('load',saveError,activeSlot);
+  const back=focus=>()=>{renderMain();titleView('main',$(focus));};
+  $('files-back').onclick=()=>back(filesMode==='new'?'title-new':'title-load')();
+  $('title-credits').onclick=()=>titleView('credits');$('credits-back').onclick=back('title-credits');
+  $('title-sources').onclick=()=>titleView('sources');$('sources-back').onclick=back('title-sources');
   const opts=$('options');let optFrom=null;
   const openOptions=e=>{optFrom=e.currentTarget;opts.showModal();opts.querySelector('input')?.focus();};
   $('title-options').onclick=openOptions;$('pause-options').onclick=openOptions;
   opts.addEventListener('close',()=>{optFrom?.focus();(pauseMenu.open?pauseMenu:titleScreen).pointHand?.();});
-  $('title-credits').onclick=()=>{$('titlemenu').hidden=true;$('credits').hidden=false;titleScreen.classList.add('reading');$('credits-back').focus();titleScreen.pointHand?.();};
-  $('credits-back').onclick=()=>{$('credits').hidden=true;$('titlemenu').hidden=false;titleScreen.classList.remove('reading');$('title-credits').focus();titleScreen.pointHand?.();};
-  titleScreen.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('credits').hidden)$('credits-back').click();else if(!$('titleconfirm').hidden)$('save-confirm-no').click();});
+  titleScreen.addEventListener('keydown',e=>{
+    const v=titleScreen.dataset.view;
+    if(e.key==='Escape'){({files:$('files-back'),confirm:$('save-confirm-no'),credits:$('credits-back'),sources:$('sources-back')})[v]?.click();return;}
+    // on the save files, left and right move from card to card
+    if(v==='files'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      const cards=[...titleScreen.querySelectorAll('.file-card')],at=cards.indexOf(document.activeElement.closest('.file-card'));
+      const next=cards[at<0?0:Math.max(0,Math.min(cards.length-1,at+(e.key==='ArrowRight'?1:-1)))];
+      if(next){e.preventDefault();next.querySelector('.fc-go').focus();}}
+  });
   setupMenuHands();
+  // the menu lines slide in: point again once they have landed
+  titleScreen.addEventListener('animationend',e=>{if(e.target.closest('#titlemenu'))titleScreen.pointHand?.();});
   pauseMenu.addEventListener('close',()=>{last=performance.now();if(titleScreen.hidden)vp.focus({preventScroll:true});});}
 async function boot(){
   try{await Promise.race([Promise.all(['40px "IM Fell English SC"','40px "IM Fell English"','20px "Special Elite"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}

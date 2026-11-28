@@ -9,7 +9,7 @@ window.ArchivistSaves = (() => {
 
   function validate(game) {
     if (!record(game) || game.v !== 1 || typeof game.stage !== 'string' || !Object.hasOwn(window.STORY.stages, game.stage))
-      throw new Error('This file is not a supported Archivist save.');
+      throw new Error('This file is not a save from The Bottom Shelf.');
 
     const { have = [], carrying = [], desk = {}, opening, readPaper } = game;
     const activities = window.Activities;
@@ -30,7 +30,7 @@ window.ArchivistSaves = (() => {
     });
     if (!validIds(have, activities?.BOXES) || !validIds(carrying, activities?.SOURCES) || !validDesk ||
         [opening, readPaper].some(flag => flag !== undefined && typeof flag !== 'boolean'))
-      throw new Error('This Archivist save contains invalid progress.');
+      throw new Error('This save file has progress the game can’t read.');
 
     return { ...newGame(), stage: game.stage, have, carrying, desk, opening, readPaper };
   }
@@ -57,7 +57,7 @@ window.ArchivistSaves = (() => {
     const entry = JSON.parse(raw);
     if (!record(entry) || entry.format !== format || entry.version !== 1 ||
         (entry.savedAt !== null && (typeof entry.savedAt !== 'string' || !Number.isFinite(Date.parse(entry.savedAt)))))
-      throw new Error('This file is not a supported Archivist save.');
+      throw new Error('This file is not a save from The Bottom Shelf.');
     return { game: validate(entry.game), savedAt: entry.savedAt };
   }
 
@@ -77,12 +77,21 @@ window.ArchivistSaves = (() => {
     const url = URL.createObjectURL(new Blob([serialize(game, savedAt)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `archivist-file-${slot}.json`;
+    link.download = `the-bottom-shelf-file-${slot}.json`;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return { slots, newGame, read, parse, write, download };
+  // The file played last, for Continue on the title screen.
+  const lastKey = 'archivist:last-file';
+  function lastUsed() {
+    try { return Number(localStorage.getItem(lastKey)) || null; } catch { return null; }
+  }
+  function setLastUsed(slot) {
+    try { localStorage.setItem(lastKey, String(slot)); } catch { /* Continue falls back to the newest save */ }
+  }
+
+  return { slots, newGame, read, parse, write, download, lastUsed, setLastUsed };
 })();

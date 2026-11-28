@@ -1,10 +1,10 @@
 <meta charset="utf-8">
-<title>72 Union Street</title>
+<title>The Bottom Shelf</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=Oswald:wght@500;700&family=Special+Elite&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/desk.css?v=2026-11-28b">
 <style>
 /* Layout: the game fills the whole screen; a small HUD sits in the corners, cards open over the play. */
 :root{
@@ -76,40 +76,89 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
 <div class="overlays" id="overlays"></div>
 <div class="fade" id="fade" aria-hidden="true"></div>
 <!-- the title over No. 72 at the end of the opening -->
-<div class="optitle" id="optitle" aria-hidden="true" hidden><div class="title-card"><small>Saint John, N.B. &middot; 1910</small><h1>72 Union Street</h1><p class="title-sub">The Archivist</p></div></div>
-<!-- The title screen plays Union Street at night behind the save files. -->
-<section class="title" id="title" aria-labelledby="title-name" hidden>
+<div class="optitle" id="optitle" aria-hidden="true" hidden><div class="title-card"><small>Saint John, N.B. &middot; May 1910</small><h1>The Bottom Shelf</h1><p class="title-sub">No. 72 Union Street</p></div></div>
+<!-- The title screen: Union Street at night plays behind it (world.js, "THE TITLE SCREEN").
+     One view at a time (data-view): the main menu on the left, or a sheet in the middle (the save files, a question,
+     Credits, Sources). -->
+<section class="title" id="title" aria-labelledby="title-name" data-view="main" hidden>
   <div class="title-shade" aria-hidden="true"></div>
-  <div class="title-left">
+  <div class="title-left" id="titlemain">
     <header class="logo">
-      <small>Saint John, New Brunswick &middot; May 1910</small>
-      <h1 id="title-name">72 Union Street</h1>
-      <div class="logo-rule"><span>The Archivist</span></div>
+      <small class="logo-kicker">Saint John, New Brunswick &middot; May 1910</small>
+      <h1 id="title-name"><span class="logo-the">The</span> Bottom Shelf</h1>
+      <div class="logo-rule" aria-hidden="true"><span>&#10086;</span></div>
+      <p class="logo-ps"><b>P.S.</b> Please do not touch the boxes on the bottom shelf.</p>
     </header>
     <nav class="menu" id="titlemenu" aria-label="Main menu">
-      <ol id="save-files" class="save-files" aria-label="Browser save files"></ol>
-      <p id="save-status" class="title-warn" role="status"></p>
-      <div class="title-links">
-        <button type="button" id="title-options">Options</button>
-        <button type="button" id="title-credits">Credits &amp; sources</button>
-      </div>
+      <button type="button" class="m-main m-continue" id="title-continue"><span>Continue</span><small id="continue-detail"></small></button>
+      <button type="button" class="m-main" id="title-new">New game</button>
+      <button type="button" class="m-main" id="title-load">Load game</button>
+      <span class="m-rule" aria-hidden="true"></span>
+      <button type="button" class="m-minor" id="title-options">Options</button>
+      <button type="button" class="m-minor" id="title-credits">Credits</button>
+      <button type="button" class="m-minor" id="title-sources">Sources</button>
     </nav>
-    <input type="file" id="save-import" accept=".json,application/json" hidden>
-    <div class="menu" id="titleconfirm" hidden>
-      <p class="title-warn" id="save-confirm-text"></p>
-      <button type="button" class="danger" id="save-confirm-yes"></button>
-      <button type="button" id="save-confirm-no">Go back</button>
-    </div>
-    <div class="credits" id="credits" hidden>
-      <h2>Credits &amp; sources</h2>
-      <p>A game about primary and secondary sources, set in Saint John, New Brunswick, in May 1910.</p>
-      <p><b>Real:</b> the places, the dates, the newspaper, the comet, and every paper on your desk. <i>The Standard</i>, 18&nbsp;May 1910 (Library and Archives Canada, via Canadiana). Samuel de Champlain, <i>Les Voyages</i>, 1613 (McGill University Library, via the Internet Archive). Marc Lescarbot, 1612; W.&nbsp;F. Ganong, 1902; W.&nbsp;H. Kilby, 1888; Francis Parkman, 1865; George Stewart, 1877. The museum on Union Street, from New Brunswick Museum photograph 13305.</p>
-      <p><b>Invented:</b> Mr. Harrow, Miss Doucet, Mrs. Hanlon, Percy Gage, Mr. Tull, and everyone else you meet.</p>
-      <p class="small">Type: IM Fell (Igino Marini), Special Elite, Source Serif 4, UnifrakturMaguntia, Oswald. Drawn in code with three.js. Every source is listed in docs/SOURCES.md.</p>
-      <div class="menu"><button type="button" id="credits-back">Back</button></div>
-    </div>
+    <p class="title-warn" id="title-status" role="status"></p>
     <p class="title-keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd> and <kbd>Enter</kbd>, or click</p>
   </div>
+
+  <!-- the three save files, as index cards -->
+  <section class="tsheet savesheet menu nohand" id="files" aria-labelledby="files-title" hidden>
+    <header class="tsheet-head">
+      <h2 id="files-title">Load game</h2>
+      <p id="files-sub"></p>
+    </header>
+    <ol class="file-cards" id="save-files" aria-label="Save files"></ol>
+    <p class="title-warn" id="save-status" role="status"></p>
+    <div class="tsheet-foot"><button type="button" class="tsheet-back" id="files-back">&#9664; Back</button></div>
+  </section>
+  <input type="file" id="save-import" accept=".json,application/json" hidden>
+
+  <div class="tsheet paper confirm menu nohand" id="titleconfirm" role="alertdialog" aria-labelledby="save-confirm-text" hidden>
+    <p id="save-confirm-text"></p>
+    <div class="confirm-btns">
+      <button type="button" id="save-confirm-no">Go back</button>
+      <button type="button" class="danger" id="save-confirm-yes"></button>
+    </div>
+  </div>
+
+  <article class="tsheet paper tread menu nohand" id="credits" aria-labelledby="credits-title" hidden>
+    <h2 id="credits-title">Credits</h2>
+    <p class="lede"><i>The Bottom Shelf</i> is a game about primary and secondary sources, set in Saint John, New Brunswick, in May 1910.</p>
+    <h3>Real</h3>
+    <p>The places, the dates, the newspaper, the comet, the museum at No. 72 Union Street, and every paper on your desk. Where each one comes from is under <b>Sources</b>.</p>
+    <h3>Invented</h3>
+    <p>Mr. Harrow, Miss Doucet, Mrs. Hanlon, Percy Gage, Mr. Tull, the cabman, and everyone else you meet. The museum&rsquo;s offices and stacks, and the labels on the boxes.</p>
+    <h3>Made with</h3>
+    <p class="small">Type: IM Fell (Igino Marini), Special Elite, Source Serif 4, UnifrakturMaguntia, Oswald. Every picture is drawn in code with three.js; the music and sounds are made in code too.</p>
+    <div class="tsheet-foot"><button type="button" class="tsheet-back" id="credits-back">&#9664; Back</button></div>
+  </article>
+
+  <article class="tsheet paper tread menu nohand" id="sources" aria-labelledby="sources-title" hidden>
+    <h2 id="sources-title">Sources</h2>
+    <p class="lede">Every paper on your desk is real, and every one was already printed by 1910. You can read them yourself.</p>
+    <h3>On your desk</h3>
+    <ul class="src-list">
+      <li><b>Samuel de Champlain, <i>Les Voyages</i></b>, Paris, 1613. He was on the island. <a href="https://archive.org/details/McGillLibrary-rbsc_lande_00116_c2-19950" target="_blank" rel="noopener">The 1613 pages</a> (McGill University Library)</li>
+      <li><b>Marc Lescarbot, <i>Histoire de la Nouvelle-France</i></b>, Paris, 1612. He heard about the island from the men who were there. Printed in Ganong, 1902.</li>
+      <li><b>Francis Parkman, <i>Pioneers of France in the New World</i></b>, Boston, 1865. <a href="https://archive.org/details/pioneersoffrance03721gut" target="_blank" rel="noopener">Read it</a></li>
+      <li><b>George Stewart, Jr., <i>The Story of the Great Fire in St. John, N.B.</i></b>, Toronto, 1877. <a href="https://archive.org/details/thestoryofthegre39260gut" target="_blank" rel="noopener">Read it</a></li>
+      <li><b>W. F. Ganong, <i>Dochet (St. Croix) Island</i></b>, 1902, with Thomas Wright&rsquo;s sworn statements of 1797. <a href="https://archive.org/details/cihm_74303" target="_blank" rel="noopener">Read it</a></li>
+      <li><b>W. H. Kilby, <i>Eastport and Passamaquoddy</i></b>, 1888, with Robert Pagan&rsquo;s sworn statement of 1797. <a href="https://archive.org/details/eastportpassamaq00kilb" target="_blank" rel="noopener">Read it</a></li>
+    </ul>
+    <h3>The morning paper</h3>
+    <ul class="src-list">
+      <li><b><i>The Standard</i></b>, Saint John, Wednesday 18 May 1910, page 1. <a href="https://www.canadiana.ca/view/oocihm.N_00384_19100518" target="_blank" rel="noopener">The page</a> (Library and Archives Canada, via Canadiana)</li>
+    </ul>
+    <h3>The town</h3>
+    <ul class="src-list">
+      <li><b>The museum</b>: New Brunswick Museum photograph 13305, &ldquo;Natural History Society Building, Union Street, Saint John, 1900&ndash;1910.&rdquo; Its colours and its sign are guesses.</li>
+      <li><b>King Square</b> and its bandstand (1908). <a href="https://www.hmdb.org/m.asp?m=77531" target="_blank" rel="noopener">Historical Marker Database</a></li>
+      <li><b>The Loyalist Burial Ground</b> (1783). <a href="https://en.wikipedia.org/wiki/Loyalist_Burial_Ground" target="_blank" rel="noopener">Wikipedia</a></li>
+      <li><b>The foghorn</b> on Partridge Island, Robert Foulis, 1859. <a href="https://www.thecanadianencyclopedia.ca/en/article/robert-foulis" target="_blank" rel="noopener">The Canadian Encyclopedia</a></li>
+    </ul>
+    <div class="tsheet-foot"><button type="button" class="tsheet-back" id="sources-back">&#9664; Back</button></div>
+  </article>
 </section>
 <dialog id="pausemenu" aria-labelledby="pause-title">
   <h2 id="pause-title">Paused</h2>
@@ -151,11 +200,18 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/hand.js"></script>
-<script src="js/story.js"></script>
-<script src="js/saves.js"></script>
-<script src="audio/voice/dialogue.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/read-aloud.js"></script>
-<script src="js/world.js"></script>
-<script type="module" src="js/desk/main.js"></script>
+<!-- If a script fails while the loading screen is up (often a browser holding an old copy of one file
+     after an update), say how to fix it instead of waiting forever. Bump every ?v= below on each release. -->
+<script>
+(()=>{const fail=()=>{const el=document.getElementById('loading');
+  if(el&&!el.hidden)el.innerHTML='Something didn&rsquo;t load.<br>Refresh the page (Ctrl+Shift+R) to get the newest version.';};
+  addEventListener('error',e=>{if(e.target===window||e.target instanceof HTMLScriptElement)fail();},true);addEventListener('unhandledrejection',fail);})();
+</script>
+<script src="js/hand.js?v=2026-11-28b"></script>
+<script src="js/story.js?v=2026-11-28b"></script>
+<script src="js/saves.js?v=2026-11-28b"></script>
+<script src="audio/voice/dialogue.js?v=2026-11-28b"></script>
+<script src="js/audio.js?v=2026-11-28b"></script>
+<script src="js/read-aloud.js?v=2026-11-28b"></script>
+<script src="js/world.js?v=2026-11-28b"></script>
+<script type="module" src="js/desk/main.js?v=2026-11-28b"></script>

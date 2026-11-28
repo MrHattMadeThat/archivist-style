@@ -1,4 +1,4 @@
-# Handoff: The Archivist (museum game samples)
+# Handoff: The Bottom Shelf (the Archivist museum game)
 
 Read `README.md` first. This file is for agents working in the repo.
 
@@ -195,11 +195,30 @@ Read `README.md` first. This file is for agents working in the repo.
   question, Show me on the Parkman question, case 3's reworded question, the guided sample end to end; `desk.fits()`
   for every task (fresh, both hints, sort feedback, solved) at 1366 × 650 and 820 × 615; no errors.
 
-## Start menu and pause menu (2026-11-26)
+## Start menu and pause menu (2026-11-26; start menu redone 2026-11-28)
 
-- The start menu (`#title`) shows three save files. Choose **Continue** on an occupied file or **New game** on an empty
-  one. **Start over** is available from the start menu and asks before replacing progress. Each occupied file offers a
-  JSON download. Importing a backup into an occupied file also asks before replacing it.
+- **The game is called The Bottom Shelf** (user, 2026-11-28; it was "72 Union Street" on the title). The page title,
+  the title screen, the opening's title card (`#optitle`, now with "No. 72 Union Street" under it) and the backup file
+  names (`the-bottom-shelf-file-N.json`) use it. The save format id stays `archivist-save` and the localStorage keys
+  stay `archivist:*`, so old saves and backups still load.
+- **The start menu** (user, 2026-11-28: three save files up front looked odd): **Continue** (hidden with no save;
+  the file played last, `archivist:last-file`, else the newest `savedAt`; its line says "File N · Chapter n: name"),
+  **New game**, **Load game**, then **Options**, **Credits**, **Sources**. New game starts in the first EMPTY file
+  without asking; with all three in use it opens the file sheet as "New game" (every card says Start over here).
+- **Views**: `#title[data-view]` is `main` (the menu on the left) or a sheet in the middle: `files`, `confirm`,
+  `credits`, `sources` (`titleView()` in world.js). Esc backs out of any sheet; ← → move between file cards.
+- **The file sheet** (`#files`, `renderSaveFiles()`): three index cards side by side (one column under 760 px wide):
+  File N, saved time, chapter (`chapterOf()`, from the stage order in js/story.js), the To do, **Load** (brass),
+  then Download backup · Import backup · Start over. An empty file is a dashed empty place with **New game here**.
+  Start over and importing over a file ask first (`#titleconfirm`).
+- **Class names**: the title's sheets are `.tsheet`, `.savesheet` and `.tread`, because the desk's CSS already owns
+  `.sheet` and `.reading` (the first try picked up the desk's paper). The pointing hand stays on the main menu;
+  sheets are `.nohand` (no hand, no hover-focus).
+- Fixed in passing: going to the main menu from Union Street left you standing in the title shot (`pose()` doesn't
+  run on the title, so `enterTitle()` now hides the rig).
+- Verified 2026-11-28 at 1366 × 650 (menu fits without scrolling), 820 × 615 and 640 × 700 (the file sheet scrolls):
+  Continue back to your place, New game into an empty file, the all-full New game sheet, Start over's question,
+  Esc everywhere, Credits, Sources (Back pinned to its foot), no errors.
 - **Pause**: the button (top right; the dialogue box covered it at the bottom) or **Esc** in the world, including during
   dialogue. Esc with a catalogue card open still closes the card. `#pausemenu` is a `<dialog>`: Resume (Esc also
   resumes), Download save, Options and Main menu. Esc closes the desk or stacks.
@@ -249,8 +268,8 @@ Read `README.md` first. This file is for agents working in the repo.
 - **Options** (`#options`, a `<dialog>`): sound sliders, the read-aloud switch with the voice slider, and the controls.
   Opened from the title (`#title-options`) or the pause menu (`#pause-options`); `audio.js` binds its sliders and the
   switch by their data attributes, so they are the only ones now. `paused()` is true while it is open.
-- **Credits & sources** (`#credits`): real and invented, the type, three.js. The logo hides while it is open
-  (`.title.reading`) so it fits 650 px.
+- **Credits** (`#credits`) and **Sources** (`#sources`, the real papers and places with links) are separate sheets
+  since 2026-11-28.
 - Verified at 1366 × 650: title shots, Options from both places, Credits, arrow keys, Continue back to your place,
   Main menu and back, a New game ("Board the train" over the live title), and pausing mid-opening. Not checked on a
   phone-sized screen; the comet is only visible in the later shots of the loop.
@@ -377,3 +396,12 @@ Read `README.md` first. This file is for agents working in the repo.
 ## Local preview
 
 `REPOS/.claude/launch.json` has an `archivist-style` entry (python http.server on port 5544).
+
+## Releasing (stale caches)
+
+- **Bump every `?v=` in `index.html`** (the CSS and the local scripts) when a release changes how `index.html` and the
+  scripts fit together. On 2026-11-28 the three-save-files push left a browser with the new `index.html` and its
+  cached old `world.js`. The old script looked for the removed `#continue` button, boot threw, and the page stayed on
+  "Unlocking the doors…". The `?v=` doesn't reach the desk's ES module imports.
+- An inline script before the others swaps the loading text for "Something didn't load. Refresh the page
+  (Ctrl+Shift+R)…" if a script error or boot's rejected promise happens while the loading screen is up.
