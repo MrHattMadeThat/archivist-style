@@ -198,8 +198,8 @@ Read `README.md` first. This file is for agents working in the repo.
 ## Start menu and pause menu (2026-11-26; start menu redone 2026-11-28)
 
 - **The game is called The Bottom Shelf** (user, 2026-11-28; it was "72 Union Street" on the title). The page title,
-  the title screen, the opening's title card (`#optitle`, now with "No. 72 Union Street" under it) and the backup file
-  names (`the-bottom-shelf-file-N.json`) use it. The save format id stays `archivist-save` and the localStorage keys
+  the title screen and the backup file names (`the-bottom-shelf-file-N.json`) use it. The card over No. 72 in the
+  opening (`#optitle`) stays **72 Union Street**: it names the building (user, 2026-11-28). The save format id stays `archivist-save` and the localStorage keys
   stay `archivist:*`, so old saves and backups still load.
 - **The start menu** (user, 2026-11-28: three save files up front looked odd): **Continue** (hidden with no save;
   the file played last, `archivist:last-file`, else the newest `savedAt`; its line says "File N · Chapter n: name"),
