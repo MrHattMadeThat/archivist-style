@@ -100,9 +100,9 @@
     buses.master.gain.setTargetAtTime(active ? levels.master ** 2 : 0, context.currentTime, 0.015);
     if (!active) stopVoice();
     const score = scene === 'desk' ? 'bench_keys' : scene;
-    const beds = ['room', 'rail_wheels', 'street_air'];
+    const beds = ['rail_wheels', 'street_air'];
+    const bed = scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : null;
     for (const name of [...beds, ...scores]) {
-      const bed = scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : 'room';
       const ambience = beds.includes(name);
       const wanted = ambience ? name === bed : name === score;
       const bus = ambience ? 'effects' : 'music';
