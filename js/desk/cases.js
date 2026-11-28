@@ -22,8 +22,11 @@
 // Every stamp and question has:
 //   look      WHERE TO LOOK: which part of which paper. Plain words: "the label, the line MADE BY".
 //   shows     WHAT THE PROOF MUST SHOW: "who made it, and whether they were there".
-//   guide     'show' = both are printed on the card from the start (teaching tasks)
-//             'hint' = behind the "Need a hint?" button (using it gives a silver seal, not gold)
+//   guide     both are behind the "Need a hint?" button (hint 1: where to look + an outline on the paper; hint 2: what
+//             the proof must show). Since 2026-11-28 neither is printed on the card from the start (too much text).
+//             'show' = a teaching task: hints are free, and the idle hand points at the proof line itself
+//             'hint' = a hint gives a silver seal, not gold; the idle hand points only at the paragraph or the label
+//   prove     optional (question): the proof step's own words, when "Click the line that shows it" is too vague
 //   proof     refs that count: 'doc#words in the sentence' or 'doc@by' / '@when' / '@what' (a label line)
 //   near      refs that are close but not proof, each with its own hint
 //   mail      what goes wrong in the world if the first answer was wrong (shown in the report)
@@ -181,12 +184,16 @@ export const CASES = [
         ask: 'Parkman says 35 of the 79 men died. Where did Parkman get his facts?',
         options: ['From Champlain’s book of 1613.', 'He was on the island that winter.', 'He made up the number.', 'From a Saint John newspaper.'],
         answer: 0,
-        look: 'Parkman’s paper, paragraph 2.',
-        shows: 'Parkman naming the book he learned from.',
+        prove: 'Prove it. Find the line where Parkman mentions Champlain’s book.',
+        look: 'Parkman’s paper, paragraph 2. Where does he mention Champlain’s book?',
+        shows: 'Parkman naming the book he learned from: Champlain’s little book of 1613.',
         proof: ['parkman#showed all of this in plans'],
         near: {
           'ch-scurvy#Of the 79 of us': 'That is Champlain’s own count. Now find the line where PARKMAN shows he read Champlain.',
-          'parkman#Of the seventy-nine': 'That is Parkman’s number. Find the line where he says what he read.',
+          'parkman#Of the seventy-nine': 'That is Parkman’s number. Now find the line where he mentions Champlain’s book.',
+          'parkman#Seventy-nine men': 'That is a fact about the winter. Find the line where Parkman mentions Champlain’s book.',
+          'parkman@when': 'That is when Parkman wrote. Find the line where he mentions Champlain’s book.',
+          'parkman@by': 'That is who Parkman was. Find the line where he mentions Champlain’s book.',
         },
         right: 'From Champlain. A secondary source is built from primary ones. Good historians tell you which ones.',
       },
@@ -244,12 +251,17 @@ export const CASES = [
       },
       {
         type: 'question', docs: ['parkman'], guide: 'hint',
-        ask: 'In your first stack, Parkman was SECONDARY. Now he is PRIMARY. What changed?',
+        ask: 'In your first stack, Parkman was SECONDARY. Now the same book is PRIMARY. Why?',
         options: ['The research question changed.', 'Parkman’s book changed.', 'We found out Parkman was on the island.', 'Old books turn primary after 50 years.'],
         answer: 0,
-        look: 'The label, the line WHEN. Then read your research question again.',
-        shows: 'The date that matches THIS question but not the first one.',
+        prove: 'Prove it. Your new question is about the 1860s. Click the line in Parkman’s label that fits it.',
+        look: 'Parkman’s label, the line WHEN.',
+        shows: 'A date in the 1860s. It fits your new question, but not the old one about 1604.',
         proof: ['parkman@when'],
+        near: {
+          'parkman@by': 'That says who he was. Your new question is about WHEN: the 1860s. Which line of the label fits?',
+          'parkman#Seventy-nine men': 'That is about 1604, the OLD question. Your new question is about the 1860s.',
+        },
         right: 'The question changed. The paper did not. That is the rule of this office: you can’t sort a paper until you know the question.',
       },
     ],

@@ -8,6 +8,11 @@
 //
 // openPaper(root, { onClose(read) }): read = the set of article ids the student opened (they all start folded shut on
 // a phone-sized screen; on the lab PCs every article is open, so read lists them all).
+//
+// The real page (user, 2026-11-28: the old 2.2x "Zoom in" jump was not friendly, and the outlines clipped words): the
+// whole page fits the screen, or "Fit the width" makes it as wide as the screen (it scrolls down, never sideways). A
+// reading glass follows the mouse over the page (or a finger held on it). Each comet story has a button that opens it
+// close up, as big as it reads well. The outlines sit OUTSIDE the story's column, measured on the scan.
 import { el, button } from './dom.js';
 
 const SCAN = 'sources/standard-1910-05-18-p1.jpg';
@@ -17,7 +22,7 @@ const CREDIT = 'The Standard (Saint John, N.B.), Vol. II, No. 47, Wednesday, May
 // [id, headline lines, decks, paragraphs, scan box (% of the page: x, y, w, h) or null]
 const ARTICLES = [
   {
-    id: 'blake', big: true,
+    id: 'blake', big: true, name: 'Prof. Blake on the comet',
     head: ['PROF. BLAKE', 'ON THE COMET'],
     decks: ['Chief Of The Toronto Observatory Staff Says Earth Will Be Immersed In Tail For Several Hours.'],
     body: [
@@ -26,10 +31,10 @@ const ARTICLES = [
       'This, according to Prof. Blake, will occur tomorrow night between nine and eleven o’clock. “While we are passing through the tail I don’t expect any great change,” said Prof. Blake. “We are going to travel right through the thin part of it and it is so much less dense than the atmosphere on the earth that it will scarcely be noticed. There may be magnetic charges. These will be noted at our station at Agincourt. There may be a faint glow in the air but we really cannot tell just what will happen.”',
       'The comet will be nearest to the earth on Thursday night, when it will approach within 14,000,000 miles.',
     ],
-    scan: [57, 58, 13.5, 16],
+    scan: [57.6, 54.1, 13.7, 22.5], // the headline down to "…14,000,000 miles."
   },
   {
-    id: 'portland', big: true,
+    id: 'portland', big: true, name: 'Comet works destruction at Portland',
     head: ['COMET WORKS', 'DESTRUCTION', 'AT PORTLAND'],
     decks: ['Many Serious Mishaps Recorded In One Day—One Man Crushed To Death—Want Comet Pills.'],
     body: [
@@ -39,7 +44,7 @@ const ARTICLES = [
       'Comet pills would find a ready sale here. […]',
       'SHOWER OF METEORS. Des Moines, Iowa, May 17.—Prof. D. F. Morehouse, astronomer at Drake university tonight reported that he saw a brilliant and beautiful meteor shower at 2.30 this morning in the east. He stated that the shower was due to Halley’s comet.',
     ],
-    scan: [70.5, 16, 14.5, 36],
+    scan: [71.3, 17.7, 13.5, 36.5], // the headline down to "…due to Halley’s comet."
   },
   {
     id: 'king',
@@ -75,7 +80,8 @@ const ARTICLES = [
 
 export function openPaper(root, { onClose } = {}) {
   const read = new Set(ARTICLES.map((a) => a.id));
-  let tab = 'type', zoom = 1;
+  // the real page: 'whole' (fits the screen), 'wide' (fits the width) or a story's id (close up)
+  let tab = 'type', view = 'whole';
   const wrap = el('div', 'newsroom');
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-label', 'The Standard, Wednesday, May 18, 1910');
@@ -130,33 +136,102 @@ export function openPaper(root, { onClose } = {}) {
     return page;
   }
 
+  const PAGE = { w: 2000, h: 2750 }; // the scan, in pixels
+  const MARKED = ARTICLES.filter((x) => x.scan);
+  const title = (a) => a.name;
+
   function scanPage() {
     const box = el('div', 'scanbox');
     const tools = el('div', 'scan-tools');
-    for (const [z, name] of [[1, 'Whole page'], [2.2, 'Zoom in']]) {
-      const b = button(`news-tab${zoom === z ? ' on' : ''}`, name);
-      b.onclick = () => { zoom = z; render(); };
-      tools.append(b);
-    }
-    tools.append(el('span', 'small', 'The two comet stories are marked. Drag the scroll bars to read the rest.'));
-    const holder = el('div', 'scan-holder');
+    const viewBtn = (k, name) => {
+      const b = button(`news-tab${view === k ? ' on' : ''}`, name);
+      b.setAttribute('aria-pressed', view === k);
+      b.onclick = () => { view = k; render(); };
+      return b;
+    };
+    tools.append(viewBtn('whole', 'Whole page'), viewBtn('wide', 'Fit the width'));
+    const stories = el('div', 'scan-stories');
+    stories.append(el('span', 'small', 'The comet stories:'));
+    MARKED.forEach((a, i) => {
+      const b = viewBtn(a.id, title(a));
+      b.prepend(el('span', 'mark-n', String(i + 1)));
+      stories.append(b);
+    });
+    tools.append(stories);
+    const story = MARKED.find((a) => a.id === view);
+    const holder = el('div', `scan-holder ${story ? 'story' : view}`);
+    if (!story) box.append(tools, el('p', 'glass-hint', 'Move the mouse over the page: the reading glass makes the words bigger. Click a numbered story to read it close up.'), holder);
+    else box.append(tools, holder);
+    if (story) holder.append(closeUp(story));
+    else holder.append(wholePage());
+    return box;
+  }
+
+  // the page, with the comet stories outlined and a reading glass under the mouse
+  function wholePage() {
     const fig = el('div', 'scan-page');
-    // the whole page fits the height of the screen; zoomed in, it is wider than the screen and scrolls
-    fig.style.width = zoom === 1 ? `calc((100vh - 175px) * ${2000 / 2750})` : `${zoom * 100}%`;
+    // whole: the page fits the height of the screen; wide: as wide as the holder (it scrolls down)
+    fig.style.width = view === 'whole' ? `min(100%, calc((100vh - 190px) * ${PAGE.w / PAGE.h}))` : '100%';
     const img = el('img');
     img.src = SCAN;
     img.alt = 'The front page of The Standard, Saint John, Wednesday, May 18, 1910';
+    img.draggable = false;
     fig.append(img);
-    for (const a of ARTICLES.filter((x) => x.scan)) {
+    MARKED.forEach((a, i) => {
       const [x, y, w, h] = a.scan;
-      const m = el('div', 'scan-mark');
+      const m = button('scan-mark');
+      m.title = `${title(a)}: click to read it close up`;
+      m.setAttribute('aria-label', `Read ${title(a)} close up`);
       Object.assign(m.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` });
-      m.append(el('span', null, a.head.join(' ')));
+      m.append(el('span', 'mark-n', String(i + 1)));
+      m.onclick = () => { view = a.id; render(); };
       fig.append(m);
-    }
-    holder.append(fig);
-    box.append(tools, holder);
-    return box;
+    });
+    // the reading glass: about one and a half times the scan's own size, whatever size the page is shown at
+    const glass = el('div', 'glass');
+    glass.hidden = true;
+    glass.style.backgroundImage = `url("${SCAN}")`;
+    fig.append(glass);
+    const move = (e) => {
+      const r = fig.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) { glass.hidden = true; return; }
+      const z = Math.max(1.6, (PAGE.w * 1.1) / r.width), d = glass.clientWidth || 300;
+      glass.hidden = false;
+      glass.style.left = `${x}px`;
+      glass.style.top = `${y}px`;
+      glass.style.backgroundSize = `${r.width * z}px ${r.height * z}px`;
+      glass.style.backgroundPosition = `${d / 2 - x * z}px ${d / 2 - y * z}px`;
+    };
+    fig.addEventListener('pointermove', move);
+    fig.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') move(e); });
+    fig.addEventListener('pointerleave', () => { glass.hidden = true; });
+    fig.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') glass.hidden = true; });
+    return fig;
+  }
+
+  // one story, cut out of the scan, big enough to read (it scrolls down)
+  function closeUp(a) {
+    const [x, y, w, h] = a.scan;
+    const wrap = el('div', 'closeup');
+    const sw = (w / 100) * PAGE.w, sh = (h / 100) * PAGE.h;
+    // one and a half times the scan's own size, but never wider than the holder
+    wrap.style.width = `min(100%, ${Math.round(sw * 1.5)}px)`;
+    wrap.style.aspectRatio = `${sw} / ${sh}`;
+    const img = el('img');
+    img.src = SCAN;
+    img.alt = `${title(a)}, cut from the front page`;
+    img.draggable = false;
+    Object.assign(img.style, { width: `${(100 * 100) / w}%`, left: `${(-x * 100) / w}%`, top: `${(-y * 100) / h}%` });
+    wrap.append(img);
+    const head = el('p', 'closeup-head');
+    head.append(`${title(a)}. `, el('span', null, 'The words of this story are set in type in “The front page” tab.'));
+    const back = button('news-tab', '← The whole page');
+    back.onclick = () => { view = 'whole'; render(); };
+    head.append(' ', back);
+    const out = el('div', 'closeup-box');
+    out.append(head, wrap);
+    return out;
   }
 
   function onKey(e) { if (e.key === 'Escape') close(); }

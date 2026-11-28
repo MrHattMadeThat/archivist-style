@@ -106,10 +106,29 @@ did NOT happen."
 
 ## `guide`: teach first, then step back
 
-- `guide: 'show'`: WHERE TO LOOK and WHAT IT MUST SHOW are printed from the start. Use it the first time a skill
-  appears (the first stamp, the first multiple-choice question, the first stamp for a new question).
-- `guide: 'hint'`: both are behind **Need a hint?** Hint 1 = where to look, hint 2 = what it must show, hint 3
-  outlines the part of the paper with a dashed box. Using a hint gives a silver seal, never a failure.
+Since 2026-11-28 WHERE TO LOOK and WHAT IT MUST SHOW are never printed on the card from the start (the user: far too
+much text on the card). They are always behind **Need a hint?**: hint 1 = where to look, with a dashed outline round
+that part of the paper; hint 2 = what it must show. After a few idle seconds the pointing hand shows where to look.
+
+- `guide: 'show'`: a teaching task. Hints are free (no silver seal), and the idle hand points at the proof line
+  itself. Use it the first time a skill appears (the first stamp, the first multiple-choice question, the first
+  stamp for a new question).
+- `guide: 'hint'`: a hint gives a silver seal, never a failure. The idle hand points only at the paragraph or the
+  label, not the line.
+- Still write `look` and `shows` for every proof task: they are the hints.
+
+## Say what the proof is (`prove`)
+
+"Click the line that shows it" is too vague when the answer is a reason or a change. Give a question task its own
+proof words, naming what to find: "Find the line where Parkman mentions Champlain’s book." Never ask a student to
+prove something a line of the paper can't show (e.g. "the research question changed"): ask for the line that FITS
+the new question instead.
+
+## Stuck
+
+After two wrong lines (or both hints and a wrong line) the card offers **Stuck? Show me**: it underlines a proof line
+and the student presses Check. The seal says "Shown the proof". The first line in `proof` is the one shown, so make
+it the clearest.
 
 ## Feedback
 

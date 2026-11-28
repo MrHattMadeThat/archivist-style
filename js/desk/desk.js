@@ -22,13 +22,17 @@
 //
 // Console while the desk is open: desk.solve() answers the current task, desk.next() moves on, desk.state, and
 // desk.fits() checks this screen size (no button off the screen, nothing scrolls sideways, the paper's width).
-import { el, button } from './dom.js';
+import { el, button, tick } from './dom.js';
 import { renderDoc } from './doc.js';
 import { TASKS, papersOf, MARK_ASK } from './tasks.js';
-import { prepareAll, matches, lookup } from './text.js';
+import { prepareAll, matches, lookup, paraOf } from './text.js';
 import { startCoach } from './coach.js';
 
 const SEAL = { gold: 'Proven first time', silver: 'Proven, with help', red: 'Fixed' };
+const sealOf = (r) => (r.shown ? 'Shown the proof' : SEAL[r.grade]);
+// each paper of a case has its own colour, on its folder tab, round its sheet and on its proof box, so a change of
+// paper is easy to see (user, 2026-11-28)
+const COLOURS = ['#c58b2c', '#4f7fa6', '#5e8a44', '#9a5a80', '#b0583d', '#3f8a86'];
 const KIND = { readq: 'Read the question', stamp: 'Sort a paper', question: 'Answer a question', compare: 'Compare two papers', sort: 'Sort the lines', order: 'Put them in order', catalogue: 'Write the label' };
 // one word for each task, on its card in the top bar
 const WORD = { readq: 'Question', stamp: 'Sort', question: 'Ask', compare: 'Compare', sort: 'Sort lines', order: 'Order', catalogue: 'Label' };
@@ -46,6 +50,8 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
   const rqAt = (i) => { let q = C.rq; for (let k = 0; k <= i; k++) if (C.tasks[k]?.rq) q = C.tasks[k].rq; return q; };
   const rq = () => rqAt(save.task);
   const caseDocs = [...new Set(C.tasks.flatMap(papersOf))];
+  const colourOf = (id) => COLOURS[Math.max(0, caseDocs.indexOf(id)) % COLOURS.length];
+  let lastShown = null; // the paper on the blotter last time: a different one slides in
 
   // ------------------------------------------------------------------ layout
   const desk = el('div', 'desk');
@@ -101,8 +107,12 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     markRq(tag) { const k = rq().text; save.marked[k] = [...new Set([...(save.marked[k] || []), tag])]; persist(); },
     aboutLine: () => rq().marks.map((m) => m.words).join(' · '),
     whoOf: (id) => whoOf(id),
+    colourOf,
     // the task moved the student to another paper: open its easy words, where lines can be clicked
     show(id) { if (docs[id]) { shown = id; versions[id] = 'plain'; } },
+    get shown() { return shown; },
+    // a button on the card opens a paper (compare: "Open this paper")
+    open(id) { if (docs[id]) { versions[id] = 'plain'; openPaper(id); } },
     // scroll the paper so the chosen line is in view (sort: the line was picked on the card, not in the paper)
     reveal() { paper.querySelector('.line.chosen')?.scrollIntoView({ block: 'center' }); },
     markedTags: () => save.marked[rq().text] || [],
@@ -230,7 +240,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     C.tasks.forEach((x, i) => {
       const r = result(i), now = i === (viewing ?? save.task), back = i < save.task;
       const p = el(back ? 'button' : 'span', `pg${r ? ` done ${r.grade}` : ''}${now ? ' now' : ''}${!r && !now ? ' later' : ''}`);
-      p.title = `${kindOf(x)}${r ? ` · ${SEAL[r.grade]}` : now ? ' · you are here' : ' · still to do'}${back ? ' · click to look back' : ''}`;
+      p.title = `${kindOf(x)}${r ? ` · ${sealOf(r)}` : now ? ' · you are here' : ' · still to do'}${back ? ' · click to look back' : ''}`;
       if (back) { p.type = 'button'; p.onclick = () => view(i); }
       p.append(el('span', 'pg-n', r ? '✓' : String(i + 1)), el('span', 'pg-w', WORD[x.type] || 'Task'));
       const li = el('li');
@@ -262,16 +272,20 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
   function renderFolders() {
     const x = C.tasks[viewing ?? save.task];
     const now = viewing != null ? papersOf(x) : task.docs;
-    const picked = viewing != null ? [].concat(result(viewing)?.proof || []) : [].concat(task.selected !== undefined ? task.selected : sel);
+    // (sort underlines the line being sorted: that is not a proof, so no tick on its tab)
+    const picked = viewing != null ? [].concat(result(viewing)?.proof || []) : x.type === 'sort' ? [] : [].concat(task.selected !== undefined ? task.selected : sel);
     const proofDocs = picked.filter(Boolean).map((k) => lookup(docs, k)?.doc.id);
     folders.replaceChildren();
     for (const id of now) {
       const on = id === shown, has = proofDocs.includes(id);
-      const b = button(`ftab${on ? ' on' : ''}${has ? ' has-proof' : ''}`);
+      const b = button(`ftab${on ? ' on' : ''}${has ? ' has-proof' : ''}${on && arriving ? ' arrive' : ''}`);
+      b.style.setProperty('--fc', colourOf(id));
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', on);
+      b.dataset.doc = id;
       b.append(el('span', 'ftab-who', whoOf(id)), el('span', 'ftab-title', docs[id].src.title));
-      if (has) { b.append(el('span', 'ftab-tick', '✓')); b.title = 'Your proof is in this one'; }
+      // the proof is in this paper: a check, written left to right with a fountain pen the first time
+      if (has) { const k = el('span', 'ftab-tick'); k.append(tick(`ft|${C.id}|${viewing ?? save.task}|${id}`)); b.append(k); b.title = 'Your proof is in this one'; }
       b.onclick = () => openPaper(id);
       folders.append(b);
     }
@@ -287,6 +301,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     drawerBox.replaceChildren(el('h4', null, 'Papers you have already used'));
     for (const id of rest) {
       const b = button(shown === id ? 'on' : null);
+      b.style.setProperty('--fc', colourOf(id));
       b.append(el('b', null, docs[id].src.title), el('span', 'who', whoOf(id)));
       const s = stampOn(id);
       if (s) b.append(el('span', `pile-stamp ${s.kind}`, `${s.kind === 'primary' ? 'PRIMARY' : 'SECONDARY'} · ${s.q}`));
@@ -302,14 +317,23 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     w.setAttribute('aria-hidden', 'true');
     return w;
   };
-  const sheet = (node) => { const w = el('div', 'sheetwrap'); w.append(node); return w; };
+  let arriving = false;
+  const sheet = (node) => {
+    const w = el('div', `sheetwrap${arriving && !reduced() ? ' arrive' : ''}`);
+    w.style.setProperty('--fc', colourOf(shown));
+    w.append(node);
+    return w;
+  };
 
   function renderPaper() {
     const keep = paper.scrollTop;
     const same = paper.dataset.doc === (shown || '');
+    arriving = !!shown && shown !== lastShown;
+    lastShown = shown;
     renderFolders();
     paper.replaceChildren();
     paper.dataset.doc = shown || '';
+    if (viewing != null && C.tasks[viewing].type === 'readq') { paper.append(questionReview(viewing)); return; }
     if (!shown) { paper.append(paperweight()); return; }
     if (viewing != null) {
       const r = result(viewing), x = C.tasks[viewing];
@@ -339,10 +363,21 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
       hide: onTask ? task.hide : null,
       zone: zone && zone.doc === shown ? zone.z : null,
       stamp: s ? { ...s, q: rq().short } : stampOn(shown),
-      onPoint: (key) => (task.point ? task.point(key) : ctx.setSel(key)),
+      // the chosen line clicked again lets go of it
+      onPoint: (key) => (task.point ? task.point(key) : ctx.setSel(key === sel ? null : key)),
       onVersion: (v) => { versions[shown] = v; renderPaper(); },
     })));
     if (same) paper.scrollTop = keep;
+  }
+
+  // looking back at a "read the question" task: the question, with the words that were found
+  function questionReview(i) {
+    const q = rqAt(i);
+    const w = el('div', 'rqreview');
+    const card = el('section', 'rqreview-card');
+    card.append(el('span', 'rq-label', i > 0 && rqAt(i - 1) !== q ? 'Your new research question' : 'Your research question'), questionText(q, false));
+    w.append(card);
+    return w;
   }
 
   // ------------------------------------------------------------------ the task card
@@ -388,7 +423,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     const r = result();
     if (r && t().type !== 'readq') {
       const seal = el('div', `seal ${r.grade}`);
-      seal.append(el('span', 'seal-dot'), el('span', null, SEAL[r.grade]));
+      seal.append(el('span', 'seal-dot'), el('span', null, sealOf(r)));
       card.prepend(seal);
     }
     // the Now line: the title of the step being done now, lifted to the top of the card
@@ -396,7 +431,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     // (a stamp or an answer stays open to change while its proof step is current: the LAST current step is the one)
     const nowStep = [...card.querySelectorAll('.step.now')].pop();
     let say;
-    if (r) say = `${r.grade === 'red' ? 'Fixed.' : t().type === 'readq' ? 'Done!' : 'Proven!'} Press ${last ? 'Finish the case' : 'Next'}.`;
+    if (r) say = `${r.shown ? 'Now you have seen it.' : r.grade === 'red' ? 'Fixed.' : t().type === 'readq' ? 'Done!' : 'Proven!'} Press ${last ? 'Finish the case' : 'Next'}.`;
     else if (nowStep?.querySelector('.step-title')) {
       const h = nowStep.querySelector('.step-head');
       say = h.querySelector('.step-title').textContent;
@@ -439,7 +474,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
       return c;
     }
     const seal = el('div', `seal ${r.grade}`);
-    seal.append(el('span', 'seal-dot'), el('span', null, SEAL[r.grade]));
+    seal.append(el('span', 'seal-dot'), el('span', null, sealOf(r)));
     c.append(seal, el('p', 'ask', x.ask || `${docs[x.doc].src.title}: primary or secondary for ${q.short}?`));
     const quoteBox = (label, key) => {
       const pf = el('div', 'proof filled');
@@ -514,6 +549,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
   }
 
   function refresh() {
+    hideTip();
     if (task) updatePhase();
     renderMeta();
     renderPaper();
@@ -578,7 +614,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     C.tasks.forEach((x, i) => {
       const r = result(i) || { grade: 'red' };
       const li = el('li', `report-row ${r.grade}`);
-      li.append(el('span', 'seal-dot'), el('span', 'report-name', taskName(x)), el('span', 'report-grade', SEAL[r.grade]));
+      li.append(el('span', 'seal-dot'), el('span', 'report-name', taskName(x)), el('span', 'report-grade', sealOf(r)));
       list.append(li);
     });
     const cols = el('div', 'report-cols');
@@ -659,14 +695,63 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
     if (rqPhase === 'big') return big.querySelector('.rq-mark:not(.marked)') && rq().marks.map((m) => big.querySelector(`.rq-mark[data-tag="${m.tag}"]:not(.marked)`)).find(Boolean);
     const go = work.querySelector('.card-foot .go:not(.next):not(:disabled)');
     if (go) return go;
+    const w = task.want && whereToLook(task.want);
+    if (w) return w;
     return work.querySelector('.pads button:not(:disabled)') || work.querySelector('.options') || work.querySelector('.sortitem, .orderitem')
       || (task.pointing && paper.querySelector('.sheet .tag')) || work.querySelector('.proof');
   }
+  // the proof still wanted: its paper's folder tab if another paper is open, else its line (a teaching task), its
+  // paragraph, or the label; the Easy words tab if the paper is open on another version
+  function whereToLook({ ref, exact }) {
+    const key = ctx.resolve(ref);
+    const id = key && lookup(docs, key)?.doc.id;
+    if (!id) return null;
+    if (id !== shown) return folders.querySelector(`.ftab[data-doc="${id}"]`) || work.querySelector('.slot-open');
+    const line = [...paper.querySelectorAll('.sheet .line')].find((l) => l.dataset.key === key);
+    if (exact && line) return line;
+    const n = paraOf(key);
+    if (!n) return paper.querySelector('.sheet .tag');
+    return paper.querySelector(`.sheet .body p[data-n="${n}"]`) || paper.querySelector('.readin .tab[data-v="plain"]');
+  }
+  let nudged = null;
   const idleTick = setInterval(() => {
     if (coachRun) return;
     idle += 0.5;
-    if (idle >= 6) { const n = nudgeTarget(); if (n) nudge.beside(n); else nudge.hide(); } // it follows the page as it changes
+    if (idle >= 6) { // it follows the page as it changes
+      const n = nudgeTarget();
+      // once per new target: scroll it into view if it is in the paper (the paper scrolls inside itself)
+      if (n && n !== nudged && n.closest('.paperarea')) {
+        const r = n.getBoundingClientRect(), p = paper.getBoundingClientRect();
+        if (r.top < p.top || r.bottom > p.bottom - p.height / 4) n.scrollIntoView({ block: 'center' });
+      }
+      nudged = n;
+      if (n) nudge.beside(n); else nudge.hide();
+    }
   }, 500);
+
+  // ------------------------------------------------------------------ what a button means, in a box on hover or focus
+  // (the stamp and bin buttons: user, 2026-11-28, the definitions made the card far too long)
+  const tip = el('div', 'tip');
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  desk.append(tip);
+  let tipFor = null;
+  function showTip(b) {
+    tipFor = b;
+    tip.replaceChildren(el('b', null, b.dataset.tipHead || ''), el('span', null, b.dataset.tip));
+    tip.className = `tip ${[...b.classList].filter((c) => /^pad-/.test(c)).join(' ')}`;
+    tip.hidden = false;
+    const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    const y = r.top - h - 10 > 8 ? r.top - h - 10 : r.bottom + 10;
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  }
+  function hideTip() { tipFor = null; tip.hidden = true; }
+  desk.addEventListener('pointerover', (e) => { const b = e.target.closest?.('[data-tip]'); if (b && b !== tipFor) showTip(b); else if (!b && tipFor) hideTip(); });
+  desk.addEventListener('pointerleave', hideTip);
+  desk.addEventListener('focusin', (e) => { const b = e.target.closest?.('[data-tip]'); if (b && e.target.matches(':focus-visible')) showTip(b); });
+  desk.addEventListener('focusout', (e) => { if (e.target === tipFor) hideTip(); });
 
   let coachRun = null;
   if (save.done) showReport();

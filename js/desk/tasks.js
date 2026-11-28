@@ -9,21 +9,25 @@
 //   point(key) optional: the task handles a click on a line itself (compare, sort) instead of the one proof box
 //   selected   optional: the line(s) to underline, instead of the one proof box's line
 //   hide       optional: label lines to show blank (catalogue: the student writes them)
+//   want       optional: { ref, exact } the proof still wanted, so the desk's idle hand can point at where to look
+//              (exact: at the line itself, for teaching tasks; otherwise at its paragraph or the label)
 // }
 //
 // The types: readq (read the question), stamp (primary or secondary), question (choose an answer), compare (find the
 // same thing in two papers, then say whether they agree), sort (put lines into two bins, e.g. a claim you can check
 // or an opinion), order (put events in order), catalogue (write a paper's blank label from what the paper says).
 //
-// Every card is built the same way (docs/WRITING_TASKS.md): numbered steps, one thing to do in each, and for proof
-// steps WHERE TO LOOK and WHAT THE PROOF MUST SHOW. A wrong line never makes the card longer: its hint replaces the
-// line in the proof box.
+// Every card is built the same way (docs/WRITING_TASKS.md): numbered steps, one thing to do in each. WHERE TO LOOK and
+// WHAT THE PROOF MUST SHOW are behind the hint button, not printed (user, 2026-11-28: the card had far too much text;
+// the idle hand points at where to look instead). A wrong line never makes the card longer: its hint replaces the
+// line in the proof box. Clicking the chosen line again lets go of it.
 //
 // Seals: gold = right first time, no hints; silver = got there with another try or a hint; red = the wrong stamp or
 // answer first (the student still finds the proof before moving on).
 import { el, button } from './dom.js';
 import { paraOf } from './text.js';
 
+const docOf = (key) => key && key.split(/[@:]/)[0];
 const GENERIC = 'That line doesn’t prove it. Try the label at the top: who made it, and when?';
 const MARK_HINT = { WHEN: 'Look for a year, or a time.', WHERE: 'Look for the name of a place.', WHO: 'Look for the people the question is about.' };
 export const MARK_ASK = { WHEN: 'WHEN', WHERE: 'WHERE', WHO: 'WHO it is about' };
@@ -48,12 +52,12 @@ function message(st) {
   return m;
 }
 
-// where to look / what the proof must show, printed or unlocked by the hint button
+// where to look / what the proof must show: only once the hint button is pressed (or after a wrong answer)
 function guidance(t, st) {
   if (st.phase === 'done') return null;
   const out = el('div', 'guide');
-  const showLook = t.guide === 'show' || st.hints >= 1 || st.phase === 'fix';
-  const showShows = t.guide === 'show' || st.hints >= 2;
+  const showLook = st.hints >= 1 || st.phase === 'fix';
+  const showShows = st.hints >= 2;
   if (showLook) { const p = el('p', 'g-look'); p.append(el('b', null, 'Where to look: '), t.look); out.append(p); }
   if (showShows) { const p = el('p', 'g-shows'); p.append(el('b', null, 'Your proof should show: '), t.shows); out.append(p); }
   return out.childElementCount ? out : null;
@@ -75,23 +79,42 @@ function proofSlot(ctx, st) {
   return slot;
 }
 
-function actions(t, ctx, st, { ready, why, onCheck, zoneRef }) {
+// stuck: two wrong lines, or both hints and a wrong line
+const stuck = (st) => st.tries >= 2 || (st.hints >= 2 && st.tries >= 1);
+const SHOWN = 'Here is a line that proves it. It is underlined in the paper. Read it, then press Check.';
+function showProof(ctx, st, ref) {
+  const key = ctx.resolve(ref);
+  if (!key) return;
+  Object.assign(st, { shown: true, hint: null, msg: SHOWN, tone: 'warn' });
+  ctx.show(docOf(key));
+  ctx.setSel(key, true);
+  ctx.refresh();
+  ctx.reveal();
+}
+
+function actions(t, ctx, st, { ready, why, onCheck, zoneRef, always, onShow }) {
   const row = el('div', 'actions');
   if (st.phase === 'done') return null;
-  const moreHints = t.guide === 'hint' ? st.hints < 3 : st.hints < 1;
-  if (st.phase !== 'choose' || st.pickedOnce) {
+  const moreHints = st.hints < 2;
+  if (st.phase !== 'choose' || st.pickedOnce || always) {
     const h = button('quiet hintbtn', st.hints === 0 ? 'Need a hint?' : 'Another hint');
     h.disabled = !moreHints;
     h.onclick = () => {
       st.hints++;
-      // the last hint outlines the part of the paper where the proof is
-      if ((t.guide === 'hint' && st.hints >= 3) || (t.guide !== 'hint' && st.hints >= 1)) {
+      // the first hint also outlines the part of the paper where the proof is
+      if (st.hints === 1) {
         const key = ctx.resolve(zoneRef || t.proof[0]);
         if (key) ctx.setZone(key.split(/[@:]/)[0], paraOf(key) || 'label');
       }
       ctx.refresh();
     };
     row.append(h);
+  }
+  if (onShow && stuck(st) && !st.shown) {
+    const sh = button('quiet showbtn', 'Stuck? Show me');
+    sh.title = 'Show me a line that proves it';
+    sh.onclick = onShow;
+    row.append(sh);
   }
   const go = button('go', st.phase === 'fix' ? 'Check my proof' : 'Check');
   go.disabled = !ready;
@@ -101,7 +124,20 @@ function actions(t, ctx, st, { ready, why, onCheck, zoneRef }) {
   return row;
 }
 
-const gradeOf = (st, t) => (st.wrongFirst != null ? 'red' : st.tries || (t.guide === 'hint' && st.hints) ? 'silver' : 'gold');
+// a stamp or bin button: its name only; what it means shows in a box on hover or focus (desk.js, data-tip)
+function pad(cls, name, means) {
+  const b = button(`pad ${cls}`);
+  b.append(el('span', 'pad-name', name), el('span', 'pad-q', '?'));
+  b.dataset.tip = means;
+  b.dataset.tipHead = name;
+  b.setAttribute('aria-description', means);
+  return b;
+}
+
+// the proof still wanted, for the idle hand
+const want = (ref, t) => (ref ? { ref, exact: t.guide === 'show' } : null);
+
+const gradeOf = (st, t) => (st.wrongFirst != null || st.shown ? 'red' : st.tries || (t.guide === 'hint' && st.hints) ? 'silver' : 'gold');
 
 // ------------------------------------------------------------------ readq: read the research question first
 function readq(t, ctx) {
@@ -182,24 +218,22 @@ function stamp(t, ctx) {
   function done(grade, msg) {
     st.phase = 'done';
     st.msg = msg;
-    st.tone = grade === 'red' ? 'bad' : 'good';
+    st.tone = st.wrongFirst != null ? 'bad' : 'good';
     ctx.setZone(null);
-    ctx.finish({ grade, mail: grade === 'red' ? t.mail : null, stamp: t.answer, first: st.wrongFirst });
+    ctx.finish({ grade, mail: st.wrongFirst != null ? t.mail : null, stamp: t.answer, first: st.wrongFirst, shown: !!st.shown });
   }
 
   return {
     docs: [t.doc],
     get pick() { return st.pick; },
     get pointing() { return st.phase !== 'done' && st.pick != null; },
+    get want() { return this.pointing && !ctx.sel ? want(t.proof[0], t) : null; },
     stamp: () => (st.pick ? { kind: st.pick, fresh: st.fresh && !(st.fresh = false) } : null),
     card() {
       const c = el('div', 'task task-stamp');
-      const about = el('p', 'about');
-      about.append('Your question is about: ', el('b', null, ctx.aboutLine()));
       const pads = el('div', 'pads');
       for (const k of ['primary', 'secondary']) {
-        const b = button(`pad pad-${k}${st.pick === k ? ' on' : ''}${st.wrongFirst === k ? ' was-wrong' : ''}`);
-        b.append(el('span', 'pad-name', k.toUpperCase()), el('span', 'pad-means', ctx.rq[k]));
+        const b = pad(`pad-${k}${st.pick === k ? ' on' : ''}${st.wrongFirst === k ? ' was-wrong' : ''}`, k.toUpperCase(), ctx.rq[k]);
         b.disabled = st.phase !== 'choose';
         b.setAttribute('aria-pressed', st.pick === k);
         b.onclick = () => { st.pick = k; st.pickedOnce = true; st.fresh = true; ctx.refresh(); };
@@ -210,10 +244,10 @@ function stamp(t, ctx) {
         got.append(el('b', null, t.answer.toUpperCase()), ` for ${ctx.rq.short}`);
         if (st.wrongFirst) got.append(el('span', 'small', ` (you first chose ${st.wrongFirst})`));
         c.append(step(1, 'done', 'Your stamp', got));
-      } else c.append(step(1, st.phase !== 'choose' ? 'done' : 'now', 'Is this paper primary or secondary for your question?', about, pads));
+      } else c.append(step(1, st.phase !== 'choose' ? 'done' : 'now', 'Is this paper primary or secondary for your question?', pads));
       const s2 = st.phase === 'done' ? 'done' : st.pick ? 'now' : 'later';
       c.append(step(2, s2, 'Prove it. Click the line in the paper that shows it.', guidance(t, st), proofSlot(ctx, st)));
-      const a = actions(t, ctx, st, { ready: !!(st.pick && ctx.sel), why: st.pick ? 'Click a line in the paper first' : 'Choose a stamp first', onCheck: check });
+      const a = actions(t, ctx, st, { ready: !!(st.pick && ctx.sel), why: st.pick ? 'Click a line in the paper first' : 'Choose a stamp first', onCheck: check, onShow: () => showProof(ctx, st, t.proof[0]) });
       if (a) c.append(a);
       const m = message(st);
       if (m) c.append(m);
@@ -255,15 +289,16 @@ function question(t, ctx) {
   function done(grade) {
     st.phase = 'done';
     st.msg = [t.right];
-    st.tone = grade === 'red' ? 'bad' : 'good';
+    st.tone = st.wrongFirst != null ? 'bad' : 'good';
     ctx.setZone(null);
-    ctx.finish({ grade, mail: grade === 'red' ? t.mail : null, first: st.wrongFirst });
+    ctx.finish({ grade, mail: st.wrongFirst != null ? t.mail : null, first: st.wrongFirst, shown: !!st.shown });
   }
 
   return {
     docs: t.docs,
     get pick() { return st.pick; },
     get pointing() { return st.phase !== 'done' && st.pick != null; },
+    get want() { return this.pointing && !ctx.sel ? want(t.proof[0], t) : null; },
     card() {
       const c = el('div', 'task task-question');
       c.append(el('p', 'ask', t.ask));
@@ -280,8 +315,8 @@ function question(t, ctx) {
       });
       c.append(step(1, st.pick != null && st.phase !== 'choose' ? 'done' : 'now', 'Choose your answer.', opts));
       const s2 = st.phase === 'done' ? 'done' : st.pick != null ? 'now' : 'later';
-      c.append(step(2, s2, 'Prove it. Click the line in the papers that shows it.', guidance(t, st), proofSlot(ctx, st)));
-      const a = actions(t, ctx, st, { ready: st.pick != null && !!ctx.sel, why: st.pick == null ? 'Choose an answer first' : 'Click a line in the paper first', onCheck: check });
+      c.append(step(2, s2, t.prove || 'Prove it. Click the line in the papers that shows it.', guidance(t, st), proofSlot(ctx, st)));
+      const a = actions(t, ctx, st, { ready: st.pick != null && !!ctx.sel, why: st.pick == null ? 'Choose an answer first' : 'Click a line in the paper first', onCheck: check, onShow: () => showProof(ctx, st, t.proof[0]) });
       if (a) c.append(a);
       const m = message(st);
       if (m) c.append(m);
@@ -297,8 +332,11 @@ function question(t, ctx) {
 }
 
 // a proof box that belongs to one paper (compare: one box per paper)
-function slotView(ctx, label, key, hint) {
+// empty, it can open its paper
+function slotView(ctx, label, key, hint, doc) {
   const slot = el('div', 'proof');
+  slot.classList.add('paper-col');
+  slot.style.setProperty('--fc', ctx.colourOf(doc));
   const q = key && ctx.quote(key);
   slot.append(el('div', 'proof-label', label));
   if (q) {
@@ -308,7 +346,13 @@ function slotView(ctx, label, key, hint) {
     slot.classList.add('filled');
   } else {
     if (hint) slot.classList.add('hinted');
-    slot.append(el('p', hint ? 'proof-hint' : 'proof-empty', hint || 'Click a line in this paper.'));
+    const here = ctx.shown === doc;
+    if (hint || here) slot.append(el('p', hint ? 'proof-hint' : 'proof-empty', hint || 'Click a line in this paper.'));
+    if (!here) {
+      const o = button('slot-open', 'Open this paper →');
+      o.onclick = () => ctx.open(doc);
+      slot.append(o);
+    }
   }
   return slot;
 }
@@ -328,7 +372,6 @@ function optionList(t, st, L, onPick) {
   return opts;
 }
 
-const docOf = (key) => key && key.split(/[@:]/)[0];
 
 // ------------------------------------------------------------------ compare: the same thing in two papers
 // t.find = [{ doc, proof, near }, { doc, proof, near }]; then t.options / t.answer: do they agree?
@@ -363,9 +406,9 @@ function compare(t, ctx) {
   function done(grade) {
     st.phase = 'done';
     st.msg = [t.right];
-    st.tone = grade === 'red' ? 'bad' : 'good';
+    st.tone = st.wrongFirst != null ? 'bad' : 'good';
     ctx.setZone(null);
-    ctx.finish({ grade, mail: grade === 'red' ? t.mail : null, first: st.wrongFirst, proof: ids.map((d) => st.slot[d]) });
+    ctx.finish({ grade, mail: st.wrongFirst != null ? t.mail : null, first: st.wrongFirst, proof: ids.map((d) => st.slot[d]), shown: !!st.shown });
   }
 
   return {
@@ -373,32 +416,45 @@ function compare(t, ctx) {
     get pick() { return st.pick; },
     get pointing() { return st.phase !== 'done'; },
     get selected() { return ids.map((d) => st.slot[d]).filter(Boolean); },
+    get want() {
+      const f = st.phase !== 'done' && t.find.find((x) => !st.slot[x.doc]);
+      return f ? want(f.proof[0], t) : null;
+    },
     point(key) {
       const d = docOf(key);
       if (!ids.includes(d) || st.phase === 'done') return;
-      st.slot[d] = key;
+      // the same line again lets go of it. The paper stays open: the card says which paper is next (user, 2026-11-28:
+      // jumping to the other paper by itself was confusing)
+      st.slot[d] = st.slot[d] === key ? null : key;
       st.hint[d] = null;
       st.msg = null;
-      // on to the other paper once this one has a line
-      const other = ids.find((x) => !st.slot[x]);
-      if (other) ctx.show(other);
       ctx.refresh();
     },
     card() {
       const c = el('div', 'task task-compare');
       c.append(el('p', 'ask', t.ask));
-      const g = guidance(t, st);
-      if (g) c.append(g);
       // the two proof boxes side by side, one per paper: the card stays short enough not to scroll
       const all = ids.every((d) => st.slot[d]);
       const slots = el('div', 'slots');
-      for (const f of t.find) slots.append(slotView(ctx, `${ctx.whoOf(f.doc)} says`, st.slot[f.doc], st.hint[f.doc]));
-      c.append(step(1, st.phase === 'done' || all ? 'done' : 'now', `Find it in each paper: ${ids.map((d) => ctx.whoOf(d)).join(' and ')}.`, slots));
+      for (const f of t.find) slots.append(slotView(ctx, `${ctx.whoOf(f.doc)} says`, st.slot[f.doc], st.hint[f.doc], f.doc));
+      const left = ids.filter((d) => !st.slot[d]);
+      const short = (d) => ctx.whoOf(d).split(' ').pop(); // Champlain, Parkman
+      const s1 = all || st.phase === 'done' ? 'Find it in each paper.'
+        : left.length === 1 ? `Now find it in ${short(left[0])}’s paper.`
+        : `Find it in ${short(ids[0])}’s paper, then in ${short(ids[1])}’s.`;
+      c.append(step(1, st.phase === 'done' || all ? 'done' : 'now', s1, guidance(t, st), slots));
       const s3 = st.phase === 'done' ? 'done' : all || st.pick != null ? 'now' : 'later';
       c.append(step(2, s3, t.verdict || 'Put them side by side. What do you see?',
         optionList(t, st, L, (i) => { st.pick = i; st.pickedOnce = true; ctx.refresh(); })));
       const a = actions(t, ctx, st, {
-        ready: all && st.pick != null, why: all ? 'Choose an answer first' : 'Find a line in each paper first', onCheck: check,
+        ready: all && st.pick != null, why: all ? 'Choose an answer first' : 'Find a line in each paper first', onCheck: check, always: true,
+        onShow: () => {
+          for (const f of t.find) if (!ok(f)) { st.slot[f.doc] = ctx.resolve(f.proof[0]); st.hint[f.doc] = null; }
+          Object.assign(st, { shown: true, msg: 'Here are lines that prove it, one in each paper. Read them, then press Check.', tone: 'warn' });
+          ctx.show(ids[0]);
+          ctx.refresh();
+          ctx.reveal();
+        },
         zoneRef: (t.find.find((f) => !st.slot[f.doc]) || t.find[0]).proof[0],
       });
       if (a) c.append(a);
@@ -415,18 +471,22 @@ function compare(t, ctx) {
   };
 }
 
-// ------------------------------------------------------------------ sort: lines into two bins
-// t.bins = [{ id, name, means }, { ... }]; t.items = [{ ref, bin, why, text? }]. A wrong bin is put right at once,
-// with why, so nobody is stuck guessing.
+// ------------------------------------------------------------------ sort: lines into two bins, one at a time
+// t.bins = [{ id, name, means }, { ... }]; t.items = [{ ref, bin, why, text? }]. The lines come one at a time (user,
+// 2026-11-28: a list of every line looked like a multiple-choice question): the line, underlined in its paper, then
+// the two bins. A wrong bin is put right at once, with why; then Next line.
 function sort(t, ctx) {
-  const st = { placed: {}, wrong: new Set(), cur: null, mistakes: 0, phase: 'sort', msg: null, tone: null };
+  const st = { placed: {}, wrong: new Set(), cur: 0, last: null, mistakes: 0, phase: 'sort', msg: null, tone: null };
   const key = (i) => ctx.resolve(t.items[i].ref);
   const textOf = (i) => t.items[i].text || ctx.quote(key(i))?.text || '';
   const left = () => t.items.map((_, i) => i).filter((i) => st.placed[i] == null);
   const binName = (id) => t.bins.find((b) => b.id === id).name;
+  const done = () => Object.keys(st.placed).length;
+  const first = docOf(key(0));
 
   function choose(i) {
     st.cur = i;
+    st.last = null;
     st.msg = null;
     ctx.show(docOf(key(i)));
     ctx.refresh();
@@ -434,55 +494,54 @@ function sort(t, ctx) {
   }
   function put(bin) {
     const it = t.items[st.cur];
+    const ok = it.bin === bin;
     st.placed[st.cur] = it.bin;
-    if (it.bin === bin) { st.msg = [it.why]; st.tone = 'good'; }
-    else { st.mistakes++; st.wrong.add(st.cur); st.msg = [`Not this time: it goes under ${binName(it.bin)}.`, it.why]; st.tone = 'bad'; }
+    if (!ok) { st.mistakes++; st.wrong.add(st.cur); }
+    st.last = { i: st.cur, ok };
+    st.msg = ok ? [`Yes: ${binName(it.bin)}.`, it.why] : [`Not this time: it goes under ${binName(it.bin)}.`, it.why];
+    st.tone = ok ? 'good' : 'bad';
     st.cur = null;
     if (!left().length) {
       st.phase = 'done';
-      st.msg = [t.right];
-      if (st.mistakes) st.tone = 'good';
+      st.msg = [...st.msg, t.right];
+      st.tone = 'good';
       const grade = st.mistakes === 0 ? 'gold' : st.mistakes === 1 ? 'silver' : 'red';
       ctx.finish({ grade, mail: grade === 'red' ? t.mail : null, proof: null, sorted: { ...st.placed }, wrong: [...st.wrong] });
       return;
     }
     ctx.refresh();
   }
+  const quoteOf = (i) => {
+    const q = el('blockquote', 'sort-line', `“${textOf(i)}”`);
+    const from = el('p', 'sort-from', `${ctx.whoOf(docOf(key(i)))} · underlined in the paper`);
+    const w = el('div', 'sort-card');
+    w.append(q, from);
+    return w;
+  };
 
   return {
-    docs: t.docs,
-    get pointing() { return st.phase !== 'done'; },
-    get selected() { return st.cur != null ? key(st.cur) : null; },
-    point(k) {
-      if (st.phase === 'done') return;
-      const i = t.items.findIndex((_, j) => st.placed[j] == null && key(j) === k);
-      if (i >= 0) return choose(i);
-      st.msg = 'That line isn’t on your list. The lines to sort are on the card.';
-      st.tone = 'warn';
-      ctx.refresh();
-    },
+    docs: [first, ...t.docs.filter((d) => d !== first)],
+    pointing: false,
+    get selected() { return st.cur != null ? key(st.cur) : st.last ? key(st.last.i) : null; },
     card() {
       const c = el('div', 'task task-sort');
       c.append(el('p', 'ask', t.ask));
-      const n = Object.keys(st.placed).length;
-      if (st.phase !== 'done') {
-        const list = el('div', 'sortitems');
-        for (const i of left()) {
-          const b = button(`sortitem${st.cur === i ? ' on' : ''}`, `“${textOf(i)}”`);
-          b.setAttribute('aria-pressed', st.cur === i);
-          b.onclick = () => choose(i);
-          list.append(b);
-        }
-        c.append(step(1, st.cur != null ? 'done' : 'now', `Click a line to sort. (${n} of ${t.items.length} done)`, list));
+      const n = done(), all = t.items.length;
+      if (st.cur != null) {
         const pads = el('div', 'pads');
         t.bins.forEach((bn, j) => {
-          const b = button(`pad pad-${j ? 'b' : 'a'}`);
-          b.append(el('span', 'pad-name', bn.name), el('span', 'pad-means', bn.means));
-          b.disabled = st.cur == null;
+          const b = pad(`pad-${j ? 'b' : 'a'}`, bn.name, bn.means);
           b.onclick = () => put(bn.id);
           pads.append(b);
         });
-        c.append(step(2, st.cur != null ? 'now' : 'later', 'Where does it go?', pads));
+        c.append(step(n + 1, 'now', `Line ${n + 1} of ${all}. Where does it go?`, quoteOf(st.cur), pads));
+      } else if (st.last && st.phase !== 'done') {
+        c.append(step(n, 'now', 'Read why. Then go on to the next line.', quoteOf(st.last.i), message(st)));
+        const row = el('div', 'actions');
+        const go = button('go', 'Next line →');
+        go.onclick = () => choose(left()[0]);
+        row.append(go);
+        c.append(row);
       }
       // what is sorted so far, small
       if (n) {
@@ -495,8 +554,7 @@ function sort(t, ctx) {
         });
         c.append(tally);
       }
-      const m = message(st);
-      if (m) c.append(m);
+      if (st.phase === 'done') { const m = message(st); if (m) c.append(m); }
       return c;
     },
     solve() { while (left().length) { st.cur = left()[0]; put(t.items[st.cur].bin); } },
@@ -601,9 +659,9 @@ function catalogue(t, ctx) {
     const said = [F().right];
     ctx.setZone(null);
     st.f++;
-    Object.assign(st, { pick: null, phase: 'choose', tries: 0, hints: 0, wrongFirst: null, hint: null, pickedOnce: false });
+    Object.assign(st, { pick: null, phase: 'choose', tries: 0, hints: 0, wrongFirst: null, hint: null, pickedOnce: false, shown: false });
     st.msg = said;
-    st.tone = grade === 'red' ? 'bad' : 'good';
+    st.tone = st.firsts[st.firsts.length - 1] != null ? 'bad' : 'good';
     if (st.f >= t.fields.length) {
       st.phase = 'done';
       st.msg = [...said, t.right];
@@ -618,6 +676,7 @@ function catalogue(t, ctx) {
     docs: [t.doc],
     get pick() { return st.pick; },
     get pointing() { return st.phase !== 'done' && (st.pick != null || st.phase === 'fix'); },
+    get want() { return this.pointing && !ctx.sel ? want(F().proof[0], fieldT()) : null; },
     get hide() { return st.phase === 'done' ? [] : t.fields.slice(st.f).map((f) => f.k); },
     card() {
       const c = el('div', 'task task-catalogue');
@@ -633,7 +692,7 @@ function catalogue(t, ctx) {
           const opts = optionList(f, st, L, (j) => { st.pick = j; st.pickedOnce = true; st.msg = null; ctx.refresh(); });
           const box = (st.pick != null || st.phase === 'fix') ? [guidance(fieldT(), st), proofSlot(ctx, st)] : [];
           c.append(step(i + 1, 'now', f.ask, opts, ...box));
-          const a = actions(fieldT(), ctx, st, { ready: st.pick != null && !!ctx.sel, why: st.pick == null ? 'Choose an answer first' : 'Click a line in the paper first', onCheck: check });
+          const a = actions(fieldT(), ctx, st, { ready: st.pick != null && !!ctx.sel, why: st.pick == null ? 'Choose an answer first' : 'Click a line in the paper first', onCheck: check, onShow: () => showProof(ctx, st, F().proof[0]) });
           if (a) c.append(a);
         }
       });

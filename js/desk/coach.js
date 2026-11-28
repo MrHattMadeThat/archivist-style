@@ -15,6 +15,9 @@
 //             and moves on by itself the first time it becomes true
 //   wrong     optional: a function; while it returns true, `wrongSay` replaces his words
 // Back always works. Going back to a step the student already did never undoes it.
+//
+// His bubble moves out of the way (user, 2026-11-28): it sits in whichever corner of the screen doesn't cover what he
+// is pointing at, starting from its usual corner (bottom left on the desk, bottom right in the stacks).
 import { el, button } from './dom.js';
 
 // start / onStep: resume where the student left off (the desk saves the step)
@@ -67,8 +70,34 @@ export function startCoach(root, steps, { face, name = 'Mr. Harrow', onEnd, star
       const t = typeof target === 'string' ? root.querySelector(target) : target;
       if (t && t.closest('.paperarea, .card-body')) t.scrollIntoView({ block: 'nearest' });
     }
-    hand.beside(target); // beside what he means, never over its words
+    place(typeof target === 'string' ? root.querySelector(target) : target);
+    hand.beside(target); // beside what he means, never over its words (the hand also keeps off the bubble)
   }
+
+  // ------------------------------------------------------------------ where the bubble sits
+  let home = null, corner = null;
+  function place(t) {
+    const m = 14, W = box.offsetWidth, H = box.offsetHeight;
+    if (!home) { // its usual corner, from the stylesheet
+      const r = box.getBoundingClientRect();
+      home = { x: r.left + W / 2 < innerWidth / 2 ? 'l' : 'r' };
+    }
+    const top = root.querySelector('.desk-top')?.getBoundingClientRect().bottom ?? 0;
+    const other = home.x === 'l' ? 'r' : 'l';
+    const spots = [`b${home.x}`, `t${home.x}`, `b${other}`, `t${other}`].map((k) => ({
+      k, x: k[1] === 'l' ? m : innerWidth - m - W, y: k[0] === 'b' ? innerHeight - m - H : top + 8,
+    }));
+    const r = t?.getClientRects().length ? t.getBoundingClientRect() : null;
+    const overlap = (p) => (r ? Math.max(0, Math.min(p.x + W, r.right + 10) - Math.max(p.x, r.left - 10)) * Math.max(0, Math.min(p.y + H, r.bottom + 10) - Math.max(p.y, r.top - 10)) : 0);
+    // the first corner (in that order) that doesn't cover the target, or the one that covers least
+    const best = spots.find((p) => !overlap(p)) || spots.reduce((a, p) => (overlap(p) < overlap(a) ? p : a), spots[0]);
+    if (best.k === corner) return;
+    corner = best.k;
+    Object.assign(box.style, { left: `${best.x}px`, top: `${best.y}px`, right: 'auto', bottom: 'auto' });
+    box.dataset.corner = corner;
+  }
+  const onResize = () => { if (alive) { corner = null; render(); } };
+  addEventListener('resize', onResize);
   function go(d) { i = Math.max(0, Math.min(steps.length, i + d)); fuss = 0; onStep?.(i); render(); }
   back.onclick = () => go(-1);
   next.onclick = () => { if (!waiting(steps[i])) go(1); }; // never past a step the student hasn't done
@@ -123,6 +152,7 @@ export function startCoach(root, steps, { face, name = 'Mr. Harrow', onEnd, star
     alive = false;
     clearInterval(tick);
     document.removeEventListener('keydown', onKey);
+    removeEventListener('resize', onResize);
     for (const t of ['pointerdown', 'click', 'keydown']) root.removeEventListener(t, guard, true);
     root.classList.remove('coached');
     box.remove();

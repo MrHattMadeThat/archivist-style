@@ -138,6 +138,63 @@ Read `README.md` first. This file is for agents working in the repo.
   barely advance, so the desk can look stuck half faded in: add a test-only style that sets the desk's
   `animation-duration` to 0, and `finish()` the flight's Web Animations by hand.
 
+## Less on the card, the hand shows where to look, the real newspaper (2026-11-28, later)
+
+- **The user, after playing**: far too much text on the task card; the primary/secondary definitions belong in a hover
+  box; "Where to look" only distracted from where to look; Mr. Harrow's bubble covered what he was talking about; the
+  newspaper's Zoom in jumped far too big and its outlines cut words off; the idle hand stayed on the stamp buttons
+  after a stamp was picked (it looked like the first click hadn't worked) and pointed at MADE BY in a compare that
+  wanted a line in paragraph 2; clicking a chosen line again jumped to the other paper.
+- **Pads** (`pad()` in tasks.js): the name and a "?"; what it means is `data-tip`, shown by the desk's `.tip` box on
+  hover or keyboard focus (desk.js, "what a button means"). Used by the stamp and the sort bins. The stamp's "Your
+  question is about" line is gone (the question is pinned at the top).
+- **Hints**: `guidance()` prints nothing until **Need a hint?** (see docs/WRITING_TASKS.md). Two hints for every
+  task; the first also outlines the zone. Compare shows the hint button from the start.
+- **The idle hand points at where to look**: tasks expose `want` ({ref, exact}: the proof still wanted).
+  `whereToLook()` in desk.js turns it into the folder tab (another paper is open), the line (`exact`, guide 'show'),
+  the paragraph, the label, or the Easy words tab. It scrolls the paper to it once per new target.
+- **Click the chosen line again to let go of it** (every task type). **Compare no longer jumps** to the other paper:
+  the Now line says "Now find it in Parkman’s paper." and the empty proof box has **Open this paper →** (`ctx.open`).
+- **Mr. Harrow's bubble** (`place()` in coach.js) sits in the first corner that doesn't cover his target: its usual
+  corner (bottom left on the desk, bottom right in the stacks), then the top on that side, then the other side.
+- **The real newspaper page** (paper.js): Whole page / **Fit the width** (scrolls down, never sideways), a round
+  **reading glass** (`.glass`, ~1.1x the scan's own pixels) under the mouse or a held finger, and a numbered button
+  per comet story that opens it **close up** (`closeUp()`: the scan cropped to the story, 1.5x, scrolls down). The
+  outlines (`scan` boxes) were re-measured on the scan so they enclose each story from headline to last line, and
+  are drawn with `outline-offset` outside the column, no fill and no label over the print.
+- Verified in the preview (2026-11-28): the case 1 Parkman stamp (hand goes to WHEN after the stamp), the tooltip,
+  deselect, the case 2 compare (no jump, Open this paper, the hand at paragraph 2), the hints, the guided sample's
+  bubble moving to the top for the 1784 paragraph, the newspaper's glass and both close-ups; `desk.fits()` for every
+  task fresh / with both hints / solved at 1366 × 650 and 820 × 615 (not the other seven sizes); no console errors.
+
+## Show me, sorting one line at a time, paper colours, ink checks (2026-11-28, evening)
+
+- **The user, playing the live site**: the "where did Parkman get his facts?" proof was too hard for middle schoolers;
+  after 2-3 tries they should be offered the answer; Back seemed broken; "prove that the research question changed"
+  made no sense; an automatic change of paper needs to be obvious; the green checks should be drawn like a fountain
+  pen, bigger; the sort (CAN BE CHECKED / OPINION) looked like a multiple-choice list.
+- **Stuck? Show me** (`stuck()` / `showProof()` in tasks.js): after two wrong lines, or both hints and a wrong line,
+  the card's foot offers it. It underlines a proof line (compare: one in each paper); the student still presses
+  Check. The result has `shown: true`, grade red but no mail; `sealOf()` in desk.js says "Shown the proof".
+- **`prove`** (question tasks): the proof step's own words. Used for the Parkman-facts question ("Find the line where
+  Parkman mentions Champlain’s book") and case 3's last question, now "Why?" with "Your new question is about the
+  1860s. Click the line in Parkman’s label that fits it." Both got more `near` hints.
+- **Back**: it worked, but looking back at a "read the question" task showed an empty blotter (it looked broken).
+  `questionReview()` now shows that question on the blotter.
+- **Paper colours** (`COLOURS`, `colourOf(id)` by the paper's place in the case): a band on its folder tab, a frame
+  round its sheet, the drawer entry, and its proof box in a compare (`.paper-col`). A paper that comes onto the
+  blotter slides in and its tab lifts (`.arrive`, from `lastShown`).
+- **Ink check on the folder tab** (`tick(key)` in dom.js, class `.inktick`; `.tick` was already taken by the stacks'
+  request slip): when a paper holds the student's proof, its tab gets a check about twice the old ✓ (32 × 28 px), a
+  nib blot, a down stroke and a thinning upstroke, written left to right (~0.75 s) the first time, then just there.
+  ONLY the article tabs (user: not every check in the game; steps and the top bar keep the plain ✓).
+- **Sort, one line at a time**: the line on its own slip (underlined in its paper, which opens), the two bins, then
+  the verdict and why with **Next line →**. No list of lines, and lines in the paper can't be clicked (`pointing`
+  false). The folder tab gets no proof tick for the line being sorted.
+- Verified in the preview: the sort through feedback and Next line (paper slides in, hand on Next line), Back to a
+  question, Show me on the Parkman question, case 3's reworded question, the guided sample end to end; `desk.fits()`
+  for every task (fresh, both hints, sort feedback, solved) at 1366 × 650 and 820 × 615; no errors.
+
 ## Start menu and pause menu (2026-11-26)
 
 - **User's rule: no Start over button in the game window.** The only way to begin again is **New game** on the start

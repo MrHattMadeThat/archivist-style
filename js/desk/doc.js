@@ -93,6 +93,7 @@ export function renderDoc(p, opts = {}) {
       const b = button(`tab${v === version ? ' on' : ''}`, name);
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', v === version);
+      b.dataset.v = v;
       b.onclick = () => opts.onVersion?.(v);
       tabs.append(b);
     }

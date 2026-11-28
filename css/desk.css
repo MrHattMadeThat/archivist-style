@@ -18,6 +18,20 @@
 .go:disabled{background:#d8cfb8;color:#6d675a;border-color:#8d8676;box-shadow:none;cursor:not-allowed}
 .quiet{background:transparent;color:var(--ink);border:1.5px dashed rgba(21,24,32,.55);padding:8px 12px;min-height:40px;font-family:var(--f-type);font-size:14px}
 .quiet:disabled{opacity:.35;cursor:not-allowed}
+.showbtn{border-style:solid;border-color:var(--red);color:var(--red)}
+/* a check written with a fountain pen (dom.js tick()): drawn once, then it stays */
+.inktick{display:block;overflow:visible}
+.inktick path{fill:none;stroke:#1f5a2c;stroke-linecap:round;stroke-linejoin:round}
+.inktick .down{stroke-width:3.4}
+.inktick .up{stroke-width:2.6}
+.inktick circle{fill:#1f5a2c}
+.inktick.draw circle{animation:blot .15s ease-out both}
+.inktick.draw path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.inktick.draw .down{animation:pen .22s .12s ease-in forwards}
+.inktick.draw .up{animation:pen .42s .34s cubic-bezier(.35,0,.25,1) forwards}
+@keyframes pen{to{stroke-dashoffset:0}}
+@keyframes blot{from{transform:scale(0);transform-origin:5px 16px}}
+@media (prefers-reduced-motion:reduce){.inktick.draw path,.inktick.draw circle{animation:none;stroke-dashoffset:0}}
 .leave{background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:7px 14px;font-family:var(--f-type);font-size:14px;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
 .linkish{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit}
 .small{font-size:14px;color:var(--soft)}
@@ -113,7 +127,22 @@ button.pg:hover{border-color:var(--card)}
 .ftab-who{font-family:var(--f-type);font-size:13px;color:var(--soft)}
 .ftab-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ftab.on{background-color:var(--card2);padding-bottom:9px}
-.ftab-tick{position:absolute;top:4px;right:11px;font-size:13px;font-weight:700;color:var(--green)}
+.ftab.has-proof{padding-right:40px;max-width:52%}
+.ftab-tick{position:absolute;top:50%;right:6px;transform:translateY(-50%)}
+.ftab-tick .inktick{width:32px;height:28px}
+/* each paper's colour (desk.js COLOURS): a band along the top of its tab and a frame round its sheet */
+.ftab{box-shadow:inset 0 5px 0 var(--fc,transparent)}
+.ftab:not(.on){background-image:linear-gradient(color-mix(in srgb,var(--fc,transparent) 16%,transparent),color-mix(in srgb,var(--fc,transparent) 16%,transparent)),var(--grain)}
+.sheetwrap .sheet{box-shadow:inset 0 0 0 7px var(--fc,transparent),inset 0 0 0 8.5px rgba(21,24,32,.25)}
+.drawer button{border-left:6px solid var(--fc,rgba(21,24,32,.4))}
+.paper-col{border-left:6px solid var(--fc)!important}
+.paper-col .proof-label{color:color-mix(in srgb,var(--fc) 70%,var(--ink))}
+/* a paper coming onto the blotter slides in; its tab lifts */
+.sheetwrap.arrive{animation:paperin .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes paperin{from{transform:translate(40px,14px) rotate(1.6deg);opacity:0}to{transform:none;opacity:1}}
+.ftab.arrive{animation:tabup .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes tabup{0%{transform:translateY(10px)}60%{transform:translateY(-4px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.sheetwrap.arrive,.ftab.arrive{animation:none}}
 .others{margin-left:auto;margin-bottom:5px;background:rgba(8,10,14,.55);color:var(--card);border:1.5px solid rgba(226,218,198,.35);padding:4px 12px;font-family:var(--f-type);font-size:14px;white-space:nowrap}
 .drawer{position:absolute;z-index:3;right:24px;top:54px;width:min(320px,calc(100% - 48px));max-height:calc(100% - 70px);overflow:auto;background:var(--card) var(--grain);color:var(--ink);padding:10px 12px 12px;border:2px solid var(--ink);box-shadow:5px 6px 0 rgba(0,0,0,.55)}
 .drawer h4{margin:0 0 4px;font-family:var(--f-type);font-weight:400;font-size:13px;color:var(--red)}
@@ -207,12 +236,15 @@ button.pg:hover{border-color:var(--card)}
 .about{margin:0;font-size:15px;color:var(--soft)}
 .about b{color:var(--ink)}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pad{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;background:var(--pale);border:2.5px solid currentColor;padding:8px 10px;min-height:44px;box-shadow:3px 3px 0 rgba(0,0,0,.18);font-family:var(--f-read)}
+.pad{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;background:var(--pale);border:2.5px solid currentColor;padding:8px 10px;min-height:48px;box-shadow:3px 3px 0 rgba(0,0,0,.18);font-family:var(--f-read)}
+/* the "?" says: hover me for what it means (the box is .tip, made by desk.js) */
+.pad-q{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-family:var(--f-read);font-size:13px;line-height:17px;opacity:.75}
+.pad.on .pad-q{color:var(--pale)}
 .pad-primary{color:var(--red)}.pad-secondary{color:var(--blue)}
 .pad-name{font-family:var(--f-type);font-size:17px;letter-spacing:.08em}
 .pad-means{color:var(--ink);font-size:14px;line-height:1.3}
 .pad.on{background:currentColor}
-.pad.on .pad-name,.pad.on .pad-means{color:var(--pale)}
+.pad.on .pad-name{color:var(--pale)}
 .pad.was-wrong{text-decoration:line-through}
 .pad:disabled{cursor:default}
 .pad:disabled:not(.on){opacity:.45}
@@ -230,6 +262,13 @@ button.pg:hover{border-color:var(--card)}
 .proof.filled{border-style:solid;border-color:var(--ink)}
 .proof.hinted{border-color:var(--red);background:#f7e3dc}
 .proof-label{font-family:var(--f-type);font-size:13px;color:var(--red)}
+.slot-open{margin-top:4px;background:var(--brass);color:var(--ink);border:2px solid var(--ink);padding:3px 10px;font-family:var(--f-type);font-size:13.5px;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.slot-open:hover{background:#e6b85e}
+/* what a stamp or bin means, on hover or keyboard focus */
+.tip{position:fixed;z-index:45;max-width:280px;padding:7px 11px 8px;background:var(--pale);color:var(--ink);border:2.5px solid currentColor;box-shadow:4px 5px 0 rgba(0,0,0,.45);font-family:var(--f-read);font-size:15.5px;line-height:1.35;pointer-events:none}
+.tip b{display:block;font-family:var(--f-type);font-weight:400;font-size:14px;letter-spacing:.08em}
+.tip span{color:var(--ink)}
+.tip.pad-primary{color:var(--red)}.tip.pad-secondary{color:var(--blue)}.tip.pad-a{color:#3f6a35}.tip.pad-b{color:var(--blue)}
 .proof blockquote{margin:2px 0 0;font-size:15.5px;line-height:1.38}
 .proof-empty{margin:2px 0 0;font-size:15px;color:var(--soft)}
 .proof-hint{margin:2px 0 0;font-size:15px;color:#6b2516;line-height:1.35}
@@ -450,6 +489,14 @@ body.cutscene .hud,body.cutscene .obj,body.cutscene .prompt,body.cutscene .hand.
 /* ---------------------------------------------------------------- new task types (compare, sort, order, catalogue) */
 .tag .blank{font-family:var(--f-type);font-size:13px;letter-spacing:.06em;color:var(--red);background:repeating-linear-gradient(90deg,rgba(21,24,32,.18) 0 6px,transparent 6px 10px) bottom/100% 1.5px no-repeat;padding:0 4px 2px}
 .sortitems,.orderitems{display:flex;flex-direction:column;gap:4px}
+/* sort: one line at a time, on its own slip */
+.sort-card{background:var(--pale);border:1.5px solid rgba(21,24,32,.45);border-left:6px solid var(--amber);padding:8px 12px;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
+.sort-line{margin:0;font-size:17px;line-height:1.4}
+.sort-from{margin:4px 0 0;font-family:var(--f-type);font-size:12.5px;color:var(--soft)}
+/* looking back at "read the question": the question again, on the blotter */
+.rqreview{display:grid;place-items:center;height:100%;padding:20px}
+.rqreview-card{max-width:640px;background:var(--card2) var(--grain);padding:18px 24px;text-align:center;box-shadow:6px 7px 0 rgba(0,0,0,.45)}
+.rqreview-card .rq-text{font-size:24px}
 .sortitem,.orderitem{text-align:left;background:#f6f0df;border:1.5px solid rgba(21,24,32,.4);padding:4px 8px;font-size:14px;line-height:1.28;color:var(--ink);font-family:var(--f-read)}
 .sortitem:hover,.orderitem:hover{border-color:var(--ink);background:#fff8e6}
 .sortitem.on{border:2.5px solid var(--ink);background:#fff3cf}
@@ -502,13 +549,28 @@ body.cutscene .hud,body.cutscene .obj,body.cutscene .prompt,body.cutscene .hand.
 .news-credit{max-width:1180px;margin:0 auto;padding:6px 22px 12px;font-size:12.5px;color:var(--soft)}
 .news-credit a{color:var(--blue)}
 .scanbox{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
-.scan-tools{display:flex;gap:8px;align-items:center}
+.scan-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scan-stories{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:14px}
 .scan-tools .small{font-size:13px;color:var(--soft)}
-.scan-holder{overflow:auto;max-height:calc(100vh - 150px)}
-.scan-page{position:relative;margin:0 auto;max-width:none}
-.scan-page img{display:block;width:100%;height:auto}
-.scan-mark{position:absolute;border:3px solid var(--red);background:rgba(255,179,75,.18);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
-.scan-mark span{position:absolute;left:-3px;top:-24px;background:var(--red);color:#fff;font-family:"Oswald",var(--f-read);font-size:12px;padding:2px 6px;white-space:nowrap}
+.glass-hint{margin:0;font-size:14px;color:var(--soft);font-style:italic}
+.scan-holder{overflow-y:auto;overflow-x:hidden;max-height:calc(100vh - 170px)}
+.scan-holder.whole{overflow:hidden}
+.scan-page{position:relative;margin:0 auto;cursor:zoom-in;touch-action:pan-y}
+.scan-page img{display:block;width:100%;height:auto;user-select:none}
+/* the comet stories: outlined OUTSIDE the column, so no word is covered; click one to read it close up */
+.scan-mark{position:absolute;padding:0;background:transparent;border:0;outline:2px solid var(--red);outline-offset:2px;cursor:pointer}
+.scan-mark:hover,.scan-mark:focus-visible{outline:3px solid var(--red);outline-offset:2px;background:rgba(255,179,75,.12)}
+.mark-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-family:"Oswald",var(--f-read);font-size:13px;line-height:1}
+.scan-mark .mark-n{position:absolute;left:-14px;top:-14px;box-shadow:0 0 0 2px #e8e0c8}
+.news-tab .mark-n{margin-right:6px;width:18px;height:18px;font-size:12px}
+/* the reading glass (round, brass rim): the scan again, bigger, under the mouse */
+.glass{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:6px solid var(--brass);box-shadow:0 0 0 2px var(--ink),6px 8px 0 rgba(0,0,0,.45);background-color:#ddd5bd;background-repeat:no-repeat;pointer-events:none;z-index:2}
+@media (max-height:560px){.glass{width:220px;height:220px;margin:-110px 0 0 -110px}}
+.closeup-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0 10px}
+.closeup-head{margin:0;font-size:15px;text-align:center}
+.closeup-head span{color:var(--soft);font-style:italic}
+.closeup{position:relative;overflow:hidden;box-shadow:4px 5px 0 rgba(0,0,0,.35);border:1px solid rgba(0,0,0,.35)}
+.closeup img{position:absolute;max-width:none;height:auto}
 /* a letter or an index card shown in the dialogue (STORY lines with card: 'note') */
 .dlg-card.note{background:repeating-linear-gradient(180deg,transparent 0 25px,rgba(63,107,139,.18) 25px 26px),#f8f3e4;border-top:3px solid var(--red);transform:rotate(-.4deg)}
 .dlg-card.note p{margin:2px 0;font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:17px;line-height:1.45}
