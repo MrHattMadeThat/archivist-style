@@ -1,4 +1,7 @@
-# The Archivist (working title)
+# The Bottom Shelf
+
+The working title was The Archivist, and the title screen said 72 Union Street, until 2026-11-28. The name comes from
+the P.S. in the job letter: "Please do not touch the boxes on the bottom shelf."
 
 An educational museum game set in Saint John, New Brunswick, around 1910, at the Natural History Society of New Brunswick's museum on Union Street.
 
