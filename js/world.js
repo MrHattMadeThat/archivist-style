@@ -443,20 +443,29 @@ function drawMothTable(ctx,W,H){
   const tin=box(40,70,52,56,1);fill(ctx,tin,P.scarfA);const lb=box(44,84,44,26,0.6);fill(ctx,lb,P.paper);txt(ctx,'NAPH-',66,96,9,{font:FT});txt(ctx,'THALENE',66,106,9,{font:FT});ink(ctx,tin,2);
   const jar=path([[106,128],[104,70],[112,60],[140,60],[148,70],[146,128]],{smooth:false,jit:0.6});ctx.save();ctx.globalAlpha=0.35;fill(ctx,jar,P.paper);ctx.restore();for(let i=0;i<9;i++)dot(ctx,114+(i%3)*12,120-(i/3|0)*12,5,P.paper);ink(ctx,jar,2);const lid=box(108,52,36,10,1);fill(ctx,lid,P.brass);ink(ctx,lid,1.6);
 }
-// Miss Lyle's low shelf of picture books (js/desk/book.js): child height, one book face out on top, her card beside it
-function drawKidShelf(ctx,W,H){const top=62;
-  for(const x of [10,W-26]){const l=box(x,top,16,H-top-6,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
-  const back=box(22,top+8,W-44,H-top-16,1);fill(ctx,back,mix(P.woodDark,P.ink,0.35));ink(ctx,back,1.5);
-  const cols=['#6e2b22','#3f6b8b','#4f6b3a','#b1672b','#5b4a78','#7a5a2a'];
-  for(const y1 of [top+58,H-12]){let x=28;while(x<W-40){const w=rr(9,15),h=rr(36,46);const b=box(x,y1-h,w,h,0.6);fill(ctx,b,cols[(R()*cols.length)|0]);line(ctx,[[x+2,y1-h+8],[x+w-2,y1-h+8]],1.3,P.brass,0.8);ink(ctx,b,1.2);x+=w+1+(R()<0.12?rr(4,10):0);}
-    const sh=box(14,y1,W-28,8,0.6);fill(ctx,sh,P.wood);ink(ctx,sh,1.6);}
-  const t=box(4,top-4,W-8,12,1);fill(ctx,t,P.woodLight);ink(ctx,t,2.5);
-  // the book standing face out: red cloth, a pasted paper label
-  const bk=box(40,4,64,top-6,1);fill(ctx,bk,'#6e2b22');ink(ctx,bk,2.2);const lb=box(48,14,48,22,0.6);fill(ctx,lb,P.paper);ink(ctx,lb,1.2);
-  line(ctx,[[53,21],[91,21]],1.4,P.ink,0.7);line(ctx,[[55,28],[87,28]],1.2,P.ink,0.5);
-  // her card
-  const cd=box(W-112,20,84,top-26,0.8);fill(ctx,cd,P.paper);ink(ctx,cd,1.4);
-  txt(ctx,'PICTURE',W-70,36,11,{font:FT,maxW:76});txt(ctx,'BOOKS',W-70,50,11,{font:FT,maxW:76});}
+// Miss Lyle's bookcase of picture books (js/desk/book.js): a full-height case in the corner of the Entrance Hall. Her
+// three books stand face out at a child's eye level (red, blue and green, like their covers on the shelf screen).
+function drawKidShelf(ctx,W,H){
+  const c=box(8,24,W-16,H-28,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);
+  const back=box(20,40,W-40,H-62,1);fill(ctx,back,mix(P.woodDark,P.ink,0.4));ink(ctx,back,1.2);
+  const cr=box(0,6,W,26,1);fill(ctx,cr,P.wood);ink(ctx,cr,2.5);
+  const pl=box(W/2-62,10,124,19,0.6);fill(ctx,pl,P.paper);ink(ctx,pl,1.3);txt(ctx,'PICTURE BOOKS',W/2,24,12,{font:FT,maxW:112});
+  const cols=['#6e2b22','#3f6b8b','#4f6b3a','#b1672b','#5b4a78','#7a5a2a','#2f4a5a'];
+  const spines=(y1,x0,x1,hmin,hmax)=>{let x=x0;while(x<x1-8){const w=Math.min(rr(10,17),x1-x),h=rr(hmin,hmax);if(R()<0.07){x+=w;continue;}
+    const b=box(x,y1-h,w,h,0.6);fill(ctx,b,mix(cols[(R()*cols.length)|0],P.ink,rr(0,0.25)));line(ctx,[[x+2,y1-h+9],[x+w-2,y1-h+9]],1.3,P.brass,0.75);ink(ctx,b,1.2);x+=w+1;}};
+  const shelf=(y)=>{const sh=box(14,y,W-28,9,0.6);fill(ctx,sh,P.wood);ink(ctx,sh,1.6);};
+  // top shelf: ordinary books; second: Miss Lyle's three, face out; third and bottom: more books, some lying flat
+  spines(118,24,W-24,52,72);shelf(118);
+  [['#6e2b22',26],['#2f4f6b',86],['#4f6b3a',146]].forEach(([col,x],k)=>{const bk=box(x,138,52,72,0.9);fill(ctx,bk,col);ink(ctx,bk,2);
+    const lb=box(x+7,146,38,26,0.5);fill(ctx,lb,P.paper);ink(ctx,lb,1);line(ctx,[[x+11,153],[x+41,153]],1.3,P.ink,0.7);line(ctx,[[x+13,160],[x+37,160]],1.1,P.ink,0.5);
+    dot(ctx,x+26,190,5,mix(P.paper,col,0.3));line(ctx,[[x+4,140],[x+4,208]],1.2,P.ink,0.35);});
+  spines(210,200,W-22,50,66);shelf(210);
+  spines(294,24,W-70,50,70);for(let k=0;k<4;k++){const f=box(W-66,286-k*9,44,9,0.5);fill(ctx,f,cols[(k*3+1)%cols.length]);ink(ctx,f,1.1);}shelf(294);
+  spines(H-14,24,W-24,46,64);
+  const pb=box(4,H-14,W-8,12,1);fill(ctx,pb,P.wood);ink(ctx,pb,2.2);
+  // her card, pinned to the side of the case
+  const cd=box(W-74,214,58,30,0.6);fill(ctx,cd,P.paper);ink(ctx,cd,1.2);txt(ctx,'Please put',W-45,227,9,{maxW:52});txt(ctx,'us back. A.L.',W-45,239,9,{maxW:52});dot(ctx,W-45,217,2.4,P.brass);
+}
 function drawBench(ctx,W,H){for(const x of [24,W-40]){const l=box(x,6,16,H-10,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
   const bk=box(20,4,W-40,56,1.5);fill(ctx,bk,P.wood);for(let x=34;x<W-60;x+=58)panel(ctx,x,12,48,40,P.wood);ink(ctx,bk,2.5);
   const st=box(10,60,W-20,16,1);fill(ctx,st,P.woodLight);ink(ctx,st,2.5);const ap=box(16,76,W-32,12,1);fill(ctx,ap,P.woodDark);ink(ctx,ap,2);
@@ -1184,7 +1193,7 @@ const EXHIBITS=[
   {id:'attendant',room:1,no:'H-1',name:'The attendant',at:[-5,-2.1],labelY:3.4,
    label:'INQUIRIES.',
    body:['“Good evening. You must be the new archivist. The Society moved everything into this building in 1906, and nobody has catalogued it properly since.”','“The keys are yours. Mind the moths in Birds & Mammals.”'],talk:true},
-  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-8.2,-3.4],labelY:5.0,
+  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-7.2,-3.4],labelY:4.6,
    label:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK. Museum. Founded 1862.',
    body:['A group of Saint John naturalists formed the Society in 1862 to study the province’s rocks, plants and animals.','In 1906 the Society bought this building on Union Street and moved its collections in.'],
    now:'In 1929 the Society handed its collections to the province. They became the New Brunswick Museum, which opened on Douglas Avenue in the early 1930s.'},
@@ -1227,7 +1236,7 @@ const LODGE_ROOMS=[
   {name:'Mrs. Hanlon’s kitchen',x0:400,x1:410,wp:4,win:300},
   {name:'Your room',x0:410,x1:420,wp:5,win:640}];
 const AREAS={
-  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-19.1,-10.4,-6.3,-0.42,5.5,9.45]},
+  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-19.1,-10.4,-5.8,-0.42,5.5,9.45]},
   office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[60.9,69.55,74.8,80.45,89.1]},
   basement:{id:'basement',x0:120,x1:140,parts:[130],rooms:BASE_ROOMS,gas:[120.9,126.7,132.6,139.1]},
   // outdoors: no walls or gas sconces; a camera set further back and higher, so the building fits; a thinner, bluer fog
@@ -1263,7 +1272,7 @@ const THINGS=[
   ...Object.entries(DOORS).map(([id,d])=>({id,kind:'door',area:d.from,at:d.at,labelY:d.labelY??4.6,verb:d.verb||'Go through: '+d.name,door:d})),
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
-  {id:'books',kind:'books',area:'museum',at:[-8.4,-0.7],labelY:1.9,verb:'Look at Miss Lyle’s picture books'},
+  {id:'books',kind:'books',area:'museum',at:[-9.0,-3.4],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
   {id:'shelf-p-z',kind:'shelf',area:'basement',at:[128,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
@@ -1372,6 +1381,7 @@ function build(){
   put(TX.portrait,100,110,150,-17.2,3.5,-4.94,ex('gesner'));
   put(TX.vMin,110,150,260,-14.6,0,-1.4,ex('minerals'));solid(-14.6,-1.6,1.3,0.45);
   put(TX.cabRocks,100,150,560,-12.4,0,-4.55,ex('mohs'));solid(-12.4,-4.7,1.45,0.5);
+  put(TX.bench,110,150,120,-17.2,0,-4.55);solid(-17.2,-4.6,1.4,0.35);
   put(TX.lamp,100,70,320,-18.2,0,1.6,ex('lamp'));solid(-18.2,1.5,0.4,0.35);W.lampGlow=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.8});W.lampGlow.position.set(-18.2,2.62,1.65);scene.add(W.lampGlow);
   /* Entrance hall */
   const rug=plane(TX.rug,6.4,4,{order:-9});rug.rotation.x=-Math.PI/2;rug.position.set(-5,0.012,1.6);scene.add(rug);
@@ -1383,8 +1393,9 @@ function build(){
   W.attArm=S(TX.attArm,190,104,14);W.attArm.position.set((200-130)/190,(260-134)/190,0.01);W.att.add(W.attArm);
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
-  put(TX.notice,110,130,160,-8.2,3.4,-4.94,ex('notice'));put(TX.bench,110,150,120,-8.2,0,-4.55);solid(-8.2,-4.6,1.4,0.35);
-  TX.kidShelf=T(240,150,drawKidShelf,{border:5});put(TX.kidShelf,140,120,150,-8.4,0,-1.6,thing('books'));solid(-8.4,-1.65,0.9,0.25);
+  // Miss Lyle's bookcase in the corner, the notice board beside it (the bench went to the Gesner room)
+  put(TX.notice,160,130,160,-7.2,3.2,-4.94,ex('notice'));
+  TX.kidShelf=T(220,380,drawKidShelf,{border:5});put(TX.kidShelf,125,110,380,-9.0,0,-4.5,thing('books'));solid(-9.0,-4.55,0.9,0.4);
   put(TX.lectern,100,70,260,-2.2,0,-0.9,ex('book'));solid(-2.2,-0.9,0.45,0.35);
   put(TX.clock,100,60,150,-3.6,4.0,-4.93);W.pend=S(TX.pend,100,20,0);W.pend.position.set(-3.6,4.15,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);

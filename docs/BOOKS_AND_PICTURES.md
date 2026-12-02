@@ -153,7 +153,9 @@ Invented: Miss Lyle's books, the films, the theatre's staff, the crowd.
   (picture above the words under 860 px wide or on a tall screen). ← → turn the pages, Esc puts it back. Each page is
   read aloud when it opens, in Miss Lyle's voice (`lyle` in `js/audio.js`; the voice switch in Options turns it off);
   ▶ and the words read on request.
-- **In the world**: a low shelf in the Entrance Hall, in front of the bench (`drawKidShelf`, thing `books`).
+- **In the world**: a full-height bookcase in the back-left corner of the Entrance Hall (`drawKidShelf`, thing
+  `books`; moved there 2026-12-02 from a low box on the floor, with the notice board beside it and the bench moved under
+  Gesner's portrait).
   Mr. Harrow mentions it once, when Miss Lyle's first letter comes (REPORT1 in `js/story.js`).
 - Not yet: books 2–3, the "Miss Lyle's book on this →" link on the desk, remembering which books were read.
 
