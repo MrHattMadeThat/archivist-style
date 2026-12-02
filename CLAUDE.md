@@ -195,6 +195,27 @@ Read `README.md` first. This file is for agents working in the repo.
   question, Show me on the Parkman question, case 3's reworded question, the guided sample end to end; `desk.fits()`
   for every task (fresh, both hints, sort feedback, solved) at 1366 × 650 and 820 × 615; no errors.
 
+## Miss Lyle's picture books (2026-12-01)
+
+- Differentiation for Grade 6 / adjusted Grade 8 (the user's idea): optional picture books with moving pictures that
+  explain the WHY (what an archivist is for). Plan, sources and status: `docs/BOOKS_AND_PICTURES.md`, which also
+  plans the Nickel picture theatre (not built).
+- All three books are built (book 1 on 2026-12-01, books 2–3 on 2026-12-02): words in `js/desk/books.js`, pictures
+  in `js/desk/bookart.js` (cut paper drawn in code, 640 × 440 scenes, `draw(ctx, t)`; `idle: true` scenes play once and
+  hold with a gentle sway), viewer in `js/desk/book.js`. `Activities.books()` opens the shelf (three covers);
+  `Activities.books({bookId})` opens one book directly (for the planned desk link). `window.book` test hooks:
+  `open(id)`, `shelf()`, `go(n)`, `draw(t)`, `page`, `id`. The shelf is the thing `books` in the Entrance Hall.
+- Book 2 (the museum's history) dates: Gesner opens 5 April 1842; creditors take it 1843; they give it to the
+  Mechanics' Institute 1846; the Natural History Society 1890; Union Street 1906. Where Gesner first opened is
+  disputed (Mechanics' Institute vs Robertson's building on Prince William St), so the book names no building.
+- **Esc in an overlay must `stopPropagation()`**: the world's keydown is on `window`, and the overlay's handler (on
+  `document`) runs first and clears `data-overlay`, so the world then took the same Esc as "pause". Fixed for the
+  book, the newspaper and the stacks on 2026-12-01; do the same in any new overlay.
+- Testing: render every scene into one contact sheet by importing `bookart.js` in the page and calling each scene's
+  `draw` at chosen times. Verified 2026-12-01 at 1366 × 650, 1024 × 768, 820 × 615 and 640 × 700 (Next on screen,
+  no sideways scroll), keys, read-aloud calls, Esc; no errors. Books 2–3 and the shelf checked 2026-12-02 the same
+  way (contact sheets of all 14 new scenes; shelf at 640 × 700). Miss Lyle's voice has not been listened to.
+
 ## Start menu and pause menu (2026-11-26; start menu redone 2026-11-28)
 
 - **The game is called The Bottom Shelf** (user, 2026-11-28; it was "72 Union Street" on the title). The page title,

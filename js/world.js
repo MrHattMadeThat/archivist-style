@@ -443,6 +443,20 @@ function drawMothTable(ctx,W,H){
   const tin=box(40,70,52,56,1);fill(ctx,tin,P.scarfA);const lb=box(44,84,44,26,0.6);fill(ctx,lb,P.paper);txt(ctx,'NAPH-',66,96,9,{font:FT});txt(ctx,'THALENE',66,106,9,{font:FT});ink(ctx,tin,2);
   const jar=path([[106,128],[104,70],[112,60],[140,60],[148,70],[146,128]],{smooth:false,jit:0.6});ctx.save();ctx.globalAlpha=0.35;fill(ctx,jar,P.paper);ctx.restore();for(let i=0;i<9;i++)dot(ctx,114+(i%3)*12,120-(i/3|0)*12,5,P.paper);ink(ctx,jar,2);const lid=box(108,52,36,10,1);fill(ctx,lid,P.brass);ink(ctx,lid,1.6);
 }
+// Miss Lyle's low shelf of picture books (js/desk/book.js): child height, one book face out on top, her card beside it
+function drawKidShelf(ctx,W,H){const top=62;
+  for(const x of [10,W-26]){const l=box(x,top,16,H-top-6,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
+  const back=box(22,top+8,W-44,H-top-16,1);fill(ctx,back,mix(P.woodDark,P.ink,0.35));ink(ctx,back,1.5);
+  const cols=['#6e2b22','#3f6b8b','#4f6b3a','#b1672b','#5b4a78','#7a5a2a'];
+  for(const y1 of [top+58,H-12]){let x=28;while(x<W-40){const w=rr(9,15),h=rr(36,46);const b=box(x,y1-h,w,h,0.6);fill(ctx,b,cols[(R()*cols.length)|0]);line(ctx,[[x+2,y1-h+8],[x+w-2,y1-h+8]],1.3,P.brass,0.8);ink(ctx,b,1.2);x+=w+1+(R()<0.12?rr(4,10):0);}
+    const sh=box(14,y1,W-28,8,0.6);fill(ctx,sh,P.wood);ink(ctx,sh,1.6);}
+  const t=box(4,top-4,W-8,12,1);fill(ctx,t,P.woodLight);ink(ctx,t,2.5);
+  // the book standing face out: red cloth, a pasted paper label
+  const bk=box(40,4,64,top-6,1);fill(ctx,bk,'#6e2b22');ink(ctx,bk,2.2);const lb=box(48,14,48,22,0.6);fill(ctx,lb,P.paper);ink(ctx,lb,1.2);
+  line(ctx,[[53,21],[91,21]],1.4,P.ink,0.7);line(ctx,[[55,28],[87,28]],1.2,P.ink,0.5);
+  // her card
+  const cd=box(W-112,20,84,top-26,0.8);fill(ctx,cd,P.paper);ink(ctx,cd,1.4);
+  txt(ctx,'PICTURE',W-70,36,11,{font:FT,maxW:76});txt(ctx,'BOOKS',W-70,50,11,{font:FT,maxW:76});}
 function drawBench(ctx,W,H){for(const x of [24,W-40]){const l=box(x,6,16,H-10,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
   const bk=box(20,4,W-40,56,1.5);fill(ctx,bk,P.wood);for(let x=34;x<W-60;x+=58)panel(ctx,x,12,48,40,P.wood);ink(ctx,bk,2.5);
   const st=box(10,60,W-20,16,1);fill(ctx,st,P.woodLight);ink(ctx,st,2.5);const ap=box(16,76,W-32,12,1);fill(ctx,ap,P.woodDark);ink(ctx,ap,2);
@@ -1249,6 +1263,7 @@ const THINGS=[
   ...Object.entries(DOORS).map(([id,d])=>({id,kind:'door',area:d.from,at:d.at,labelY:d.labelY??4.6,verb:d.verb||'Go through: '+d.name,door:d})),
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
+  {id:'books',kind:'books',area:'museum',at:[-8.4,-0.7],labelY:1.9,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
   {id:'shelf-p-z',kind:'shelf',area:'basement',at:[128,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
@@ -1369,6 +1384,7 @@ function build(){
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
   put(TX.notice,110,130,160,-8.2,3.4,-4.94,ex('notice'));put(TX.bench,110,150,120,-8.2,0,-4.55);solid(-8.2,-4.6,1.4,0.35);
+  TX.kidShelf=T(240,150,drawKidShelf,{border:5});put(TX.kidShelf,140,120,150,-8.4,0,-1.6,thing('books'));solid(-8.4,-1.65,0.9,0.25);
   put(TX.lectern,100,70,260,-2.2,0,-0.9,ex('book'));solid(-2.2,-0.9,0.45,0.35);
   put(TX.clock,100,60,150,-3.6,4.0,-4.93);W.pend=S(TX.pend,100,20,0);W.pend.position.set(-3.6,4.15,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);
@@ -1920,6 +1936,8 @@ function useDesk(){const st=STAGE();
   stopWalking();const cid=st.case,save=G.desk[cid]||(G.desk[cid]={});
   ACT().desk({caseId:cid,save,persist,face:faceURL('harrow'),onLeave:()=>vp.focus({preventScroll:true}),
     onComplete:()=>{G.carrying=ACT().docsOf(ACT().caseById(cid));G.have=[];persist();vp.focus({preventScroll:true});say(window.STORY.afterCase(cid),()=>{if(STAGE().case===cid)setStage(st.next);});}});}
+// Miss Lyle's picture books: optional, for anyone who wants the why behind the work
+function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({onClose:()=>vp.focus({preventScroll:true})});}
 function useShelf(id){const st=STAGE();if(!ACT())return;stopWalking();
   const mode=st.fetch?'fetch':st.file?'file':'browse';
   ACT().shelf({shelfId:id,mode,need:st.fetch?ACT().caseById(st.fetch).fetch:[],have:G.have.slice(),carrying:mode==='file'?G.carrying.slice():[],
@@ -1945,6 +1963,7 @@ function interact(x){if(!x||busy())return;
   if(x.kind==='door')return useDoor(x.door);
   if(x.kind==='desk')return useDesk();
   if(x.kind==='shelf')return useShelf(x.shelf);
+  if(x.kind==='books')return useBooks();
   if(x.folk!=null)return say(window.STORY.talk.folk(G.stage,x.folk));
   if(x.kind==='bed')return say(G.stage==='sleep'?window.STORY.sleep:window.STORY.look('bed',G.stage));
   if(x.kind==='look'){const l=window.STORY.look(x.id,G.stage);return l?say(l):undefined;}

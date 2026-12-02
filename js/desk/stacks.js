@@ -128,7 +128,7 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
     render();
   }
 
-  function onKey(e) { if (e.key === 'Escape' && !(locked && carrying.length)) close(); }
+  function onKey(e) { if (e.key === 'Escape' && !(locked && carrying.length)) { e.stopPropagation(); close(); } }
   document.addEventListener('keydown', onKey);
   function close() {
     coachRun?.stop();

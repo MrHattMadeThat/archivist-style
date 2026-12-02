@@ -234,7 +234,8 @@ export function openPaper(root, { onClose } = {}) {
     return out;
   }
 
-  function onKey(e) { if (e.key === 'Escape') close(); }
+  // stopPropagation: otherwise the world (listening on window) takes the same Esc as "pause" once the paper is gone
+  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
   document.addEventListener('keydown', onKey);
   function close() {
     document.removeEventListener('keydown', onKey);

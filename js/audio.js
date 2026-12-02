@@ -69,6 +69,7 @@
     narrator:  { f0: 147, rate: 1.02, female: 0.45, breathiness: 0.20, tension: 0.43 },
     conductor: { f0: 125, rate: 1.12, female: 0.05, breathiness: 0.08, tension: 0.68 },
     harrow:    { f0: 102, rate: 0.97, female: 0.03, breathiness: 0.18, tension: 0.46 },
+    lyle:      { f0: 210, rate: 0.94, female: 0.95, breathiness: 0.2, tension: 0.46 }, // reads her picture books, slowly
     attendant: { f0: 190, rate: 1.04, female: 0.95, breathiness: 0.17, tension: 0.52 },
     you:       { f0: 156, rate: 1.09, female: 0.49, breathiness: 0.14, tension: 0.50 }
   };

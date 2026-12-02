@@ -1,0 +1,177 @@
+# Miss Lyle's books and the Nickel: a plan
+
+**Status (2026-12-02):** all three books are built (see "Built" at the end). The desk link and the Nickel are not.
+
+Proposed 2026-11-30, from the user. Two optional extras, both for **differentiation**. They are aimed at Grade 6 and
+at modified or adjusted Grade 8, but should be fun for everyone.
+
+The problem they solve: some kids play and think *"it's a weird guy in an old building and we're looking at pieces of
+paper for some reason."* If you don't know what an archive is for, you have no reason to care which drawer a letter
+goes in. The books explain the *why*. The theatre gives a chapter's skill back as a silly film.
+
+Neither one is ever needed to finish the game.
+
+## 1. Miss Lyle's picture books
+
+### What they are in the story
+
+A 1910 museum would not own a book called "What Is an Archivist?". So **Miss Lyle wrote them.** She is the
+schoolteacher who writes to the museum in chapter 1 (invented, already in `js/story.js`). She makes little picture
+primers for her pupils and leaves them on a low shelf in the reading room. They have her handwriting, her drawings, and a
+flyleaf note: *"Please put me back on the low shelf when you are done. — A. L."* Her name is **Agnes** Lyle (already in
+`js/desk/cases.js`).
+
+### What a book is
+
+- 6–8 pages. Each page is **one or two short sentences** under an **animated scene** in the paper-puppet style (Gaslight
+  palette, like the rest of the game).
+- **Read aloud** by the voice renderer (`scripts/render_audio.mjs`), so a weak reader can just listen. It respects the
+  voice mute.
+- Grade 6 wording: short sentences, one idea per page, the same plain words the desk uses.
+- Opened like a desk document: you turn the pages forward and back, and Esc closes the book.
+
+### How kids find them
+
+- Mr. Harrow mentions the shelf **once**, early on: *"Miss Lyle leaves her picture books on the low shelf. Nobody is
+  too old for them. I read them myself."*
+- If a desk task is answered wrong **twice**, a small link appears on the card: *"Miss Lyle's book on this →"*.
+  It goes straight to the right page. Nobody else sees it, and it does not count against the student.
+- No reward or badge for reading them. They are a help, not a chore.
+
+### The first three books
+
+1. **So You Are to Be an Archivist.** The training guide.
+   - Before there were machines to remember for us, people wrote down anything worth keeping. (Don't mention
+     computers or anything after 1910. Just "paper is how people remembered.")
+   - Paper is only useful if you can **find it again**. Show filing: boxes, folders, cards, and an order you can follow.
+   - **Answering people's questions.** A letter comes with a question. The archivist walks the stacks, finds the box
+     and writes back with the proof. This is what the desk asks you to do.
+   - **"Who made it, and when?"** The two questions the game teaches, shown as a habit.
+2. **The Cabinet That Moved House.** The museum's history as a journey. The cabinet is drawn as a character.
+   - Dr. Gesner opens his museum on 5 April 1842 → his creditors take the collection (1843) → they give it to the
+     **Mechanics' Institute** on Carleton Street (1846) → the Natural History Society takes it in 1890 → it moves to
+     Union Street in 1906.
+   - Where Gesner first opened is disputed: older work says the Mechanics' Institute's new building on Carleton
+     Street, the NBM's own history says Robertson's brick building on Prince William Street. The book names no
+     building for 1842.
+   - Last page: *"And the old Mechanics' Institute? Now the pictures move there."* That leads to the Nickel.
+   - The dates match the Gesner exhibit card in `js/world.js` (keep them the same).
+3. **What Is a Museum For?** Keeping things, showing them and labelling them. Every label answers who, where and when.
+   Ties directly to the exhibit cards.
+
+Later, if they earn a place: one book per chapter skill (comparing two accounts, a map as a source).
+
+## 2. The Nickel (a picture theatre)
+
+### The real place
+
+- **Where:** the old **Mechanics' Institute** on **Carleton Street**, right next to **St. John's (Stone) Church**.
+  It was built in 1840 and was the city's educational and entertainment centre for more than 50 years. Then it became
+  the Nickel, where movies first played regularly in Saint John.
+- **What it looked like:** NBM image no. 1996.44.26 shows the Institute beside the Stone Church. The user has a view of
+  the front and one of the side; the front has **pillars**. Build the outside from those two photos, the way Union Street
+  was built from NBM 13305. Don't copy the photos into the repo (the repo is public). Keep them outside git, like
+  the Saint John references in other projects.
+- **How you get there:** a door off **King Square**. Carleton Street is a short walk north of the square, so a
+  signpost reads "CARLETON ST. · THE NICKEL". It is a new area beside `square`, with a short street front (the
+  Institute and the Stone Church) and the auditorium inside.
+
+What we know about the theatre (sources at the bottom):
+- It opened on **15 April 1907**. The first programme was five films, including *Robbing His Majesty's Mail* and an
+  *Adventurous Auto Chase*, with **live singers between the films**.
+- Walter Golding is credited with bringing a **live orchestra** to the films in May 1907. One source claims it was a
+  North American first. Treat that claim with care and don't put it in the game as fact.
+- It was a **Keith & Albee** house. It was remodelled in autumn 1910 (after our May).
+
+### What a visit is like (true to 1910)
+
+- You pay **a nickel** at the box office.
+- A pianist plays (or a small orchestra). The lights go down. The programme runs: a few **one-reel shorts**, with an
+  **illustrated song** in between (a singer on stage, lantern slides of the words and pictures on the screen, and the
+  audience joining in).
+- **May 1910:** King Edward died on 6 May (the game already uses this). Films of his funeral (20 May) went round the
+  Empire, so a **mourning title card / funeral pictures** at the start of the programme fits. It is likely but not
+  confirmed for Saint John, so frame it gently ("Pictures of the King's funeral, from London"). Check the date before
+  using it: a visit before 20 May can't show the funeral.
+- Real 1910 films we could name on the bill: Edison's ***Frankenstein*** (March 1910). Check any others against a
+  1910 release before naming them.
+
+### The invented films
+
+Each one is a **60–90 second** silent melodrama: title cards, paper-puppet actors, piano. Each one quietly reviews
+**one skill from a chapter**, so a film is the reward at the end of that chapter. They are invented, and the credits
+say so.
+
+| Film | Joke | Skill |
+|---|---|---|
+| ***The Misfiled Love Letter*** | A marriage proposal filed under the wrong surname. Forty years of heartbreak, until an archivist sets it right. | Filing order |
+| ***The Comet Pill Swindle*** | A Percy Gage spoof. The villain is caught by one question: "Who says so?" | Sourcing |
+| ***The Forged Will*** | The heir is unmasked because the paper is newer than the date written on it. | Dating a source |
+| ***The Mummy Who Wanted His Label Back*** | A chase comedy through a museum at night. | Labels |
+| ***The Map That Lied*** | Two maps, one island, a duel. Ties to the Dochet Island chapter. | Comparing accounts |
+
+### Decided
+
+- **The flicker is gentle** (user, 2026-12-01). A soft, slow brightness wobble and a little grain, never a hard strobe.
+  Nothing flashes more than about 3 times a second. The Options screen gets an "Old-film flicker" toggle so anyone
+  can turn it off.
+
+### Still to decide
+
+- Does a visit cost time in the story (an evening), or is the theatre open any time between chapters?
+- Can you go back and watch films you have already seen (a programme board in the lobby)?
+- Who runs the Nickel in the game. Use an invented manager, not Golding (a real person). The rule is invented
+  people, real places.
+
+## What's real and what's invented
+
+Real: the Mechanics' Institute and its building, its place beside the Stone Church, the Nickel and its opening, the
+nickel price, illustrated songs, live music, Gesner's collection and its moves, the King's death.
+Invented: Miss Lyle's books, the films, the theatre's staff, the crowd.
+
+## Sources
+
+- Saltscapes, "That's Show Biz" (the Nickel was the old Mechanics' Institute; the 15 April 1907 programme; the singers;
+  Golding's Santa Claus matinees): https://saltscapes.com/roots-folks/1005-thats-show-biz.html
+- New Brunswick Literary Encyclopedia, "Imperial Theatre" (Golding and live orchestra, May 1907):
+  https://nble.lib.unb.ca/browse/i/imperial-theatre
+- *Show World*, October 1910 (Keith & Albee's Nickel remodelled):
+  https://lantern.mediahist.org/catalog/ShowWorldv6n16_0021
+- Photo: Mechanics' Institute building, Carleton Street, built 1840, beside St. John Stone Church. NBM image no.
+  1996.44.26 (seen as Figure 1a in a journal article; the user has the front and side views).
+
+## Built (2026-12-01): book 1
+
+- **Words**: `js/desk/books.js`, cover and seven pages. 1 write it down · 2 a pile is no help · 3 filed by who made it,
+  A to Z · 4 letters with questions, answered with proof (the Great Fire, 20 June 1877, Stewart's book) · 5 who made
+  it, and when (MADE BY / WHEN stamps on *Les Voyages*, 1613) · 6 Champlain on the island 1604 vs Parkman in Boston
+  1865 · 7 keep them safe, in order, and help people find the truth.
+- **Pictures**: `js/desk/bookart.js`, drawn in code: cut-paper figures with brass pins, a pale margin and a hard shadow
+  on a watercolour wash. Each scene loops slowly (the last one plays once and holds on "The End"). With reduced
+  motion each shows one still.
+- **The viewer**: `js/desk/book.js` (`Activities.books()`): the picture on the left page, the words on the right
+  (picture above the words under 860 px wide or on a tall screen). ← → turn the pages, Esc puts it back. Each page is
+  read aloud when it opens, in Miss Lyle's voice (`lyle` in `js/audio.js`; the voice switch in Options turns it off);
+  ▶ and the words read on request.
+- **In the world**: a low shelf in the Entrance Hall, in front of the bench (`drawKidShelf`, thing `books`).
+  Mr. Harrow mentions it once, when Miss Lyle's first letter comes (REPORT1 in `js/story.js`).
+- Not yet: books 2–3, the "Miss Lyle's book on this →" link on the desk, remembering which books were read.
+
+## Built (2026-12-02): books 2 and 3, and the shelf
+
+- **The shelf**: the thing in the Entrance Hall now says "Look at Miss Lyle's picture books" and opens to the three
+  covers (each drawn from its cover scene). Pick one; Esc or "Back to the shelf" puts it back; Esc on the shelf
+  leaves. `Activities.books({ bookId })` opens one book directly, ready for the desk link.
+- **Book 2, *The Cabinet That Moved House***: the cabinet is a character (a face on its cornice, bun feet). Pages:
+  Gesner fills it, 5 April 1842 · the people he owed take it, with an I.O.U., 1843 · it hops into the Mechanics'
+  Institute (pillars, beside the Stone Church), 1846 · it meets its new friends (a bird under glass, shells, a fern
+  press, a bundle of papers), 1890 · a horse and wagon bring it to Union Street, 1906 · the old Institute at night as
+  the Nickel, with Halley's comet over the church, and "The End".
+- **Book 3, *What Is a Museum For?***: things fly into the museum's windows · a blind against the sun and a moth
+  shooed off the bird case · "No. 47" on the amethyst and in the register · pupils look at a case · a label answers
+  WHAT / WHO / WHERE / WHEN (amethyst, collected by Dr. Gesner, Nova Scotia, by 1842, as the exhibit card says) · the
+  label blows away and nobody knows what the old key is · Keep it. Show it. Label it.
+- Pupils (child visitors) are a new puppet kind, `kind: 'pupil'` with `cap` or `bow`.
+- Not yet: the desk link, remembering which books were read, the Nickel itself.
+- Source for 1846 and the dispute: "Gesner's Museum", Geoscience Canada (UNB journals); NBM history page
+  (https://www.nbm-mnb.ca/?p=1522); Wikipedia, "New Brunswick Museum".

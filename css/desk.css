@@ -723,3 +723,52 @@ body.at-title .hud,body.at-title .obj,body.at-title .prompt,body.at-title .menub
 .hear-help{display:block;margin-block:4px;font:13px/1.4 var(--f-read);color:var(--soft)}
 .spoken-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f0df;border:1px solid var(--ink);padding:4px 6px}
 .dlg-choices .hear-word,.dlg-choices .hear-sentence{font-family:inherit}
+
+/* ---------- Miss Lyle's picture books (js/desk/book.js): an open book over the museum ---------- */
+:where(.bookroom) button{font:inherit;cursor:pointer}
+.bookroom :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.bookroom{position:fixed;inset:0;background:rgba(5,6,9,.78);display:flex;flex-direction:column;align-items:center;padding:10px 14px 14px;gap:10px;color:var(--ink);font-family:var(--f-read)}
+.book-bar{width:min(100%,1180px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.book-kicker{font-family:var(--f-type);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cbbf9f}
+/* the open book: red cloth boards round two cream pages, a shadow down the gutter */
+.book-spread{box-sizing:border-box;flex:1;min-height:0;width:min(100%,1180px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  background:#6e2b22;border:2.5px solid var(--ink);padding:10px;box-shadow:7px 8px 0 rgba(0,0,0,.5);border-radius:6px}
+.bpage{min-height:0;background:#f4ecd8;position:relative}
+.bpage.pic{display:grid;place-items:center;padding:14px;box-shadow:inset -18px 0 22px -14px rgba(60,40,20,.45)}
+.bpage.words{display:flex;flex-direction:column;padding:22px 26px 16px;overflow:auto;box-shadow:inset 18px 0 22px -14px rgba(60,40,20,.45)}
+.book-pic{display:block;width:100%;max-height:100%;aspect-ratio:640/440;object-fit:contain;border:1.5px solid rgba(21,24,32,.35)}
+.book-text{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.book-para{margin:0;font-family:"IM Fell English",var(--f-read);font-size:clamp(21px,2.3vw,28px);line-height:1.45}
+.book-title{margin:0;font-family:"IM Fell English",var(--f-read);font-weight:400;font-size:clamp(28px,3.2vw,40px);line-height:1.1}
+.book-by{margin:0;font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:22px}
+.book-sub{margin:0;font-size:16px;color:var(--soft)}
+.book-note{margin:14px 0 0;padding:10px 12px;border:1.5px dashed rgba(21,24,32,.45);font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:17px;transform:rotate(-1deg)}
+.book-nav{display:flex;align-items:center;gap:10px;padding-top:14px}
+.book-count{margin-right:auto;font-family:var(--f-type);font-size:13px;color:var(--soft)}
+.book-nav .book-back{order:-1}
+.book-nav .book-back:disabled{visibility:hidden}
+.bookroom button.hear-word,.bookroom button.hear-sentence{font:inherit;color:inherit;letter-spacing:inherit;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.bookroom .hear-word:is(:hover,:focus-visible){background:#fff0b0;text-decoration:underline}
+.book-glue{white-space:nowrap}
+.bookroom button.hear-sentence{display:inline-grid;place-items:center;width:34px;height:34px;margin-inline:0 10px;border:1.5px solid currentColor;border-radius:50%;color:#60451f;background:#fff5da;font:15px/1 sans-serif;vertical-align:.2em}
+.bookroom .hear-sentence:is(:hover,:focus-visible){background:#ffe3a0}
+/* the shelf: the three covers, to pick one */
+.book-shelf{flex:1;min-height:0;width:min(100%,1180px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+.book-shelf-note{margin:0;font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:22px;color:#efe3c4}
+.book-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-content:start}
+.bookroom button.book-tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 10px 14px;background:#f4ecd8;color:var(--ink);
+  border:10px solid #6e2b22;outline-offset:3px;border-radius:6px;box-shadow:6px 7px 0 rgba(0,0,0,.5);transition:transform .12s}
+.bookroom button.book-tile:nth-child(2){border-color:#2f4f6b}
+.bookroom button.book-tile:nth-child(3){border-color:#4f6b3a}
+.bookroom button.book-tile:is(:hover,:focus-visible){transform:translateY(-4px)}
+.book-tile-pic{display:block;width:100%;aspect-ratio:640/440;border:1.5px solid rgba(21,24,32,.35)}
+.book-tile-title{font-family:"IM Fell English",var(--f-read);font-size:24px;line-height:1.15}
+.book-tile-by{font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:17px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.bookroom button.book-tile{transition:none}}
+/* a narrow or short screen: the picture above the words */
+@media (max-width:860px),(max-aspect-ratio:1/1){
+  .book-spread{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}
+  .bpage.pic{box-shadow:inset 0 -14px 18px -12px rgba(60,40,20,.45)}
+  .bpage.words{padding:14px 18px 12px;overflow:visible}
+  .book-pic{max-height:52vh;width:auto;max-width:100%}
+}

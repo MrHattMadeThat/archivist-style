@@ -6,6 +6,7 @@
 import { openDesk } from './desk.js';
 import { openShelf } from './stacks.js';
 import { openPaper } from './paper.js';
+import { openBook } from './book.js';
 import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js';
 import { CASES } from './cases.js';
 import { papersOf } from './tasks.js';
@@ -25,6 +26,8 @@ window.Activities = {
   // tutor: true runs Mr. Harrow's filing lesson on this shelf
   // the morning paper (The Standard, 18 May 1910): onClose(read) when it is folded up
   paper(opts) { openPaper(root(), opts || {}); },
+  // Miss Lyle's picture books (the low shelf in the Entrance Hall): onClose() when the book is put back
+  books(opts) { openBook(root(), opts || {}); },
   shelf(opts) { openShelf(root(), { ...opts, sources: SOURCES, coach: opts.tutor ? SHELF_COACH : null, locked: opts.tutor }); },
 };
 window.dispatchEvent(new Event('activities-ready'));
