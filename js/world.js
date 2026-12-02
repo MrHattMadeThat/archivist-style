@@ -1235,6 +1235,11 @@ const BASE_ROOMS=[
 const LODGE_ROOMS=[
   {name:'Mrs. Hanlon’s kitchen',x0:400,x1:410,wp:4,win:300},
   {name:'Your room',x0:410,x1:420,wp:5,win:640}];
+// the Nickel (the old Mechanics' Institute): the lobby with the box office, and the auditorium (its end wall is drawn
+// by drawScreenWall; dark: no gas sconces and no pools of lamplight)
+const NICKEL_ROOMS=[
+  {name:'The Nickel · the lobby',x0:660,x1:670,wp:1,sign:'THE NICKEL'},
+  {name:'The Nickel · the pictures',x0:670,x1:680,dark:true,draw:drawScreenWall}];
 const AREAS={
   museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-19.1,-10.4,-5.8,-0.42,5.5,9.45]},
   office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[60.9,69.55,74.8,80.45,89.1]},
@@ -1251,11 +1256,17 @@ const AREAS={
   // the evening train seen from outside, for the opening only (no doors lead here)
   line:{id:'line',x0:430,x1:560,parts:[],rooms:[{name:'',x0:430,x1:560}],gas:[],outdoor:true,cam:{h:3.2,back:15,look:2.2,ahead:1,m:10},fog:[40,150,P.far]},
   // Mrs. Hanlon's boarding house on Sydney Street (x 400..420): her kitchen, and your room
-  lodgings:{id:'lodgings',x0:400,x1:420,parts:[410],rooms:LODGE_ROOMS,gas:[400.9,409.1,410.9,419.1]}};
+  lodgings:{id:'lodgings',x0:400,x1:420,parts:[410],rooms:LODGE_ROOMS,gas:[400.9,409.1,410.9,419.1]},
+  // Carleton Street (x 600..640): the old Mechanics' Institute, now the Nickel, and the Stone Church beside it
+  carleton:{id:'carleton',x0:600,x1:640,parts:[],rooms:[{name:'Carleton Street',x0:600,x1:640}],gas:[],outdoor:true,
+    cam:{h:8.6,back:21,look:7.4,ahead:2,m:14},fog:[32,95,mix(P.far,P.skyBot,0.4)],fogDay:[18,80,'#8f979c']},
+  // inside the Nickel (x 660..680)
+  nickel:{id:'nickel',x0:660,x1:680,parts:[670],rooms:NICKEL_ROOMS,gas:[660.9,669.1]}};
 let AREA=AREAS.museum;
 // where each door leads, and where the Archivist steps out
 const F72_DOOR=190+550/80;// the museum's front door on Union Street (the facade's left edge + the door bay)
 const BH_DOOR=337+625/80;// the boarding house door on Sydney Street
+const INST_X=602,INST_DOOR=INST_X+600/80,CHURCH_X=619;// Carleton Street: the Institute's left edge and door, the church's left edge
 const DOORS={
   'to-street':{from:'museum',at:[-5,4.1],labelY:1.4,name:'the front door',verb:'Go out to Union Street',to:['street',F72_DOOR,-3.3],face:'front'},
   'to-museum':{from:'street',at:[F72_DOOR,-4.0],labelY:5.2,name:'the museum',verb:'Go in: the museum',to:['museum',-5,3.2],face:'back'},
@@ -1266,7 +1277,11 @@ const DOORS={
   'to-square':{from:'street',at:[171.6,-2.9],labelY:4.6,name:'King Square',verb:'Walk to King Square',to:['square',369.6,-1.6],face:'front'},
   'to-union':{from:'square',at:[370.8,-1.4],labelY:4.6,name:'Union Street',verb:'Walk along Union Street to the museum',to:['street',172.6,-2.0],face:'front'},
   'to-lodgings':{from:'square',at:[BH_DOOR,-4.0],labelY:4.4,name:'Mrs. Hanlon’s boarding house',verb:'Go in: Mrs. Hanlon’s boarding house',to:['lodgings',405,3.2],face:'back'},
-  'to-sydney':{from:'lodgings',at:[405,4.1],labelY:1.4,name:'the front door',verb:'Go out to Sydney Street',to:['square',BH_DOOR,-3.3],face:'front'}};
+  'to-sydney':{from:'lodgings',at:[405,4.1],labelY:1.4,name:'the front door',verb:'Go out to Sydney Street',to:['square',BH_DOOR,-3.3],face:'front'},
+  'to-carleton-st':{from:'square',at:[333.8,-1.4],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',637.4,-1.8],face:'front'},
+  'to-king':{from:'carleton',at:[638.8,-1.4],labelY:4.6,name:'King Square',verb:'Walk back to King Square',to:['square',333.8,-1.0],face:'front'},
+  'to-nickel':{from:'carleton',at:[INST_DOOR,-4.0],labelY:5.4,name:'the Nickel',verb:'Go in: the Nickel',to:['nickel',665,3.2],face:'back'},
+  'to-carleton':{from:'nickel',at:[665,4.1],labelY:1.4,name:'the street doors',verb:'Go out to Carleton Street',to:['carleton',INST_DOOR,-3.3],face:'front'}};
 // everything else you can walk up to and use (exhibits are in EXHIBITS)
 const THINGS=[
   ...Object.entries(DOORS).map(([id,d])=>({id,kind:'door',area:d.from,at:d.at,labelY:d.labelY??4.6,verb:d.verb||'Go through: '+d.name,door:d})),
@@ -1281,6 +1296,11 @@ const THINGS=[
   {id:'trunk',kind:'look',area:'lodgings',at:[418.4,0.3],labelY:1.8,verb:'Look at the old trunk'},
   {id:'paper',kind:'look',area:'lodgings',at:[413.6,-2.4],labelY:2.4,verb:'Read the Standard again'},
   {id:'closed',kind:'look',area:'square',at:[301.8,-1.4],labelY:4.6,verb:'Charlotte Street · the City Market'},
+  {id:'boxoffice',kind:'ticket',area:'nickel',at:[663.0,-3.3],labelY:4.4,verb:'Buy a ticket: five cents'},
+  {id:'nbill',kind:'look',area:'nickel',at:[666.3,-3.6],labelY:3.4,verb:'Read the bill'},
+  {id:'hats',kind:'look',area:'nickel',at:[668.5,-3.6],labelY:3.4,verb:'Read the notice'},
+  {id:'nickelscreen',kind:'films',area:'nickel',at:[671.2,-3.2],labelY:3.0,verb:'Sit down and watch the pictures'},
+  {id:'nickelpiano',kind:'look',area:'nickel',at:[677.6,-2.6],labelY:3.4,verb:'Look at the piano'},
   {id:'gage',kind:'talk',area:'square',at:[0,0],labelY:3.6,verb:'Talk to the pill seller'},
   ...['newsboy','folk1','folk2','folk3','folk4','folk5'].map((id,i)=>({id,kind:'talk',area:'square',at:[0,0],labelY:i?3.4:2.8,verb:i?'Talk to a passer-by':'Talk to the newsboy',folk:i}))];
 for(const e of EXHIBITS)e.area='museum';
@@ -1295,7 +1315,15 @@ const TOWN_CARDS=[
    body:['The square was set aside for the town in 1785 and named for King George III.','In the 1840s its paths were laid out in the pattern of the Union Jack, the British flag. You can only really see it from above.']},
   {id:'graves',area:'square',place:'The old burial ground',no:'T-3',name:'The Loyalist Burial Ground',at:[362,-1.9],labelY:2.4,head:'Your index card',
    label:'THE OLD BURIAL GROUND. 1783 – 1848.',
-   body:['Set aside in 1783 by the Loyalists, who came to Saint John after the American Revolution.','The oldest stone still standing is from 1784, for Conradt Hendricks. No one has been buried here since 1848.']}];
+   body:['Set aside in 1783 by the Loyalists, who came to Saint John after the American Revolution.','The oldest stone still standing is from 1784, for Conradt Hendricks. No one has been buried here since 1848.']},
+  {id:'institute',area:'carleton',place:'Carleton Street',no:'T-4',name:'The old Mechanics’ Institute',at:[604.6,-3.6],labelY:6.2,head:'Your index card',
+   label:'MECHANICS’ INSTITUTE, CARLETON STREET. Built 1840.',
+   body:['For fifty years the city’s hall for lectures and learning, with a library. In 1846 it took in Dr. Gesner’s museum, the start of our own collection.','When the Institute closed in 1890, the collection came to the Natural History Society. Since April 1907 the hall has been the Nickel: moving pictures for five cents.'],
+   now:'The building is gone. Nothing of it stands on Carleton Street today.'},
+  {id:'stonechurch',area:'carleton',place:'Carleton Street',no:'T-5',name:'St. John’s (Stone) Church',at:[627.6,-3.9],labelY:7.0,head:'Your index card',
+   label:'ST. JOHN’S CHURCH, called THE STONE CHURCH. Built 1824 – 1825.',
+   body:['An Anglican church, and the first church in Saint John built of stone. Most buildings in town were wood.','Some of its stone is said to have come over from England as ballast in the bottoms of ships.'],
+   now:'It still stands on Carleton Street, and people still call it the Stone Church.'}];
 for(const c of TOWN_CARDS)EXHIBITS.push(c);
 const thing=id=>THINGS.find(t=>t.id===id);
 
@@ -1339,7 +1367,7 @@ function build(){
   TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,drawAttHead,{cut:{b:186}});TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
-  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,drawBackWall(r),{border:0,seed:500+ai*10+i});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
+  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,(r.draw||drawBackWall)(r),{border:0,seed:500+ai*10+i});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
   TX.stoneFloor=T(1024,512,drawStoneFloor,{border:0,repeat:[6,2]});
   TX.partD=T(1000,650,drawPartition(true),{border:4,seed:700});TX.poche=T(128,128,drawPoche,{border:0,grain:false,repeat:[1,1]});TX.partE=T(1000,650,drawPartition(false),{border:4,seed:701});
   TX.vMin=T(300,260,drawVitrine('minerals'));TX.vIns=T(300,260,drawVitrine('insects'));TX.vTri=T(300,260,drawVitrine('trilobites'));
@@ -1358,7 +1386,7 @@ function build(){
   for(const a of Object.values(AREAS)){const w=a.x1-a.x0,cx=(a.x0+a.x1)/2;
     if(a.outdoor){
       const firstObject=scene.children.length,n0=W.gas.length;
-      ({train:buildTrain,street:buildStreet,square:buildSquare,line:buildLine})[a.id](a);
+      ({train:buildTrain,street:buildStreet,square:buildSquare,line:buildLine,carleton:buildCarleton})[a.id](a);
       // Backdrops and track extend past their area's bounds. Show them only in their own scene.
       const set=new THREE.Group();
       set.add(...scene.children.slice(firstObject));
@@ -1370,6 +1398,7 @@ function build(){
     const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
     for(const r of a.rooms){const wl=plane(r.wallTex,10,6.5,{});wl.position.set((r.x0+r.x1)/2,3.25,-5);scene.add(wl);
       if(r.signTex){const sg=S(r.signTex,150,500,55);sg.position.set((r.x0+r.x1)/2,5.85,-4.97);scene.add(sg);}
+      if(r.dark)continue;
       const pool=plane(TX.glow,9,7,{add:true,opacity:a.id==='basement'?0.14:0.2,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set((r.x0+r.x1)/2,0.01,-1.0);scene.add(pool);
       const wash=plane(TX.glow,12,7,{add:true,opacity:0.12,order:-6});wash.position.set((r.x0+r.x1)/2,3.6,-4.96);scene.add(wash);}
     for(const x of [a.x0,...a.parts,a.x1])scene.add(thickWall(x,!(x===a.x0||x===a.x1)));
@@ -1424,7 +1453,7 @@ function build(){
   W.harArm=S(TX.harArm,215,40,10);W.harArm.position.set((178-120)/215,(470-90)/215,0.01);W.har.add(W.harArm);
   W.harSolid={x:0,z:0,hx:0.32,hz:0.28};BOXES.push(W.harSolid);
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
-  buildLodgings();
+  buildLodgings();buildNickel();
   W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.map(f=>makePerson(f,f.id));
   buildTitle();
   TX.cardFx=T(64,44,drawCardFx,{border:2,grain:false});W.cards=[];for(let i=0;i<22;i++){const c=S(TX.cardFx,300,32,22);c.visible=false;scene.add(c);W.cards.push(c);}
@@ -1602,7 +1631,7 @@ function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pendin
   applyTime();renderObj();}
 const FADE={on:false};
 function fade(mid,done){FADE.on=true;ui.fade.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{ui.fade.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done();},160);},80);},170);}
-function useDoor(d){MuseumAudio.play('creak',0.35);stopWalking();fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);});}
+function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&G.ticket){G.ticket=false;persist();}stopWalking();fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);});}
 function stopWalking(){ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
 
 /* Mr. Harrow stands in his office, or beside your desk while you work through your first stack */
@@ -1612,7 +1641,7 @@ function placeHarrow(){if(!W.har)return;const where=STAGE().harrow||'home',[x,z]
 const FACES={};function faceURL(who){if(FACES[who])return FACES[who];const sp=SPEAKERS[who],src=TX[sp.face]?.image;if(!src)return'';const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a2c33';x.fillRect(0,0,96,96);const[a,b,w,h]=sp.crop;x.drawImage(src,a,b,w,h,0,0,96,96);return FACES[who]=c.toDataURL();}
 
 /* dialogue */
-const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
+const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
 const DLG={open:false,lines:[],i:0,reply:null,end:null,who:null};
 function say(lines,end){if(!lines||!lines.length){end&&end();return;}stopWalking();if(cardOpen)closeCard();DLG.open=true;DLG.lines=lines;DLG.i=0;DLG.reply=null;DLG.end=end;if(!CUT.lockView)faceFront();showLine();}
 function showLine(){const L=DLG.lines[DLG.i];if(!L)return endDlg();
@@ -1744,6 +1773,197 @@ function cabTick(dt){const C=W.cabS;if(!C||!C.g.visible){MuseumAudio.drive('cab_
   const n=C.neck,bx=3.44-2.97,by=2.7-3.4,cs=Math.cos(n.rotation.z),sn=Math.sin(n.rotation.z),hy=C.horse.position.y,pa=C.reins.geometry.attributes.position;
   pa.setXYZ(0,2.56,3.04+C.man.position.y,0.05);pa.setXYZ(1,HX+1.75,2.84+hy,0.05);pa.setXYZ(2,HX+2.97+bx*cs-by*sn,3.4+hy+bx*sn+by*cs,0.05);pa.needsUpdate=true;}
 
+/* ================= CARLETON STREET: THE NICKEL AND THE STONE CHURCH =================
+   The old Mechanics' Institute (built 1840), a classical wooden hall with a columned front, right beside St. John's
+   (Stone) Church; from 15 April 1907 it was the Nickel, Saint John's first picture theatre. Drawn from NBM image
+   1996.44.26 (the Institute to the left of the church) and a photo of the church's front: a square tower with tall
+   corner pinnacles, crenellated gables stepping down from it, a round window over a pointed door, and two tall
+   pointed windows. GUESSES: every colour, the Nickel's sign and bulbs, the bills, the neighbours, the lamps, the
+   whole inside of the theatre. Plan and sources: docs/BOOKS_AND_PICTURES.md. Facades at 80 px a unit. */
+function ashlar(ctx,p,base,[x0,y0,w,h],rowH=38){fill(ctx,p,base);ctx.save();ctx.clip(p);
+  for(let i=0;i<260;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,rr(0.05,0.14)):hexA(P.paper,rr(0.03,0.08));ctx.fillRect(x0+rr(0,w),y0+rr(0,h),rr(30,90),rowH-4);}
+  ctx.strokeStyle=hexA(P.ink,0.32);ctx.lineWidth=1.6;for(let y=y0,r=0;y<y0+h;y+=rowH,r++){ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);ctx.stroke();
+    for(let x=x0+(r%2?rr(20,50):rr(60,90));x<x0+w;x+=rr(70,120)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+rowH);ctx.stroke();}}ctx.restore();}
+function pointed(cx,top,w,h){const p=new Path2D(),sp=top+w*0.7;p.moveTo(cx-w/2,top+h);p.lineTo(cx-w/2,sp);
+  p.quadraticCurveTo(cx-w/2,top+w*0.18,cx,top);p.quadraticCurveTo(cx+w/2,top+w*0.18,cx+w/2,sp);p.lineTo(cx+w/2,top+h);p.closePath();return p;}
+function gothicWin(ctx,cx,top,w,h,stone){// a tall pointed window with a hood mould and Y tracery
+  const hood=pointed(cx,top-18,w+36,h+18);fill(ctx,hood,mix(stone,P.ink,0.12));ink(ctx,hood,2.5);
+  const gl=pointed(cx,top,w,h);const g=ctx.createLinearGradient(0,top,0,top+h);g.addColorStop(0,mix(P.glass,P.skyBot,0.5));g.addColorStop(1,P.glass);ctx.fillStyle=g;ctx.fill(gl);
+  ctx.save();ctx.clip(gl);ctx.strokeStyle=hexA(P.ink,0.5);ctx.lineWidth=1.4;for(let y=top;y<top+h;y+=22){ctx.beginPath();ctx.moveTo(cx-w,y);ctx.lineTo(cx+w,y);ctx.stroke();}
+  ctx.strokeStyle=hexA(P.paper,0.16);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx+w*0.3,top+h*0.2);ctx.lineTo(cx-w*0.4,top+h*0.7);ctx.stroke();ctx.restore();
+  const tr=mix(stone,P.paper,0.12);line(ctx,[[cx,top+w*0.55],[cx,top+h]],7,tr);line(ctx,[[cx,top+w*0.55],[cx-w*0.36,top+w*0.12]],5,tr);line(ctx,[[cx,top+w*0.55],[cx+w*0.36,top+w*0.12]],5,tr);
+  ink(ctx,gl,3);const si=box(cx-w/2-14,top+h,w+28,16,1);fill(ctx,si,tr);ink(ctx,si,2);}
+function pinnacle(ctx,cx,base,top,w,stone){// a square pinnacle with a spire and little crockets up its edges
+  const sy=top+(base-top)*0.45;const sh=box(cx-w/2,sy,w,base-sy,0.8);ashlar(ctx,sh,stone,[cx-w/2,sy,w,base-sy],22);shade(ctx,sh,cx-w/2,0,cx+w/2,0,0.35);ink(ctx,sh,2.4);
+  const sp=path([[cx-w/2-4,sy],[cx,top],[cx+w/2+4,sy]],{smooth:false,jit:0.6});fill(ctx,sp,mix(stone,P.paper,0.06));shade(ctx,sp,cx-w/2,0,cx+w/2,0,0.4);ink(ctx,sp,2.4);
+  for(let k=1;k<5;k++){const u=k/5,y=sy-(sy-top)*u,dx=(w/2+4)*(1-u);for(const s of [-1,1])curl(ctx,cx+s*dx,y,s<0?Math.PI*0.75:Math.PI*0.25,5,2,mix(stone,P.ink,0.3));}
+  dot(ctx,cx,top-4,4,mix(stone,P.ink,0.2));}
+function drawStoneChurch(ctx,W,H){// 1360 x 1840: St. John's (Stone) Church, front
+  const stone=mix('#8d897c',P.skyBot,0.4),deep=mix(stone,P.ink,0.28),TX0=530,TX1=830,TC=680;
+  // the nave front: walls, then the crenellated gable slopes rising to the tower
+  const nave=path([[110,H],[110,1020],[TX0,830],[TX1,830],[1250,1020],[1250,H]],{smooth:false,jit:1});ashlar(ctx,nave,stone,[110,830,1140,H-830]);shade(ctx,nave,0,830,0,H,0.25);ink(ctx,nave,4);
+  for(const s of [-1,1]){const x0=s<0?110:1250,x1=s<0?TX0:TX1,y0=1020,y1=830,n=7;
+    line(ctx,[[x0,y0],[x1,y1]],10,mix(stone,P.paper,0.1));
+    for(let k=0;k<n;k++){const u=(k+0.5)/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u);const m=box(x-18,y-34,36,30,0.8);fill(ctx,m,mix(stone,P.paper,0.06));ink(ctx,m,2);}}
+  for(const x of [110,1250])pinnacle(ctx,x,1040,840,34,stone);
+  for(const x of [320,1040])gothicWin(ctx,x,1190,150,340,stone);
+  // the tower: buttressed corners, string courses, belfry window, round window, the door
+  const tw=box(TX0,420,TX1-TX0,H-420,1);ashlar(ctx,tw,mix(stone,P.paper,0.04),[TX0,420,TX1-TX0,H-420]);shade(ctx,tw,TX0,0,TX1,0,0.3);ink(ctx,tw,4);
+  for(const x of [TX0-14,TX1-22]){const bt=box(x,560,36,H-560,1);fill(ctx,bt,mix(stone,P.ink,0.1));shade(ctx,bt,x,0,x+36,0,0.4);ink(ctx,bt,2.4);for(const y of [900,1300])line(ctx,[[x-4,y],[x+40,y-14]],5,deep);}
+  for(const y of [760,1140])line(ctx,[[TX0-16,y],[TX1+16,y]],9,mix(stone,P.paper,0.12));
+  const par=box(TX0-12,380,TX1-TX0+24,46,1);fill(ctx,par,mix(stone,P.paper,0.08));ink(ctx,par,2.6);
+  for(let x=TX0-6;x<TX1;x+=46){const m=box(x,346,30,36,0.8);fill(ctx,m,mix(stone,P.paper,0.06));ink(ctx,m,2);}
+  for(const x of [TX0,TX1])pinnacle(ctx,x,420,40,44,stone);
+  for(const x of [TC-74,TC+74])pinnacle(ctx,x,350,190,26,stone);pinnacle(ctx,TC,350,150,30,stone);
+  // belfry: two louvred lancets under one hood
+  const bh=pointed(TC,470,150,240);fill(ctx,bh,mix(stone,P.ink,0.12));ink(ctx,bh,2.5);
+  for(const dx of [-34,34]){const l=pointed(TC+dx,500,52,200);fill(ctx,l,mix(P.glass,P.ink,0.4));ctx.save();ctx.clip(l);for(let y=520;y<700;y+=18)line(ctx,[[TC+dx-30,y],[TC+dx+30,y+8]],5,mix(P.woodDark,P.skyBot,0.3));ctx.restore();ink(ctx,l,2.4);}
+  // the round window
+  const rw=path(ell(TC,930,58,58,28,0.004));fill(ctx,rw,mix(stone,P.paper,0.1));ink(ctx,rw,3);const rg=path(ell(TC,930,44,44,24,0.004));fill(ctx,rg,mix(P.glass,P.skyBot,0.35));
+  for(let k=0;k<6;k++){const a=k/6*TAU;line(ctx,[[TC,930],[TC+Math.cos(a)*44,930+Math.sin(a)*44]],4,mix(stone,P.paper,0.1));}dot(ctx,TC,930,9,mix(stone,P.paper,0.1));ink(ctx,rg,2.4);
+  // the door, in a deep pointed arch
+  const dh=pointed(TC,1500,190,H-1500);fill(ctx,dh,mix(stone,P.ink,0.18));ink(ctx,dh,3);
+  const dr=pointed(TC,1530,128,H-1530);fill(ctx,dr,mix(P.woodDark,P.skyBot,0.2));ctx.save();ctx.clip(dr);for(let x=TC-60;x<TC+64;x+=18)line(ctx,[[x,1530],[x,H]],2,P.ink,0.5);ctx.restore();line(ctx,[[TC,1600],[TC,H]],3,P.ink,0.8);
+  for(const s of [-1,1])for(const y of [1660,1760])line(ctx,[[TC+s*8,y],[TC+s*56,y]],5,mix(P.boot,P.skyBot,0.1));ink(ctx,dr,3);
+  const base=box(100,H-44,1160,44,1);fill(ctx,base,deep);ink(ctx,base,2.4);
+  const steps=box(TC-140,H-34,280,34,1);fill(ctx,steps,mix(stone,P.paper,0.1));ink(ctx,steps,2.4);}
+function drawInstitute(ctx,W,H){// 1200 x 1100: the old Mechanics' Institute, now the Nickel. The door is its own cut-out.
+  const paint=mix('#cfc6ae',P.skyBot,0.45),trim=mix(P.paper,P.skyBot,0.35),shadeC=mix(paint,P.ink,0.35),COLS=[380,520,680,820];
+  const clap=(p,y0)=>{ctx.save();ctx.clip(p);for(let y=y0;y<H;y+=17){line(ctx,[[0,y],[W,y+1]],2,P.ink,0.3);line(ctx,[[0,y+2],[W,y+3]],1.4,P.paper,0.07);}ctx.restore();};
+  // the hall behind: a low roof, then the wings either side of the portico
+  const roof=path([[30,300],[150,200],[1050,200],[1170,300]],{smooth:false,jit:1});fill(ctx,roof,mix(P.stoneDark,P.skyTop,0.35));shade(ctx,roof,0,200,0,300,0.3);ink(ctx,roof,3.5);
+  const body=box(40,290,1120,H-290,1);fill(ctx,body,paint);clap(body,300);shade(ctx,body,0,H,0,290,0.35);ink(ctx,body,4);
+  const cor=box(26,280,1148,34,1);fill(ctx,cor,trim);shade(ctx,cor,0,280,0,314,0.4);ink(ctx,cor,3);
+  for(const x of [56,1144])line(ctx,[[x,314],[x,H-50]],12,trim);
+  for(const cx of [170,1030]){stWin(ctx,cx,400,104,200,{plain:true,lit:true,blind:0.55});
+    // the bills, pasted in the wings' ground-floor windows
+    const bill=box(cx-70,700,140,250,1);fill(ctx,bill,mix(P.paper,P.glowDim,0.2));ink(ctx,bill,2.4);
+    txt(ctx,'TO-NIGHT',cx,744,24,{font:FD,c:P.rug,maxW:120});line(ctx,[[cx-50,756],[cx+50,756]],2,P.ink,0.6);
+    txt(ctx,cx<600?'MOVING':'ILLUSTRATED',cx,800,cx<600?26:19,{font:FD,c:P.ink,maxW:124});txt(ctx,cx<600?'PICTURES':'SONGS',cx,834,26,{font:FD,c:P.ink,maxW:124});
+    txt(ctx,'5¢',cx,904,44,{font:FD,c:P.rug});}
+  // the portico: a recessed front wall, four columns on a stone base, the entablature with the sign, the pediment
+  const rec=box(330,330,540,720,1);fill(ctx,rec,shadeC);clap(rec,340);ink(ctx,rec,2.5);
+  for(const cx of [450,750])stWin(ctx,cx,380,90,180,{plain:true,lit:true,blind:0.4});
+  const stylo=box(310,1040,580,60,1);fill(ctx,stylo,mix(P.stone,P.skyBot,0.3));for(let x=320;x<880;x+=rr(80,120))line(ctx,[[x,1040],[x,1100]],2,P.ink,0.5);ink(ctx,stylo,3);
+  // the doorway's dark opening (the door itself is drawNickelDoor), before the columns so they stand in front
+  fill(ctx,box(452,620,296,420,1),P.ink);
+  for(const x of COLS){const sh=path([[x-30,1036],[x-26,350],[x+26,350],[x+30,1036]],{smooth:false,jit:0.5});cel(ctx,sh,trim,{s:12,ha:0.25,ra:0.18});
+    for(const dx of [-14,0,14])line(ctx,[[x+dx*1.05,1030],[x+dx,356]],1.6,P.ink,0.3);ink(ctx,sh,3);
+    const cap=box(x-40,326,80,26,1);fill(ctx,cap,trim);ink(ctx,cap,2.5);const bs=box(x-38,1020,76,20,1);fill(ctx,bs,trim);ink(ctx,bs,2.5);}
+  const ent=box(300,240,600,90,1);fill(ctx,ent,trim);shade(ctx,ent,0,240,0,330,0.3);ink(ctx,ent,3);
+  // the sign on the frieze, ringed with electric bulbs
+  const sign=box(330,252,540,66,1);fill(ctx,sign,mix(P.woodDark,P.ink,0.2));ink(ctx,sign,2.5);
+  txt(ctx,'THE NICKEL',600,300,48,{font:FD,c:mix(P.paper,P.glow,0.35),maxW:480});
+  for(let x=342;x<866;x+=22){dot(ctx,x,246,5,mix(P.glow,P.paper,0.5));dot(ctx,x,324,5,mix(P.glow,P.paper,0.5));}
+  const ped=path([[290,244],[600,90],[910,244]],{smooth:false,jit:1});fill(ctx,ped,trim);shade(ctx,ped,0,90,0,244,0.25);ink(ctx,ped,3.5);
+  const tym=path([[340,230],[600,110],[860,230]],{smooth:false,jit:0.8});fill(ctx,tym,mix(trim,P.ink,0.12));ink(ctx,tym,2);
+  const lun=new Path2D();lun.arc(600,212,52,Math.PI,0);lun.closePath();fill(ctx,lun,mix(P.glow,P.glowDim,0.5));for(let k=1;k<5;k++){const a=Math.PI+k/5*Math.PI;line(ctx,[[600,212],[600+Math.cos(a)*52,212+Math.sin(a)*52]],3,P.woodDark);}ink(ctx,lun,2.5);}
+function drawNickelDoor(ctx,W,H){// 300 x 430: double doors with glass, lit from the lobby; ENTRANCE over them; the step
+  const trim=mix(P.paper,P.skyBot,0.3),cx=W/2;const fr=box(6,6,W-12,H-36,1);fill(ctx,fr,trim);ink(ctx,fr,3);
+  const tr=box(26,22,W-52,50,1);const g=ctx.createLinearGradient(0,22,0,72);g.addColorStop(0,mix(P.glow,P.paper,0.35));g.addColorStop(1,P.glowDim);ctx.fillStyle=g;ctx.fill(tr);txt(ctx,'ENTRANCE',cx,58,24,{font:FD,c:P.woodDark,maxW:220});ink(ctx,tr,2.4);
+  for(const s of [-1,1]){const x0=s<0?26:cx+2,d=box(x0,80,cx-28,H-116,1);fill(ctx,d,mix(P.rug,P.ink,0.35));
+    const gl=box(x0+18,100,cx-64,170,1);const gg=ctx.createLinearGradient(0,100,0,270);gg.addColorStop(0,mix(P.glow,P.paper,0.3));gg.addColorStop(1,P.glowDim);ctx.fillStyle=gg;ctx.fill(gl);ink(ctx,gl,2);
+    const pn=box(x0+18,292,cx-64,H-36-310,1);fill(ctx,pn,mix(P.rug,P.ink,0.5));ink(ctx,pn,2);ink(ctx,d,3);dot(ctx,cx+s*16,280,6,P.brass);}
+  const st=box(0,H-30,W,30,1);fill(ctx,st,mix(P.stone,P.skyBot,0.2));ctx.save();ctx.clip(st);ctx.fillStyle=hexA(P.glow,0.2);ctx.fillRect(0,0,W,H);ctx.restore();ink(ctx,st,2.4);}
+function drawBoxOffice(ctx,W,H){// 360 x 420: the ticket booth in the lobby
+  const wd=P.wood,cx=W/2;const roof=path([[20,70],[cx,14],[W-20,70]],{smooth:false,jit:0.6});fill(ctx,roof,P.woodDark);ink(ctx,roof,3);
+  const body=box(30,66,W-60,H-66,1);fill(ctx,body,wd);shade(ctx,body,30,0,W-30,0,0.35);ink(ctx,body,3.5);
+  const sg=box(60,82,W-120,44,1);fill(ctx,sg,P.woodDark);txt(ctx,'TICKETS',cx,114,28,{font:FD,c:P.brass,maxW:200});ink(ctx,sg,2.4);
+  const gl=arch(cx,142,200,150);const g=ctx.createLinearGradient(0,142,0,292);g.addColorStop(0,mix(P.glow,P.paper,0.4));g.addColorStop(1,P.glowDim);ctx.fillStyle=g;ctx.fill(gl);
+  ctx.save();ctx.clip(gl);for(let x=cx-100;x<cx+100;x+=14)line(ctx,[[x,142],[x,292]],2.4,P.brass,0.9);ctx.restore();ink(ctx,gl,3);
+  const slot=box(cx-50,286,100,14,1);fill(ctx,slot,P.ink);const sh=box(cx-90,296,180,20,1);fill(ctx,sh,P.woodLight);ink(ctx,sh,2);
+  const card=box(cx-70,320,140,52,1);fill(ctx,card,P.paper);txt(ctx,'ADMISSION',cx,342,15,{font:FT,c:P.ink,maxW:126});txt(ctx,'5 CENTS',cx,366,22,{font:FD,c:P.rug,maxW:126});ink(ctx,card,2);
+  for(let x=40;x<W-50;x+=96)panel(ctx,x,378,86,H-388,wd);}
+function drawNickelBill(v){return(ctx,W,H)=>{// 220 x 300: framed notices on the lobby wall
+  const fr=box(6,6,W-12,H-12,1);fill(ctx,fr,P.woodDark);ink(ctx,fr,3);const pa=box(22,22,W-44,H-44,1);fill(ctx,pa,mix(P.paper,P.glowDim,0.15));ink(ctx,pa,2);const cx=W/2;
+  const L=[[['THE NICKEL',28,P.rug],['MOVING',24],['PICTURES',24],['& ILLUSTRATED',17],['SONGS',24],['5¢',42,P.rug]],
+    [['LADIES',30,P.rug],['WILL KINDLY',20],['REMOVE',26],['THEIR',20],['HATS',34,P.rug]],
+    [['CHANGE',28],['OF',18],['PROGRAMME',24,P.rug],['TWICE',22],['WEEKLY',22]]][v];
+  let y=66;for(const[t,s,c] of L){txt(ctx,t,cx,y,s,{font:FD,c:c||P.ink,maxW:W-60});y+=s+12;}}}
+function drawScreenWall(){return(ctx,W,H)=>{// 1000 x 650: the end of the auditorium: the proscenium, the curtains, the screen
+  const wall=mix(P.wallpapers[1],P.ink,0.45);ctx.fillStyle=wall;ctx.fillRect(0,0,W,H);
+  for(let x=40;x<W;x+=120){ctx.fillStyle=hexA(P.ink,0.25);ctx.fillRect(x,0,14,H);}
+  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.55));gb.addColorStop(0.5,hexA(P.ink,0.1));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+  const gilt=mix(P.brass,P.woodDark,0.25);const pro=box(230,96,540,440,1.5);fill(ctx,pro,gilt);shade(ctx,pro,230,0,770,0,0.35);ink(ctx,pro,4);
+  for(let x=250;x<760;x+=30)dot(ctx,x,112,4,mix(P.brass,P.paper,0.3));
+  fill(ctx,box(262,128,476,408,1),P.ink);
+  const scr=box(330,186,340,234,1);fill(ctx,scr,mix(P.paper,P.skyBot,0.18));ink(ctx,scr,2.5);
+  const vel=mix(P.rug,P.ink,0.15);
+  for(const s of [-1,1]){const X=x=>s<0?x:1000-x;const cu=path([[X(262),128],[X(352),128],[X(334),300],[X(306),420],[X(330),536],[X(262),536]],{jit:1});cel(ctx,cu,vel,{s:12,ha:0.3,ra:0.15});
+    ctx.save();ctx.clip(cu);for(let k=1;k<5;k++){const x=X(262+k*18);line(ctx,[[x,128],[x-s*6,536]],3,P.ink,0.35);}ctx.restore();ink(ctx,cu,3);
+    const tie=path(ell(X(300),420,16,10,10,0.05));fill(ctx,tie,P.brass);ink(ctx,tie,2);}
+  const vp=[[262,128],[738,128],[738,172]];for(let x=718;x>262;x-=40)vp.push([x,188],[x-20,172]);vp.push([262,172]);
+  const val=path(vp,{smooth:false,jit:0.8});cel(ctx,val,vel,{s:10});ink(ctx,val,3);
+  const stage=box(220,520,560,40,1);fill(ctx,stage,P.woodDark);ink(ctx,stage,3);
+  ctx.fillStyle=mix(P.woodDark,P.ink,0.3);ctx.fillRect(0,560,W,90);line(ctx,[[0,560],[W,560]],3);
+  for(const x of [90,910]){const sc=box(x-16,240,32,60,1);fill(ctx,sc,mix(P.brass,P.ink,0.3));ink(ctx,sc,2);dot(ctx,x,236,10,mix(P.glow,P.ink,0.45));}}}
+function drawSeatRow(v){return(ctx,W,H)=>{// 750 x 220: a row of tip-up chairs from behind, some with people in them
+  const wd=mix(P.woodDark,P.ink,0.15),n=8,sw=W/n;
+  for(let i=0;i<n;i++){const x=i*sw+6,taken=R()<0.62;
+    if(taken){const hx=x+sw/2+rr(-6,6),hy=rr(48,62),kind=R();const sh=path([[hx-46,150],[hx-34,hy+40],[hx+34,hy+40],[hx+46,150]],{jit:1});fill(ctx,sh,mix(P.coat,P.ink,rr(0.3,0.6)));ink(ctx,sh,2.4);
+      const hd=path(ell(hx,hy+18,20,24,14,0.04));fill(ctx,hd,mix(HAIR(),P.ink,rr(0.4,0.75)));ink(ctx,hd,2.2);
+      if(kind<0.3){const hat=path([[hx-26,hy+6],[hx-20,hy-16],[hx+20,hy-16],[hx+26,hy+6]],{smooth:false});fill(ctx,hat,P.hat);ink(ctx,hat,2);line(ctx,[[hx-30,hy+6],[hx+30,hy+6]],5,P.hat);}
+      else if(kind<0.42){// a lady who has not read the notice
+        const hat=path(ell(hx,hy-4,58,22,18,0.06));fill(ctx,hat,mix(P.felt,P.ink,0.2));ink(ctx,hat,2);for(let k=0;k<3;k++)curl(ctx,hx-10+k*14,hy-24,-1.2+k*0.5,12,3,mix(P.paper,P.ink,0.3));}
+      else if(kind<0.6)line(ctx,[[hx-24,hy+2],[hx+26,hy+2]],9,mix(P.stoneDark,P.ink,0.4));}
+    const back=box(x,110,sw-12,70,2);fill(ctx,back,wd);shade(ctx,back,x,0,x+sw,0,0.3);ink(ctx,back,2.6);line(ctx,[[x+8,122],[x+sw-20,122]],1.4,P.paper,0.15);
+    line(ctx,[[x+6,180],[x+6,H-4]],5,P.boot);line(ctx,[[x+sw-18,180],[x+sw-18,H-4]],5,P.boot);}
+  line(ctx,[[0,H-6],[W,H-6]],4,P.boot);}}
+function drawPianoUp(ctx,W,H){// 300 x 300: an upright piano with music on the stand
+  const wd=mix(P.woodDark,P.ink,0.1);const body=box(20,40,W-40,H-50,1.5);cel(ctx,body,wd,{s:10,ha:0.3,ra:0.16});ink(ctx,body,3.5);
+  const top=box(10,30,W-20,20,1);fill(ctx,top,P.wood);ink(ctx,top,2.5);
+  const mu=box(80,70,140,80,1);fill(ctx,mu,P.paper);for(let y=96;y<146;y+=10)line(ctx,[[90,y],[210,y]],1,P.ink,0.5);txt(ctx,'CHASE',150,88,16,{font:FT,c:P.rug,maxW:120});ink(ctx,mu,2);
+  const keys=box(30,160,W-60,28,1);fill(ctx,keys,P.paper);for(let x=36;x<W-36;x+=13)line(ctx,[[x,160],[x,188]],1.2,P.ink,0.6);ctx.fillStyle=P.ink;for(let x=42;x<W-42;x+=26)ctx.fillRect(x,160,7,16);ink(ctx,keys,2);
+  for(const x of [60,W-60])line(ctx,[[x,188],[x,H-10]],7,mix(wd,P.ink,0.3));}
+function drawBeam(ctx,W,H){// 256 x 512: the projector's light: wide at the top, narrowing toward the screen
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,240,210,0)');g.addColorStop(0.25,'rgba(255,240,210,0.5)');g.addColorStop(1,'rgba(255,240,210,0.85)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W*0.78,H);ctx.lineTo(W*0.22,H);ctx.closePath();ctx.fill();
+  ctx.globalCompositeOperation='destination-out';const e=ctx.createLinearGradient(0,0,W,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(0.3,'rgba(0,0,0,0)');e.addColorStop(0.7,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');ctx.fillStyle=e;ctx.fillRect(0,0,W,H);}
+function drawScreenLight(ctx,W,H){const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,W*0.6);g.addColorStop(0,'rgba(255,248,230,1)');g.addColorStop(1,'rgba(255,248,230,0.35)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+// the old-film flicker: off with reduced motion, or when switched off in Options (key archivist:flicker)
+const flickerOn=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.getItem('archivist:flicker')!=='0';
+
+function buildCarleton(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
+  TX.institute=T(1200,1100,drawInstitute,{border:7,seed:1700});TX.nickelDoor=T(300,430,drawNickelDoor,{border:5,seed:1701});TX.church=T(1360,1840,drawStoneChurch,{border:7,seed:1702});
+  TX.postKing=T(300,430,drawFingerpost([['KING SQUARE',1],['SYDNEY ST.',1]]),{border:5,seed:1703});
+  const sky=plane(TX.sky,280,130,{fog:false,order:-20});sky.position.set(cx,45,-75);scene.add(sky);W.skies.push(sky);
+  const moon=S(TX.moon,34,100,100,{fog:false});moon.position.set(cx-12,29,-70);scene.add(moon);W.moons.push(moon);
+  const sk=S(TX.skyline,38,1024,700);sk.position.set(cx,0,-32);scene.add(sk);
+  const road=plane(TX.road,w,7.6,{order:-10});road.rotation.x=-Math.PI/2;road.position.set(cx,0,1.2);scene.add(road);
+  const walk=plane(TX.walk,w,2.4,{order:-10});walk.rotation.x=-Math.PI/2;walk.position.set(cx,0.004,-3.8);scene.add(walk);
+  const curb=plane(TX.curb,w,0.24,{order:-9});curb.rotation.x=-Math.PI/2;curb.position.set(cx,0.008,-2.6);scene.add(curb);
+  const yard=plane(TX.grassG,19,4,{order:-11});yard.rotation.x=-Math.PI/2;yard.position.set(627.5,-0.01,-6.6);scene.add(yard);
+  const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
+  // the neighbours, the Institute (the Nickel), and the Stone Church set back behind its railing
+  put(TX.nbr[0],80,0,1000,INST_X-1050/80,0,-5.0);put(TX.nbr[1],80,0,900,637.2,0,-5.6);
+  put(TX.institute,80,0,1100,INST_X,0,-4.99,EXHIBITS.find(e=>e.id==='institute'));put(TX.nickelDoor,80,150,430,INST_DOOR,0,-4.96,thing('to-nickel'));
+  const card=id=>EXHIBITS.find(e=>e.id===id);put(TX.church,80,0,1840,CHURCH_X,0,-5.9,card('stonechurch'));
+  const rail=plane(TX.railing,17.6,1.0,{alpha:true});rail.position.set(627.6,0.5,-5.2);scene.add(rail);
+  // gas lamps at the curb, and the Nickel's bulbs, glowing
+  const glow=(x,y,z,s,o)=>{const g=S(TX.glow,256/s,128,128,{add:true,fog:false,opacity:o});g.position.set(x,y,z);scene.add(g);W.gas.push(g);return g;};
+  for(const x of [606.2,630.4]){put(TX.lampPost,105,60,460,x,0,-2.4);solid(x,-2.4,0.18,0.18);glow(x,(460-100)/105,-2.36,2.2,0.7);
+    const pool=plane(TX.glow,4,2.4,{add:true,opacity:0.18,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(x,0.012,-1.9);scene.add(pool);}
+  for(const dx of [-2.6,0,2.6])glow(INST_DOOR+dx,(1100-285)/80,-4.9,1.6,0.5);
+  const ent=plane(TX.glow,5,3,{add:true,opacity:0.22,order:-5});ent.rotation.x=-Math.PI/2;ent.position.set(INST_DOOR,0.012,-3.6);scene.add(ent);
+  put(TX.postKing,100,150,430,638.8,0,-2.3,thing('to-king'));solid(638.8,-2.3,0.12,0.12);}
+function buildNickel(){
+  TX.boxOffice=T(360,420,drawBoxOffice,{border:5,seed:1710});TX.nBills=[0,1,2].map(v=>T(220,300,drawNickelBill(v),{border:4,seed:1711+v}));
+  TX.seats=[0,1,2].map(v=>T(750,220,drawSeatRow(v),{border:4,seed:1720+v}));TX.pianoUp=T(300,300,drawPianoUp,{border:5,seed:1724});
+  TX.beam=T(256,512,drawBeam,{border:0,grain:false});TX.screenLight=T(128,96,drawScreenLight,{border:0,grain:false});
+  // the lobby: the ticket booth, the bills, a bench, the way out
+  put(TX.boxOffice,100,180,420,663.0,0,-4.4,thing('boxoffice'));solid(663.0,-4.45,1.7,0.5);
+  put(TX.nBills[2],100,110,150,660.9,3.1,-4.94);put(TX.nBills[0],100,110,150,666.3,3.1,-4.94,thing('nbill'));put(TX.nBills[1],100,110,150,668.5,3.1,-4.94,thing('hats'));
+  put(TX.bench,110,150,120,667.4,0,-4.5);solid(667.4,-4.55,1.4,0.35);
+  const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(665,0.014,4.25);mat.userData.ex=thing('to-carleton');PICK.push(mat);scene.add(mat);
+  // the auditorium: rows of chairs (a side aisle on the left), the piano at the front, the beam and the lit screen
+  [[-1.4,0],[0.5,1],[2.4,2]].forEach(([z,v])=>{put(TX.seats[v],100,0,220,672.2,0,z);solid(675.95,z-0.15,3.75,0.32);});
+  put(TX.pianoUp,100,150,300,678.4,0,-3.7,thing('nickelpiano'));solid(678.4,-3.75,1.4,0.4);
+  W.screenLight=plane(TX.screenLight,3.3,2.25,{add:true,opacity:0.25,order:-4});W.screenLight.position.set(675,3.45,-4.93);scene.add(W.screenLight);
+  W.beam=plane(TX.beam,7,4.2,{add:true,opacity:0.1,order:9});W.beam.position.set(675,4.4,-3.6);scene.add(W.beam);}
+// the screen glows and the beam wobbles a little: slow and soft, never a strobe (well under 3 changes a second)
+function nickelTick(){if(!W.screenLight||AREA.id!=='nickel')return;const k=flickerOn()?0.035*Math.sin(TM*2.1)+0.02*Math.sin(TM*5.3):0;
+  W.screenLight.material.opacity=0.25+k;W.beam.material.opacity=0.1+k*0.6;}
+
 /* ================= THE TOWN: building King Square, the boarding house, and the train from outside =================
    (The drawings are with Union Street, above. These put them in the world.) */
 function buildSquare(a){
@@ -1782,7 +2002,10 @@ function buildSquare(a){
   // signposts at both ends, and one on Union Street pointing here
   put(TX.postSquare,100,150,430,370.6,0,-2.3,thing('to-union'));solid(370.6,-2.3,0.12,0.12);
   put(TX.postMarket,100,150,430,301.4,0,-2.3,thing('closed'));solid(301.4,-2.3,0.12,0.12);
-  put(TX.postStreet,100,150,430,171.4,0,-2.3,thing('to-square'));}
+  put(TX.postStreet,100,150,430,171.4,0,-2.3,thing('to-square'));
+  // Carleton Street is a short walk north of the square: the old Institute (the Nickel) and the Stone Church
+  TX.postCarleton=T(300,430,drawFingerpost([['CARLETON ST.',-1],['THE NICKEL',-1]]),{border:5,seed:1418});
+  put(TX.postCarleton,100,150,430,333.8,0,-2.3,thing('to-carleton-st'));solid(333.8,-2.3,0.12,0.12);}
 function buildLodgings(){
   TX.stove=T(300,330,drawStove,{border:5,seed:1420});TX.ktable=T(420,230,drawKitchenTable,{border:5,seed:1421});TX.dresser=T(300,430,drawDresser,{border:5,seed:1422});
   TX.bedTex=T(520,300,drawBed,{border:5,seed:1423});TX.wash=T(200,300,drawWashstand,{border:5,seed:1424});TX.trunk=T(230,150,drawTrunk,{border:5,seed:1425});TX.ntable=T(200,230,drawNightTable,{border:5,seed:1426});
@@ -1949,6 +2172,10 @@ function useDesk(){const st=STAGE();
     onComplete:()=>{G.carrying=ACT().docsOf(ACT().caseById(cid));G.have=[];persist();vp.focus({preventScroll:true});say(window.STORY.afterCase(cid),()=>{if(STAGE().case===cid)setStage(st.next);});}});}
 // Miss Lyle's picture books: optional, for anyone who wants the why behind the work
 function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({onClose:()=>vp.focus({preventScroll:true})});}
+// the Nickel: a nickel buys a ticket; the ticket lets you sit and watch (js/desk/film.js). You leave it at the door.
+function useTicket(){const L=window.STORY.nickel;if(G.ticket)return say(L.haveTicket);G.ticket=true;persist();MuseumAudio.play('box',0.3);say(L.buy);}
+function useFilms(){const L=window.STORY.nickel;if(!G.ticket)return say(L.noTicket);
+  if(!ACT()?.films)return say(L.notYet);stopWalking();ACT().films({onClose:()=>vp.focus({preventScroll:true})});}
 function useShelf(id){const st=STAGE();if(!ACT())return;stopWalking();
   const mode=st.fetch?'fetch':st.file?'file':'browse';
   ACT().shelf({shelfId:id,mode,need:st.fetch?ACT().caseById(st.fetch).fetch:[],have:G.have.slice(),carrying:mode==='file'?G.carrying.slice():[],
@@ -1975,6 +2202,8 @@ function interact(x){if(!x||busy())return;
   if(x.kind==='desk')return useDesk();
   if(x.kind==='shelf')return useShelf(x.shelf);
   if(x.kind==='books')return useBooks();
+  if(x.kind==='ticket')return useTicket();
+  if(x.kind==='films')return useFilms();
   if(x.folk!=null)return say(window.STORY.talk.folk(G.stage,x.folk));
   if(x.kind==='bed')return say(G.stage==='sleep'?window.STORY.sleep:window.STORY.look('bed',G.stage));
   if(x.kind==='look'){const l=window.STORY.look(x.id,G.stage);return l?say(l):undefined;}
@@ -2010,7 +2239,7 @@ function step(dt){
     if(!ME.flip&&moved>sp*0.35){const want=wantView(ME.x-ox,ME.z-oz);if(want.mode!==ME.view.mode||want.facing!==ME.view.facing)ME.flip={from:ME.view,to:want,u:0};}}
   const stride=Math.floor(ME.dist/0.55);
   if(moved && stride!==Math.floor((ME.dist-moved)/0.55) && !ME.sink && !CUT.hideMe){
-    const floor=['street','basement','square'].includes(AREA.id)?'stone':'wood';
+    const floor=['street','basement','square','carleton'].includes(AREA.id)?'stone':'wood';
     MuseumAudio.play(floor+'_'+(stride%2*2+(Math.random()<0.5?0:1)),0.20,0.92+Math.random()*0.1);// left foot 0|1, right 2|3
   }
   ME.amp=lerp(ME.amp,moved>0.0005?1:0,1-Math.exp(-12*dt));
@@ -2065,6 +2294,7 @@ function world(){
     if(p.arm)p.arm.rotation.z=0.08+0.03*Math.sin(TM*1.2+p.seed)+p.talk*(0.36+0.18*Math.sin(TM*2.8));}
   {const g=W.gage;if(g.walk){const x=g.g.position.x+g.walk.v*(1/60);g.g.position.x=x;g.shadow.position.x=x+0.05;g.g.position.y=0.04*Math.abs(Math.sin(TM*6));if(x>=g.walk.to){g.walk=null;g.g.visible=false;g.shadow.visible=false;}}}
   cardsTick(1/60);
+  nickelTick();
   W.lampGlow.mat.opacity=0.7+0.1*Math.sin(TM*11)*Math.sin(TM*4.1);W.pend.rotation.z=Math.sin(TM*Math.PI)*0.12;
   W.moths.forEach((m,i)=>{m.quaternion.copy(camera.quaternion);const flap=0.25+0.75*Math.abs(Math.sin(TM*26+i*1.7));
     if(i<4){const a=TM*(0.9+i*0.25)+i*1.6;m.position.set(18.1+Math.cos(a)*(0.9+i*0.15),3.2+Math.sin(a*1.6)*1.1,-3.6+Math.sin(a)*0.5);}
@@ -2093,7 +2323,8 @@ function audioScene(){
   if(paused())return '';
   if(document.body.dataset.overlay==='desk')return 'desk';
   if((CUT.train||CUT.line) && !CUT.skip)return 'train';
-  if(AREA.id==='square')return 'street';
+  if(AREA.id==='square'||AREA.id==='carleton')return 'street';
+  if(AREA.id==='nickel')return 'entrance';
   if(AREA.id==='lodgings')return 'office';
   if(AREA.id==='museum')return roomAt(ME.x).score;
   return AREA.id==='basement'?'stacks':AREA.id;

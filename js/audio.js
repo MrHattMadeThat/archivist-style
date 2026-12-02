@@ -64,7 +64,9 @@
     return { node, gain };
   }
 
-  const scores = ['street', 'train', 'entrance', 'gesner', 'fossils', 'birds', 'office', 'stacks', 'bench_keys'];
+  const scores = ['street', 'train', 'entrance', 'gesner', 'fossils', 'birds', 'office', 'stacks', 'bench_keys', 'nickel_piano', 'nickel_agitato'];
+  // an overlay can choose the music itself (the Nickel's pianist, js/desk/film.js): it wins over the area's score
+  let override = '';
   const cast = {
     narrator:  { f0: 147, rate: 1.02, female: 0.45, breathiness: 0.20, tension: 0.43 },
     conductor: { f0: 125, rate: 1.12, female: 0.05, breathiness: 0.08, tension: 0.68 },
@@ -100,9 +102,9 @@
     const active = scene && !document.hidden;
     buses.master.gain.setTargetAtTime(active ? levels.master ** 2 : 0, context.currentTime, 0.015);
     if (!active) stopVoice();
-    const score = scene === 'desk' ? 'bench_keys' : scene;
+    const score = override || (scene === 'desk' ? 'bench_keys' : scene);
     const beds = ['rail_wheels', 'street_air'];
-    const bed = scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : null;
+    const bed = override ? null : scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : null;
     for (const name of [...beds, ...scores]) {
       const ambience = beds.includes(name);
       const wanted = ambience ? name === bed : name === score;
@@ -179,6 +181,10 @@
 
   window.MuseumAudio = {
     speak, stopVoice, drive,
+    // music('nickel_piano') plays that score instead of the area's until music('') (or music(null)) gives it back
+    music(name) {
+      if ((name || '') !== override) { override = name || ''; mix(); }
+    },
     scene(next) {
       if (scene !== next) { scene = next; mix(); }
     },

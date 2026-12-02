@@ -1259,3 +1259,10 @@ export const SCENES = {
     },
   },
 };
+
+// The paper-cut toolkit, shared with the Nickel's films (js/desk/filmart.js), which use the same puppets.
+export {
+  K, FELL, FELL_SC, TAU, clamp01, ease, seg, lerp, rnd, P2, rectP, polyP, circP, ellP, cut, pin, stroke, words, scribble,
+  writeIn, grainPattern, person, handAt, sheet, box, envelope, shelfUnit, lampGlow, eyes, horse, wagon, kerosene, card,
+  textWidth, institute, stoneChurch, dome, bird, rock,
+};

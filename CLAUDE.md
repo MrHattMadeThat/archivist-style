@@ -199,7 +199,7 @@ Read `README.md` first. This file is for agents working in the repo.
 
 - Differentiation for Grade 6 / adjusted Grade 8 (the user's idea): optional picture books with moving pictures that
   explain the WHY (what an archivist is for). Plan, sources and status: `docs/BOOKS_AND_PICTURES.md`, which also
-  plans the Nickel picture theatre (not built).
+  plans the Nickel picture theatre (built 2026-12-02: see "Carleton Street and the Nickel" below).
 - All three books are built (book 1 on 2026-12-01, books 2–3 on 2026-12-02): words in `js/desk/books.js`, pictures
   in `js/desk/bookart.js` (cut paper drawn in code, 640 × 440 scenes, `draw(ctx, t)`; `idle: true` scenes play once and
   hold with a gentle sway), viewer in `js/desk/book.js`. `Activities.books()` opens the shelf (three covers);
@@ -215,6 +215,41 @@ Read `README.md` first. This file is for agents working in the repo.
   `draw` at chosen times. Verified 2026-12-01 at 1366 × 650, 1024 × 768, 820 × 615 and 640 × 700 (Next on screen,
   no sideways scroll), keys, read-aloud calls, Esc; no errors. Books 2–3 and the shelf checked 2026-12-02 the same
   way (contact sheets of all 14 new scenes; shelf at 640 × 700). Miss Lyle's voice has not been listened to.
+
+## Carleton Street and the Nickel (2026-12-02)
+
+- The user asked for the theatre in the map, from the notes in `docs/BOOKS_AND_PICTURES.md` and their two photos (the
+  Stone Church's front; NBM 1996.44.26 with the Institute to the left of the church). The photos are NOT in the repo
+  (it is public); they were pasted into a chat. Drawn from them: the Institute as a classical wooden hall with a
+  four-column portico and pediment, the church's square tower with tall corner pinnacles, crenellated gables, round
+  window over a pointed door, two tall pointed windows. **Guesses**: all colours, the Nickel's sign and bulbs, the
+  bills, the neighbours, the lamps, and the whole inside of the theatre.
+- **New areas** (`AREAS`): `carleton` (x 600..640, outdoor, `buildCarleton`) and `nickel` (x 660..680: the lobby with
+  the box office, and the auditorium; `buildNickel`). Rooms may now set `draw` (their own end-wall drawing: the
+  auditorium uses `drawScreenWall`) and `dark` (no pools of lamplight). Doors: `to-carleton-st` (a fingerpost in King
+  Square at x 333.8, "CARLETON ST. · THE NICKEL") ↔ `to-king`; `to-nickel` (the Institute's door, its own cut-out) ↔
+  `to-carleton` (the mat at the lobby's open front). All the drawing and building code is in one block in world.js,
+  "CARLETON STREET: THE NICKEL AND THE STONE CHURCH".
+- **A visit**: the box office (`kind: 'ticket'`) sells a ticket for five cents (`G.ticket`); the screen
+  (`kind: 'films'`, at the front of the left aisle) needs it and opens `Activities.films({onClose})` (js/desk/film.js);
+  without a ticket the usher sends you back. Leaving by the street doors gives up the ticket, so each visit costs a
+  nickel. `G.ticket` is not kept in the save file (saves.js keeps only its own fields), which is fine. Lines:
+  `STORY.nickel` and `STORY.look` (`nbill`, `hats`, `nickelpiano`) in story.js. Speakers `ticket` and `usher` have no
+  face. The theatre is open at every stage (decision for now: no story time passes).
+- Town cards T-4 (the Institute: 1840, Gesner's museum 1846, the Society 1890, the Nickel 1907) and T-5 (the Stone
+  Church: 1824–1825, first stone church in Saint John, stone "said to" have come as ballast).
+- The screen glows and the projector beam wobbles very gently (`nickelTick`, slow sines, well under 3 changes a
+  second), and not at all with reduced motion or the Options flicker switch off (`flickerOn()`,
+  localStorage `archivist:flicker`, '0' = off).
+- Sound: Carleton Street uses the `street` cue; inside the Nickel the `entrance` cue for now.
+- **The films** (built by a subagent the same day): `js/desk/film.js` (viewer), `films.js` (programme), `filmart.js`
+  (27 scenes), `css/films.css` (injected by film.js). Mourning card for King Edward, the bill, *The Misfiled Love
+  Letter*, an illustrated song ("Take Me Out to the Ball Game", 1908), *The Comet Pill Swindle*, *The Map That Lied*.
+  Music via `MuseumAudio.music(name)` (`nickel_piano`, `nickel_agitato`). Test hooks `window.film`. Details: "Built" in
+  `docs/BOOKS_AND_PICTURES.md`. Films run ~1:45 each (longer than the 60–90 s plan). Not yet heard: the piano, the
+  narrator.
+- Verified 2026-12-02 in the preview: the views (frame()), the whole walk square → Carleton St → lobby → usher → box
+  office → screen, both cards, and the real loop (rAF shim, arrow keys move you in both areas), no errors.
 
 ## Start menu and pause menu (2026-11-26; start menu redone 2026-11-28)
 

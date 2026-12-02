@@ -1,0 +1,82 @@
+/* The Nickel picture theatre (js/desk/film.js): a screen in a dark hall, stage curtains, the audience's heads, the
+   beam from the booth. Loaded by film.js itself. Motion: none here but the beam's slow breathing, and that stops
+   with reduced motion. The flicker lives on the canvas and is gentle (see film.js). */
+.filmroom{--f-fell:"IM Fell English",Georgia,serif;--f-sc:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --plush:#5e1318;--plush2:#3a0a0e;--gilt:#c99a4a;--cream:#f1ead8;
+  position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,#1d1310 0%,#0a0706 70%,#050404 100%);color:var(--cream);font-family:var(--f-fell)}
+.filmroom,.filmroom *{box-sizing:border-box}
+.filmroom button{font:inherit;cursor:pointer}
+.filmroom :focus-visible{outline:3px solid #ffb34b;outline-offset:2px}
+
+.film-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;position:relative;z-index:3}
+.film-kicker{font-family:var(--f-sc);font-size:17px;letter-spacing:.06em;color:#d9c9a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-kicker b{font-weight:400;color:var(--gilt)}
+.film-leave{background:#e2dac6;color:#151820;border:2px solid #151820;padding:6px 14px;font-size:15px;box-shadow:3px 3px 0 rgba(0,0,0,.6);flex:none}
+
+/* the hall: the screen in the middle, sized to fit, 4:3 */
+/* the screen fits the hall (a size container) less the stage at the sides and the audience below */
+.film-hall{--side:clamp(34px,7vw,110px);--below:clamp(34px,7.5vh,62px);
+  position:relative;min-height:0;display:grid;place-items:center;container-type:size}
+.film-screen{position:relative;z-index:1;aspect-ratio:4/3;margin:14px 0 var(--below);
+  height:min(calc(100cqh - 14px - var(--below)),calc((100cqw - 2 * var(--side)) * .75));
+  background:#0b0a09;box-shadow:0 0 0 6px #1a1410,0 0 0 9px #6a4b25,0 0 60px rgba(255,230,180,.12)}
+/* on the bill the screen holds a printed poster instead: as tall as the hall allows, not 4:3 */
+.film-hall.billing{--below:clamp(42px,9vh,74px)}
+.film-hall.billing .film-screen{aspect-ratio:auto;height:calc(100cqh - 14px - var(--below));width:min(calc(100cqw - 2 * var(--side)),820px)}
+.film-canvas{display:block;width:100%;height:100%;cursor:pointer}
+/* the beam from the booth, behind the audience, up to the screen */
+.film-beam{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to top,rgba(255,236,196,.1),rgba(255,236,196,.02) 70%,rgba(255,236,196,0));
+  clip-path:polygon(48.5% 100%,51.5% 100%,82% 12%,18% 12%);mix-blend-mode:screen;animation:film-beam 7s ease-in-out infinite alternate}
+@keyframes film-beam{from{opacity:.75}to{opacity:1}}
+/* the stage: a valance across the top and the curtains drawn back to each side */
+.film-valance{position:absolute;left:0;right:0;top:0;height:22px;z-index:2;
+  background:repeating-linear-gradient(90deg,var(--plush) 0 26px,var(--plush2) 26px 30px);
+  border-bottom:3px solid var(--gilt);box-shadow:0 6px 14px rgba(0,0,0,.6)}
+.film-valance::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:9px;
+  background:radial-gradient(circle at 50% 0,var(--plush) 6px,transparent 7px) 0 0/22px 9px repeat-x}
+.film-curtain{position:absolute;top:0;bottom:0;width:clamp(30px,6.5vw,104px);z-index:2;
+  background:repeating-linear-gradient(90deg,var(--plush2) 0,var(--plush) 7px,#7a1c22 11px,var(--plush) 15px,var(--plush2) 22px);
+  box-shadow:inset 0 -60px 40px rgba(0,0,0,.6)}
+.film-curtain.left{left:0;border-bottom-right-radius:60% 18%;box-shadow:inset -8px 0 14px rgba(0,0,0,.6),inset 0 -60px 40px rgba(0,0,0,.6)}
+.film-curtain.right{right:0;border-bottom-left-radius:60% 18%;box-shadow:inset 8px 0 14px rgba(0,0,0,.6),inset 0 -60px 40px rgba(0,0,0,.6)}
+/* the audience, over the foot of the screen */
+.film-heads{position:absolute;left:0;right:0;bottom:0;height:clamp(42px,9vh,74px);z-index:3;pointer-events:none}
+.film-heads svg{display:block;width:100%;height:100%}
+
+.film-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:6px 12px 10px;background:#050404;position:relative;z-index:3}
+.film-controls[hidden]{display:none}
+.film-btn{background:#2a1e16;color:var(--cream);border:1.5px solid #8a6a3a;padding:6px 14px;min-height:40px;font-size:17px;box-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.film-btn:disabled{opacity:.4;cursor:default}
+.film-next{background:#d1a14b;color:#151820;border-color:#151820}
+.film-count{font-family:var(--f-sc);font-size:14px;color:#bfae8a;min-width:0;text-align:center}
+.film-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the bill: a printed poster in the screen's place */
+.film-bill{position:absolute;inset:0;overflow:hidden auto;background:#efe6cf;color:#1d1a16;display:flex;flex-direction:column;align-items:center;
+  padding:3% 5% 4%;gap:1.6%;text-align:center;box-shadow:inset 0 0 0 5px #efe6cf,inset 0 0 0 7px #1d1a16,inset 0 0 0 10px #efe6cf,inset 0 0 0 11px #a8432f}
+.bill-mourn{margin:0;width:100%;background:#151413;color:#efe6cf;font-family:var(--f-sc);font-size:clamp(11px,1.7vh,15px);letter-spacing:.05em;padding:3px 6px}
+.bill-head p{margin:0}
+.bill-house{font-family:var(--f-sc);font-size:clamp(30px,7vh,60px);line-height:1;color:#a8432f;letter-spacing:.06em}
+.bill-where{font-family:var(--f-sc);font-size:clamp(13px,2.2vh,18px)}
+.bill-week{font-style:italic;font-size:clamp(13px,2.2vh,18px);border-top:1.5px solid #1d1a16;border-bottom:1.5px solid #1d1a16;padding:1px 0;margin-top:3px!important}
+.bill-items{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(4px,1.2vh,10px)}
+.bill-items li{display:flex}
+.bill-item{width:100%;justify-content:center;background:transparent;border:1.5px dashed rgba(29,26,22,.35);color:inherit;padding:clamp(2px,.8vh,7px) 10px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.bill-item:hover{background:rgba(209,161,75,.18);border-style:solid}
+.bill-title{font-size:clamp(17px,3.5vh,28px)}
+.bill-kind{font-family:var(--f-sc);font-size:clamp(11px,1.8vh,15px);color:#a8432f}
+.bill-skill{font-style:italic;font-size:clamp(11px,1.8vh,15px);color:#5a5448}
+.bill-all{background:#a8432f;color:#f8f3e6;border:2px solid #1d1a16;padding:clamp(4px,1vh,8px) 18px;font-family:var(--f-sc);font-size:clamp(15px,2.6vh,20px);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.bill-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-family:var(--f-sc);font-size:clamp(11px,1.7vh,14px);margin-top:auto}
+.bill-note{font-family:var(--f-fell);font-style:italic;color:#5a5448}
+
+@media (max-width:700px){
+  .film-hall{--side:22px;--below:30px}
+  .film-hall.billing{--below:clamp(42px,9vh,74px)}
+  .film-curtain{width:22px}
+  .film-btn{padding:6px 10px;font-size:15px}
+  .film-count{flex-basis:100%;order:-1}
+}
+@media (prefers-reduced-motion:reduce){.film-beam{animation:none}}

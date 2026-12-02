@@ -1,0 +1,124 @@
+// The Nickel's programme (plan: docs/BOOKS_AND_PICTURES.md, section 2). The Nickel was a real picture theatre in the
+// old Mechanics' Institute on Carleton Street, Saint John. These one-reel films are INVENTED for the game: each is a
+// short silent melodrama that quietly reviews one skill from the desk. Their people never lived.
+//
+// The visit is 17-19 May 1910. King Edward VII died on 6 May; his funeral (20 May) is still to come, so there are no
+// funeral pictures, only a mourning card before the bill. Between the films, an illustrated song (lantern slides of
+// the words, and everybody sings): "Take Me Out to the Ball Game" (Norworth and Von Tilzer, 1908, public domain).
+//
+// A film is a list of shots, played in order by js/desk/film.js:
+//   { title, sub }      the main title card          { card }   an intertitle (Grade 6 words, short, funny)
+//   { scene, len }      a scene in filmart.js        { big }    a short, shouted intertitle
+//   { slide, lines }    a lantern slide (the song)   { end }    "The End", with the credit under it
+// A scene may carry music: 'agitato' (the chase); otherwise the pianist plays the rag.
+// Cards are read aloud (the narrator's voice) unless voices are switched off in Options.
+
+export const THEATRE = {
+  name: 'The Nickel',
+  where: 'Carleton Street · Saint John, N.B.',
+  week: 'Week of Monday, May 16th, 1910',
+  price: 'Admission · One Nickel',
+  pianist: 'At the piano: Mr. Hector Doyle', // invented
+  memorial: ['In memory of', 'His Majesty King Edward VII', '1841 – 1910'],
+};
+
+const INVENTED = 'An invented picture, made for The Bottom Shelf. Its people never lived. The Nickel was real.';
+
+export const FILMS = [
+  {
+    id: 'letter',
+    title: 'The Misfiled Love Letter',
+    kind: 'A Drama of the Filing Drawer',
+    skill: 'Filing order: a paper is filed by who made it.',
+    shots: [
+      { title: 'The Misfiled Love Letter', sub: 'A Drama of the Filing Drawer, in One Reel' },
+      { card: 'Saint John, 1870. Young Edwin Pike loves Miss Rose Abbott with all his heart.' },
+      { scene: 'loveWrite' },
+      { scene: 'loveNote' },
+      { card: 'But the postman is sleepy. He leaves the letter at the Town Hall.' },
+      { scene: 'lovePost' },
+      { card: 'Dudley the office boy files it by its first word. D, for DEAR.' },
+      { scene: 'loveDrawer' },
+      { card: 'Rose waits. Edwin waits. No answer comes. Forty years go by.' },
+      { scene: 'loveYears' },
+      { card: '1910. A new archivist opens drawer D. “DEAR is not a person!”' },
+      { scene: 'loveFind' },
+      { card: '“Who made it? Edwin Pike. So it goes under P… and it was never delivered!”' },
+      { scene: 'loveRun', music: 'agitato' },
+      { card: '“Yes, Edwin! Yes! I would have said yes in 1870!”' },
+      { scene: 'loveYes' },
+      { card: 'File a paper by who made it. Somebody may be waiting for it.' },
+      { end: true, credit: INVENTED },
+    ],
+  },
+  {
+    id: 'pills',
+    title: 'The Comet Pill Swindle',
+    kind: 'A Comedy',
+    skill: 'Sourcing: ask “Who says so?” and how they would know.',
+    shots: [
+      { title: 'The Comet Pill Swindle', sub: 'A Comedy, in One Reel' },
+      // (no card here: the village looking up at the comet says it)
+      { scene: 'cometVillage' },
+      { card: 'Enter Professor Pomfrey Gadge, with a cart full of pills.' },
+      { scene: 'gadgeArrives' },
+      { card: '“The comet’s tail is POISON GAS! Buy my pills, or you are DOOMED!”' },
+      { scene: 'gadgeSells' },
+      { card: 'Only little Nell does not buy. She asks one small question.' },
+      { big: '“Who says so?”' },
+      { scene: 'nellAsks' },
+      { card: '“A scientist! A famous one! In Paris! Or was it… Peoria?”' },
+      { scene: 'gadgeFlusters' },
+      { card: 'Nell reads the newspaper. It asks an astronomer, who studies comets for his job.' },
+      { scene: 'paperInsert' },
+      { card: 'Who is in a better position to know? The astronomer, or the pill man?' },
+      { scene: 'gadgeChase', music: 'agitato' },
+      { card: 'That night the tail passes over. Nobody is hurt. The pills? Sugar and peppermint.' },
+      { scene: 'cometNight' },
+      { card: 'Before you believe it, ask: Who says so? And how would they know?' },
+      { end: true, credit: INVENTED },
+    ],
+  },
+  {
+    id: 'map',
+    title: 'The Map That Lied',
+    kind: 'A Thrilling Duel',
+    skill: 'Comparing accounts: who was in a better position to know?',
+    shots: [
+      { title: 'The Map That Lied', sub: 'A Thrilling Duel, in One Reel' },
+      { card: 'Two map-makers. One island. Each swears his map is the true one.' },
+      { scene: 'mapsTwo' },
+      { card: '“Mine is right!” “No, MINE is!” A duel at dawn, with quill pens!' },
+      { scene: 'mapDuel' },
+      { card: '“Stop! Before anyone gets inky: which of you was THERE?”' },
+      { scene: 'mapAsk' },
+      { card: 'Captain Bluster heard about it in a tavern. Captain Plumb rowed all the way round it.' },
+      { card: '“Aha! Here is a second map that agrees with mine! Two against one!”' },
+      { scene: 'mapThird' },
+      { card: 'Same spelling mistake, same spot: ILAND. One map was copied from the other!' },
+      { scene: 'mapDig' },
+      { card: 'Old bricks, right where Plumb’s map shows the fort. And the sea serpent? Six ducks.' },
+      { scene: 'mapShake' },
+      { card: 'When two accounts disagree, ask: who was in a better position to know?' },
+      { end: true, credit: INVENTED },
+    ],
+  },
+];
+
+// The illustrated song: lantern slides (hand-coloured glass, so in colour), with the words. The chorus only.
+export const SONG = {
+  id: 'song',
+  title: 'Take Me Out to the Ball Game',
+  kind: 'Illustrated Song · Everybody Sing!',
+  shots: [
+    { slide: 'songTitle', lines: ['Illustrated Song', '“Take Me Out to the Ball Game”', 'Words by Jack Norworth · Music by Albert Von Tilzer · 1908', 'Everybody sing the chorus!'] },
+    { slide: 'songCrowd', lines: ['Take me out to the ball game,', 'Take me out with the crowd;'] },
+    { slide: 'songPeanuts', lines: ['Buy me some peanuts and Cracker Jack,', 'I don’t care if I never get back.'] },
+    { slide: 'songRoot', lines: ['Let me root, root, root for the home team,', 'If they don’t win, it’s a shame.'] },
+    { slide: 'songStrikes', lines: ['For it’s one, two, three strikes, you’re out,', 'At the old ball game.'] },
+  ],
+};
+
+// tonight's bill, in order (the whole programme plays these)
+export const BILL = ['letter', 'song', 'pills', 'map'];
+export const programmeItem = (id) => (id === 'song' ? SONG : FILMS.find((f) => f.id === id));

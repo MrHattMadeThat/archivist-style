@@ -366,6 +366,29 @@ const CUES = {
       if (bar % 3 === 2) put(2.5, tone(c, 2, 79), 1, 'celesta', 0.16);
     },
   },
+  // The Nickel picture theatre (js/desk/film.js plays these through MuseumAudio.music): the house pianist. A jaunty
+  // 1910 rag in F on the upright, stride left hand (bass on 1 and 3, chords on 2 and 4), a bright syncopated tune.
+  nickel_piano: {
+    bpm: 128, meter: 4, room: { rt: 1.3, size: 1.0, mix: 0.2, tone: 4600 },
+    chords: 'F F C7 F Bb F G7 C7 F F7 Bb Bbm F/C D7 G7,C7 F',
+    lines: [['piano', 0.5, 'A4:0.5 C5:0.5 F5:1 E5:0.5 F5:0.5 A5:1 | G5:0.5 F5:0.5 D5:0.5 C5:1.5 r:1 | Bb4:0.5 C5:0.5 E5:1 G5:0.5 Bb5:0.5 A5:0.5 G5:0.5 | A5:1.5 F5:0.5 C5:1 r:1 | D5:0.5 F5:0.5 Bb5:1 A5:0.5 Bb5:0.5 D6:1 | C6:0.5 A5:0.5 F5:1 C5:1 F5:1 | B4:0.5 D5:0.5 F5:1 G5:0.5 A5:0.5 B5:1 | C6:1 Bb5:0.5 G5:0.5 E5:1 C5:1 | A4:0.5 C5:0.5 F5:1 E5:0.5 F5:0.5 A5:1 | Eb5:0.5 F5:0.5 A5:0.5 C6:1.5 r:1 | D6:1 C6:0.5 Bb5:0.5 F5:1 D5:1 | Db6:1 C6:0.5 Bb5:0.5 F5:1 Db5:1 | C5:0.5 F5:0.5 A5:1 C6:1 A5:1 | F#5:0.5 A5:0.5 C6:1 D6:0.5 C6:0.5 A5:1 | G5:0.5 A5:0.5 B5:1 Bb5:0.5 A5:0.5 G5:1 | F5:2 C5:0.5 A4:0.5 F4:1']],
+    accomp(c, bar, put) {
+      const b = bassNote(c, 29), v = voicing(c, 53, { drop5: true });
+      put(0, b, 0.9, 'piano', 0.42); put(2, bar % 2 ? b : inRange((c.root + 7) % 12, 29), 0.9, 'piano', 0.36);
+      for (const beat of [1, 3]) for (const m of v) put(beat, m, 0.45, 'piano', beat === 1 ? 0.22 : 0.19);
+    },
+  },
+  // ...and when the villain runs: a hurry in D minor, an octave tremolo in the bass and a running tune.
+  nickel_agitato: {
+    bpm: 160, meter: 4, room: { rt: 1.1, size: 0.9, mix: 0.18, tone: 4600 },
+    chords: 'Dm Dm A7 Dm Gm Dm A7 Dm',
+    lines: [['piano', 0.5, 'D5:0.5 E5:0.5 F5:0.5 D5:0.5 A5:0.5 F5:0.5 D5:0.5 F5:0.5 | A5:0.5 Bb5:0.5 A5:0.5 G#5:0.5 A5:1 r:1 | C#5:0.5 E5:0.5 G5:0.5 E5:0.5 A5:0.5 G5:0.5 E5:0.5 C#5:0.5 | D5:1 F5:0.5 A5:0.5 D6:1 r:1 | Bb5:0.5 A5:0.5 G5:0.5 D5:0.5 Bb4:0.5 D5:0.5 G5:0.5 Bb5:0.5 | A5:0.5 F5:0.5 D5:0.5 F5:0.5 A5:1 F5:1 | E5:0.5 G5:0.5 C#6:0.5 A5:0.5 G5:0.5 E5:0.5 C#5:0.5 A4:0.5 | D5:1 A4:1 D4:1 r:1']],
+    accomp(c, bar, put) {
+      const b = bassNote(c, 31);
+      for (let i = 0; i < 8; i++) put(i * 0.5, i % 2 ? b + 12 : b, 0.45, 'piano', i % 2 ? 0.2 : 0.28);
+      for (const beat of [1, 3]) for (const m of voicing(c, 55, { drop5: true })) put(beat, m, 0.3, 'piano', 0.16);
+    },
+  },
 };
 
 function renderCue(name, cue) {

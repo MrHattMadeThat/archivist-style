@@ -406,7 +406,19 @@
     bed: stage === 'sleep' ? null : [Y(stage === 'breakfast' || stage === 'towork' ? 'No time for that! Breakfast, then work.' : 'Not yet. It has been a long day, but not that long.')],
     paper: [Y('The Standard. I will read it again.'), { do: 'paper' }],
     closed: [Y('The City Market is that way, up Charlotte Street. It is shut at this hour.')],
+    nbill: [Y('THE NICKEL. Moving pictures and illustrated songs, five cents.'), Y('Five cents for a whole show. That is cheaper than a pound of tea.')],
+    hats: [Y('LADIES WILL KINDLY REMOVE THEIR HATS.'), Y('Fair enough. Some hats in this town are the size of a cartwheel.')],
+    nickelpiano: [Y('Music on the stand: marches, waltzes, and one page marked CHASE in big pencil letters.'), Y('The pianist plays along with the pictures. There are no voices in a moving picture, so the piano does the talking.')],
   }[id]);
+
+  // the Nickel, the picture theatre on Carleton Street (the old Mechanics' Institute). The staff are invented.
+  const T = (text) => ({ who: 'ticket', text });
+  const nickel = {
+    buy: [T('One for the pictures? That’s five cents.'), N('You slide a nickel under the brass grille. A pink paper ticket slides back.'), T('Through the doors on the right. Find a seat anywhere.')],
+    haveTicket: [T('You’ve got your ticket already. In you go: the pictures are through the doors.')],
+    noTicket: [{ who: 'usher', text: 'Ticket, please! The box office is out in the lobby. Five cents.' }],
+    notYet: [N('The pianist is still finding the music. The pictures will start soon.')],
+  };
 
   // going to bed: the night passes
   const sleep = [
@@ -442,6 +454,6 @@
 
   window.STORY = {
     stages, talk: { harrow, attendant, hanlon, gage, folk }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
-    opening, look, sleep,
+    opening, look, sleep, nickel,
   };
 })();

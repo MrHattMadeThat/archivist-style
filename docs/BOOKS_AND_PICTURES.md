@@ -1,6 +1,8 @@
 # Miss Lyle's books and the Nickel: a plan
 
-**Status (2026-12-02):** all three books are built (see "Built" at the end). The desk link and the Nickel are not.
+**Status (2026-12-02):** all three books are built (see "Built" at the end). The Nickel is in the world (Carleton
+Street, the lobby, the auditorium: see "Carleton Street and the Nickel" in CLAUDE.md) and its films are being built.
+The desk link is not.
 
 Proposed 2026-11-30, from the user. Two optional extras, both for **differentiation**. They are aimed at Grade 6 and
 at modified or adjusted Grade 8, but should be fun for everyone.
@@ -118,7 +120,8 @@ say so.
 
 ### Still to decide
 
-- Does a visit cost time in the story (an evening), or is the theatre open any time between chapters?
+- Does a visit cost time in the story (an evening), or is the theatre open any time between chapters? **For now
+  (2026-12-02): open at every stage, no time passes. A ticket costs a nickel each visit.**
 - Can you go back and watch films you have already seen (a programme board in the lobby)?
 - Who runs the Nickel in the game. Use an invented manager, not Golding (a real person). The rule is invented
   people, real places.
@@ -177,3 +180,51 @@ Invented: Miss Lyle's books, the films, the theatre's staff, the crowd.
 - Not yet: the desk link, remembering which books were read, the Nickel itself.
 - Source for 1846 and the dispute: "Gesner's Museum", Geoscience Canada (UNB journals); NBM history page
   (https://www.nbm-mnb.ca/?p=1522); Wikipedia, "New Brunswick Museum".
+
+## Built (2026-12-02): the Nickel's films (the viewer, three films, the illustrated song)
+
+- **Files**: `js/desk/films.js` (the programme: shots, cards, the song's words, the bill), `js/desk/filmart.js` (the
+  scenes, drawn in code on a 640 × 480 frame with the books' puppets: bookart.js now exports its toolkit at the end),
+  `js/desk/film.js` (the viewer, `openFilms`), `css/films.css` (loaded by film.js itself). `Activities.films(opts)`
+  in `js/desk/main.js`.
+- **Opening it**: `Activities.films({ onClose })` shows a mourning card ("In memory of His Majesty King Edward VII ·
+  1841 – 1910", no funeral pictures: the visit is 17–19 May, the funeral was 20 May), then the bill for the week of
+  Monday 16 May 1910: the three films and the song, each with the skill it reviews, and "Play the whole programme".
+  `Activities.films({ filmId })` plays one item directly ('letter', 'pills', 'map', 'song' or 'programme') and leaving
+  closes the theatre. Sets `document.body.dataset.overlay = 'films'`; Esc stops propagation (back to the bill, then out).
+- **The hall**: the screen (4:3) between drawn-back curtains under a valance, the audience's heads in silhouette over
+  its foot, a faint beam from the booth. Controls: ◂ Back, Play/Pause (also Space, or click the picture), Next card ▸
+  (→), Back to the bill. On the bill the screen holds a printed poster instead.
+- **The films** (all invented; the end card says so): *The Misfiled Love Letter* (Edwin Pike's proposal to Rose Abbott,
+  1870, filed under D for DEAR by Dudley the office boy; forty years later the archivist asks who made it, P, and it
+  was never delivered; "Yes, Edwin!"), *The Comet Pill Swindle* (Professor Pomfrey Gadge, a Percy Gage spoof, sells
+  pills against the comet's "poison gas"; little Nell asks "Who says so?"; the paper's astronomer, who studies comets
+  for his job, says the tail is too thin to hurt anyone; Gadge rides his cart off down the hill; the pills were sugar
+  and peppermint), *The Map That Lied* (Captain Bluster's round island with a sea serpent vs Captain Plumb's long one
+  with a fort; a duel with quill pens; the archivist asks who was THERE; Bluster's "second map" has the same spelling
+  mistake, ILAND, so it was copied; they dig and find bricks where Plumb's fort is; the serpent is six ducks). Each
+  ends on its skill in one card. Running time about 1 min 40 s each (cards are paced for Grade 6 reading and so the
+  narrator can finish reading them aloud; Next skips).
+- **The illustrated song**: "Take Me Out to the Ball Game" (Jack Norworth and Albert Von Tilzer, 1908, public domain),
+  the chorus on four lantern slides, in colour (hand-coloured glass), with a title slide. The pianist plays the rag
+  under it; the song's own tune is NOT played (not rendered: the notes weren't checked against the 1908 sheet music).
+- **The look**: film scenes are drawn in colour and printed as tinted black and white (sepia; amber for day rooms;
+  blue for night) by painting a tint with `globalCompositeOperation = 'color'`. Cards are white on black with a double
+  border. **Flicker** (gentle, decided): a brightness wobble at 0.7 and 1.9 cycles a second (6–11% dark), grain stepped
+  3 times a second, one faint scratch drifting across now and then. Off with the Options switch "Old-film flicker"
+  (`#opt-flicker` in index.html, localStorage `archivist:flicker`, '0' = off, default on), and off with reduced motion,
+  which also shows each scene as one still picture.
+- **Sound**: `nickel_piano` (a 1910 rag in F, stride piano, 30 s loop) and `nickel_agitato` (a hurry in D minor for the
+  chases, 12 s) in `scripts/render_audio.mjs`. `MuseumAudio.music(name)` (new in js/audio.js) plays a score over the
+  area's until `music('')`; the viewer uses it (and `'hush'`, any unknown name, for silence under the mourning card),
+  so world.js's `audioScene()` needs nothing for the films. Title cards and the end card are read aloud in the
+  narrator's voice (the voice switch turns that off); scenes with an insert (Edwin's letter, the newspaper) read it.
+- **Test hooks** (`window.film`): `play(id)`, `bill()`, `go(n)`, `draw(t)` (for a hidden pane, where frames stop),
+  `pause()`, `resume()`, `shot`, `at`, `shots`, `mode`, `playing`, `lengthOf(shot)`, `close()`.
+- **Verified 2026-12-02**: contact sheets of all 27 scenes; the bill and a playing film at 1366 × 650, 1024 × 768,
+  820 × 615 and 640 × 700 (every button on screen, no sideways scroll; the bill scrolls inside itself at 640 × 700);
+  the real loop with a `setTimeout` frame shim (cards advance, music switches to the agitato for the chase and back,
+  cards read aloud); a film's end returns to the bill, a direct film's end closes and calls onClose; Esc twice (bill,
+  then out) never reaches the world; the Options switch fits at 640 × 700 and 1366 × 650; no console errors.
+  **Not yet heard**: the two piano cues and the narrator on the cards. Not tested with reduced motion switched on.
+- Not yet: *The Forged Will*, *The Mummy Who Wanted His Label Back*; remembering which films were seen.

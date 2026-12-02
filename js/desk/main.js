@@ -7,6 +7,7 @@ import { openDesk } from './desk.js';
 import { openShelf } from './stacks.js';
 import { openPaper } from './paper.js';
 import { openBook } from './book.js';
+import { openFilms } from './film.js';
 import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js';
 import { CASES } from './cases.js';
 import { papersOf } from './tasks.js';
@@ -28,6 +29,9 @@ window.Activities = {
   paper(opts) { openPaper(root(), opts || {}); },
   // Miss Lyle's picture books (the low shelf in the Entrance Hall): onClose() when the book is put back
   books(opts) { openBook(root(), opts || {}); },
+  // the Nickel picture theatre: the bill (no filmId), or one film ('letter', 'pills', 'map', 'song', 'programme');
+  // onClose() when you leave
+  films(opts) { openFilms(root(), opts || {}); },
   shelf(opts) { openShelf(root(), { ...opts, sources: SOURCES, coach: opts.tutor ? SHELF_COACH : null, locked: opts.tutor }); },
 };
 window.dispatchEvent(new Event('activities-ready'));
