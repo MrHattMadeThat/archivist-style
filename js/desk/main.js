@@ -8,6 +8,7 @@ import { openShelf } from './stacks.js';
 import { openPaper } from './paper.js';
 import { openBook } from './book.js';
 import { openFilms } from './film.js';
+import { openNotebook, openAnswer, reactionsOf } from './patron.js';
 import { BOOKS } from './books.js';
 import { BILL, programmeItem } from './films.js';
 import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js';
@@ -35,6 +36,12 @@ window.Activities = {
   // the Nickel picture theatre: the bill (no filmId), or one film ('letter', 'pills', 'map', 'song', 'programme');
   // onClose() when you leave
   films(opts) { openFilms(root(), opts || {}); },
+  // patrons (docs/PATRONS.md): the notebook of quote cards ({ desk, onClose }), and the answer card you hand a
+  // patron ({ caseId, save, persist, face, onDone })
+  notebook(opts) { openNotebook(root(), opts || {}); },
+  answer(opts) { openAnswer(root(), opts || {}); },
+  // what the patron says about each line you handed over: [text, ...]
+  reactions: reactionsOf,
   shelf(opts) { openShelf(root(), { ...opts, sources: SOURCES, coach: opts.tutor ? SHELF_COACH : null, locked: opts.tutor }); },
   catalogue({ face }) {
     const title = document.getElementById('title');

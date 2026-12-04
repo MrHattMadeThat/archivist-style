@@ -59,6 +59,7 @@ case should mix types, and `scripts/check.mjs` fails a case with three tasks of 
 | `sort` | puts 4–6 lines into two bins (e.g. CAN BE CHECKED / HIS OPINION) | fact or opinion, eyewitness or hearsay |
 | `order` | clicks events earliest first; dates show once placed | a timeline before a hard case, cause and effect |
 | `catalogue` | the label's MADE BY and WHEN are blank: chooses each, proves it from the paper's own words | dating a document, a source printed inside another source |
+| `evidence` | clicks two lines (across one or more papers) that show something, then Check | a patron's "how bad / how big / why" question with several good answers |
 
 - **compare**: two proof boxes sit side by side, one per paper. A wrong line empties only that box. Each paper in
   `find` has its own `proof` and `near`. `verdict` is the step 2 question; options under 12 words, three is plenty.
@@ -68,6 +69,10 @@ case should mix types, and `scripts/check.mjs` fails a case with three tasks of 
   `look` is shown after two wrong clicks in a row.
 - **catalogue**: the fields' proof must be in the easy words (the label is blank). A believable wrong option is the
   printer or the date of printing: that is the lesson.
+- **evidence**: tag EVERY line that would count in `items` (at least `need` + 2, so there is a real choice), each
+  with `say`: what the patron says when shown that line, in their own voice (one sentence). Write `near` for lines
+  that look tempting but aren't evidence (the good part, the end of the story, the name of a thing). A wrong line
+  empties its box and its hint shows there; good lines stay.
 - A paper whose words are one person's but whose copy is printed in another's book has `printedIn`. It is filed in the
   book's box, and the stacks say why.
 

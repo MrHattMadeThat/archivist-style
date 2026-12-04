@@ -461,3 +461,23 @@ Read `README.md` first. This file is for agents working in the repo.
   "Unlocking the doors…". The `?v=` doesn't reach the desk's ES module imports.
 - An inline script before the others swaps the loading text for "Something didn't load. Refresh the page
   (Ctrl+Shift+R)…" if a script error or boot's rejected promise happens while the loading screen is up.
+
+## Patrons: people bring the questions (2026-12-04)
+
+- **The new loop** (user, 2026-12-04; plan and status in `docs/PATRONS.md`): a patron asks → pull the box → the desk,
+  1–3 tasks (P/S for THEIR question + the fact) → hand them the answer (the fact + PRIMARY/SECONDARY) → they react.
+  It replaces the long cases step by step. Only step 1 is built: **Tom (`p1`)**, between `towork` and `case1`.
+- **The notebook holds only checked facts** (user): quote cards are read from the desk's saved results
+  (`G.desk[id].results[i].proof`), nothing new is stored. The answer card's fact is filled in; the student picks only
+  P or S. `G.desk[id].answer = { first, done }`.
+- Code: `js/desk/patron.js` + `css/patron.css` (injected), `Activities.notebook()` / `.answer()`, `DO.answer` in
+  world.js, the Notebook button `#notebtn` and the N key. Patron cases have `patron` and `answer` (see the comment
+  above `p1` in cases.js); `scripts/check.mjs` checks them.
+- **Papers pile up in your arms now**: finishing a case adds its papers to `G.carrying` instead of replacing them, so
+  a patron's papers are filed at the next filing stage.
+- **Saves**: case ids may be `c…` or `p…`. `migrateDesk()` in saves.js rewrites an old `c1` (which had the cider
+  stamp at task 1). Any future change that moves tasks between cases needs the same kind of migration.
+- Tom is a **placeholder** (a recoloured newsboy, `FOLK` id `tom`, built separately as `W.tom`): the user asked for
+  placeholder characters for now.
+- **Eighth task type, `evidence`** (2026-12-04): click two lines that show something; `items[].say` is what the
+  patron answers about each line, said after the answer card by `DO.reactions`. Tom (`p1`) uses it.

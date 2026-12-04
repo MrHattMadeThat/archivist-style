@@ -18,6 +18,8 @@
 //   order     click events earliest first (items in the right order, with `when`; shuffle = the order shown)
 //   catalogue the paper's label is blank: choose each missing line (fields: [{k, ask, options, answer, proof, …}])
 //             and prove it from the paper's own words
+//   evidence  click `need` lines (default 2) that show something (items: [{ref, say}], near); `say` is what the
+//             patron answers when you show them that line (js/desk/patron.js)
 // A case may have `chapter` (2, 3…): js/story.js tells the story between the cases.
 // Every stamp and question has:
 //   look      WHERE TO LOOK: which part of which paper. Plain words: "the label, the line MADE BY".
@@ -104,13 +106,20 @@ export const CASES = [
     remember: 'The question first, then the label, then the stamp, then the proof. And the same book can be primary for one question and secondary for another.',
   },
 
-  // ------------------------------------------------------------------ 1: the first stack (onboarding)
+  // ------------------------------------------------------------------ patron 1: Tom asks (docs/PATRONS.md)
+  // A PATRON case: a person asks, you pull the box, sort the paper FOR THEIR QUESTION, find their fact, and go back
+  // and answer them (js/desk/answer.js).
+  //   patron   { who (a STORY speaker), name }
+  //   answer   { fact: the index of the task whose proof is the fact you hand over, ps: 'primary' | 'secondary',
+  //              ask (the question on the answer card), wrong (their push-back for the other stamp), right }
   {
-    id: 'c1', title: 'The first stack', from: 'Mr. Harrow, the Curator',
+    id: 'p1', title: 'Tom’s question', from: 'Tom, a pupil in Miss Lyle’s class',
+    patron: { who: 'tom', name: 'Tom' },
     rq: RQ1,
+    fetch: ['champlain'],
     intro: [
-      'These papers are about St. Croix Island, where the French spent the winter of 1604–1605.',
-      'First read your research question. Then sort each paper: primary or secondary FOR THIS QUESTION. Prove every stamp.',
+      '“Please, what happened to the French on St. Croix Island that winter? Miss Lyle says I need PROOF, not guesses.”',
+      'Read Tom’s question. Sort Champlain’s pages FOR HIS QUESTION. Then find two pieces of evidence for Tom.',
     ],
     tasks: [
       { type: 'readq' },
@@ -124,6 +133,50 @@ export const CASES = [
         wrong: 'This one is primary. Champlain sailed with de Mons in 1604 and spent that winter on the island.',
         mail: 'Champlain’s pages were filed with the history books. A visiting professor wrote to complain that the eyewitness had gone missing.',
       },
+      {
+        type: 'evidence', docs: ['ch-cider', 'ch-scurvy'], need: 2, guide: 'show',
+        ask: 'Tom wants to know how bad that winter was. Find two lines that show it.',
+        prove: 'Click two lines that show how hard the winter was.',
+        look: 'Champlain’s frozen-cider pages, paragraphs 2 and 3, or The sickness, paragraphs 2 and 3.',
+        shows: 'Something that hurt them: cold, hunger, hard work, sickness or death.',
+        // every line that counts, and what Tom says when you show it to him
+        items: [
+          { ref: 'ch-scurvy#Of the 79 of us, 35 died', say: 'Thirty-five out of seventy-nine? That’s nearly HALF of them.' },
+          { ref: 'ch-scurvy#Their teeth got so loose', say: 'Their teeth came out with their FINGERS? That’s the worst thing I ever heard.' },
+          { ref: 'ch-cider#Grinding wheat in the hand mill', say: 'Grinding your own flour by hand, all winter? No wonder they were worn out.' },
+          { ref: 'ch-cider#Most of us slept badly', say: 'No firewood and no proper sleep, in a winter like ours? I’m cold just hearing it.' },
+          { ref: 'ch-scurvy#Their arms and legs hurt', say: 'So sick they couldn’t even walk. And no doctor could help them.' },
+          { ref: 'ch-cider#We had to drink very bad water', say: 'Melted snow and bad water to drink. Even our school pump is better than that.' },
+          { ref: 'ch-cider#all our drinks froze', say: 'Even the drinks froze, inside the storehouse!' },
+        ],
+        near: {
+          'ch-cider#In summer it is lovely': 'That is the GOOD part! Find a line about something that hurt them.',
+          'ch-scurvy#The ones still sick got better': 'That is the end of the story, when things got better. Find something bad.',
+          'ch-scurvy#Learned men later told me': 'That is the name of the sickness. What did it DO to them?',
+          'ch-cider#The cider was handed out by the pound': 'Odd, but not dangerous. Find something that really hurt them.',
+        },
+        right: 'That is strong evidence. Champlain lived through it, so he saw how bad it was.',
+      },
+    ],
+    answer: {
+      fact: 2, ps: 'primary',
+      ask: 'Tom asks: “How good are these papers for MY question?”',
+      wrong: '“But he says WE and US. Doesn’t that mean he was on the island himself?”',
+      right: '“Primary! So he SAW it all happen. Miss Lyle can’t argue with that.”',
+    },
+    remember: 'Champlain was there that winter, so for Tom’s question his pages are PRIMARY.',
+  },
+
+  // ------------------------------------------------------------------ 1: the first stack (onboarding)
+  {
+    id: 'c1', title: 'The first stack', from: 'Mr. Harrow, the Curator',
+    rq: RQ1,
+    intro: [
+      'More papers about St. Croix Island, where the French spent the winter of 1604–1605.',
+      'First read your research question. Then sort each paper: primary or secondary FOR THIS QUESTION. Prove every stamp.',
+    ],
+    tasks: [
+      { type: 'readq' },
       {
         type: 'stamp', doc: 'parkman', answer: 'secondary', guide: 'show',
         look: LABEL_WHEN,

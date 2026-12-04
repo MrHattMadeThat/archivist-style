@@ -706,7 +706,92 @@ function catalogue(t, ctx) {
   };
 }
 
-export const TASKS = { readq, stamp, question, compare, sort, order, catalogue };
+// ------------------------------------------------------------------ evidence: pick N lines that show something
+// (user, 2026-12-04: Tom's question wants "two pieces of evidence that show how bad things were", not one fact.)
+// t.docs = the papers; t.need = how many lines (default 2); t.items = [{ ref, say }]: every line that counts, each
+// with what the patron says about it later (js/desk/patron.js reads `say`); t.near = { ref: hint } for lines kids
+// are likely to pick by mistake. Click lines to fill the evidence boxes (click again to let go), then Check: a line
+// that isn't evidence empties its box and shows a hint. Proof = the chosen keys, in order.
+function evidence(t, ctx) {
+  const need = t.need || 2;
+  const st = { picks: [], hint: null, phase: 'pick', tries: 0, hints: 0, wrongFirst: null };
+  const good = (key) => t.items.some((it) => ctx.hits(key, [it.ref]));
+  const unpicked = () => t.items.map((it) => it.ref).filter((r) => !st.picks.some((k) => ctx.hits(k, [r])));
+
+  function check() {
+    const bad = st.picks.filter((k) => !good(k));
+    if (!bad.length) return done(gradeOf(st, t));
+    st.tries++;
+    st.hint = ctx.nearHint(bad[0], t.near) || 'That line is true, but it doesn’t show how hard things were. Find one that does.';
+    st.picks = st.picks.filter(good);
+    st.msg = st.picks.length ? `${st.picks.length === 1 ? 'One line is' : 'Those lines are'} good evidence. Find ${need - st.picks.length} more.` : null;
+    st.tone = 'warn';
+    ctx.refresh();
+  }
+  function done(grade) {
+    st.phase = 'done';
+    st.hint = null;
+    st.msg = [t.right];
+    st.tone = 'good';
+    ctx.setZone(null);
+    ctx.finish({ grade, proof: st.picks.slice(), shown: !!st.shown });
+  }
+  const slot = (i) => {
+    const key = st.picks[i], q = key && ctx.quote(key);
+    const s = el('div', `proof${q ? ' filled' : ''}`);
+    s.append(el('div', 'proof-label', `Evidence ${i + 1}`));
+    if (q) { const b = el('blockquote', null, `“${q.text}”`); b.title = q.text; s.append(b); }
+    else if (i === st.picks.length && st.hint) { s.classList.add('hinted'); s.append(el('p', 'proof-hint', st.hint)); }
+    else s.append(el('p', 'proof-empty', 'Click a line in the paper.'));
+    return s;
+  };
+
+  return {
+    docs: t.docs,
+    get pointing() { return st.phase !== 'done'; },
+    get selected() { return st.picks.slice(); },
+    get want() { return st.phase === 'done' ? null : want(unpicked()[0], t); },
+    point(key) {
+      if (st.phase === 'done') return;
+      if (st.picks.includes(key)) st.picks = st.picks.filter((k) => k !== key);
+      else if (st.picks.length < need) st.picks.push(key);
+      else st.picks[need - 1] = key;
+      st.hint = null;
+      st.msg = null;
+      ctx.refresh();
+    },
+    card() {
+      const c = el('div', 'task task-evidence');
+      c.append(el('p', 'ask', t.ask));
+      const slots = el('div', 'slots');
+      for (let i = 0; i < need; i++) slots.append(slot(i));
+      const full = st.picks.length === need;
+      c.append(step(1, st.phase === 'done' ? 'done' : 'now', t.prove || `Click ${need} lines in the papers.`, guidance(t, st), slots));
+      const a = actions(t, ctx, st, {
+        ready: full, why: `Choose ${need} lines first`, onCheck: check, always: true, zoneRef: unpicked()[0],
+        onShow: () => {
+          st.picks = st.picks.filter(good);
+          for (const r of unpicked()) { if (st.picks.length >= need) break; st.picks.push(ctx.resolve(r)); }
+          Object.assign(st, { shown: true, hint: null, msg: 'Here is good evidence. It is underlined in the paper. Read it, then press Check.', tone: 'warn' });
+          ctx.show(docOf(st.picks[st.picks.length - 1]));
+          ctx.refresh();
+          ctx.reveal();
+        },
+      });
+      if (a) c.append(a);
+      const m = message(st);
+      if (m) c.append(m);
+      return c;
+    },
+    solve() {
+      if (st.phase === 'done') return;
+      st.picks = t.items.slice(0, need).map((it) => ctx.resolve(it.ref));
+      check();
+    },
+  };
+}
+
+export const TASKS = { readq, stamp, question, compare, sort, order, catalogue, evidence };
 
 // The papers a task uses, whatever its type: everything here goes back to the stacks when the case is done.
 export const papersOf = (t) => t.docs || (t.find ? t.find.map((f) => f.doc) : t.doc ? [t.doc] : []);

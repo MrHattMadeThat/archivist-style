@@ -2,13 +2,15 @@
 // the 3D code. The plan behind it is in docs/STORY.md (the opening and chapter 1) and docs/ONBOARDING.md (the desk).
 //
 // A line is { who, text }. who: 'harrow' | 'attendant' | 'you' | 'narrator' | 'conductor' | 'gage' | 'hanlon' |
-// 'cabman' | 'newsboy' | 'folk'. Extras:
+// 'cabman' | 'newsboy' | 'folk' | 'tom'. Extras:
 //   card: 'duties' | 'rule' | 'rq' | 'slip' | 'note'   a card above the words (rq and slip need `case`; note needs
 //                                                      `note: { tag, lines }`, a letter or an index card)
 //   choices: [{ label, ok, reply, who }]   a question; a choice without ok shows its reply and asks again (who: the
 //                                     reply's speaker, e.g. 'narrator', if not the line's). When every choice
 //                                     is ok, they are just different answers, and the story goes on after any of them.
 //   do: '…'                           something happens (js/world.js DO): stage, toOffice, toStacks, tutorShelf, toDesk,
+//                                     answer (the answer card for patron case L.case; L.who = the patron's face),
+//                                     reactions (the patron's `say` for each line you handed over, said here),
 //                                     cards (your index cards spill), gageGo, paper (the morning paper opens), sleep,
 //                                     toSquare, toHarrowOffice
 // Lines are short on purpose: two sentences at most, so a Grade 6 reader can take each one in at a glance.
@@ -67,7 +69,12 @@
         office: 'Say good morning to Mr. Harrow.',
       }[area] || 'Walk to work at the museum.'),
     },
-    case1: { obj: 'Sit at your desk and sort the stack of papers. On your own this time!', goal: 'mydesk', case: 'c1', next: 'file1' },
+    // ---- patron 1: Tom, before school (docs/PATRONS.md: people bring the questions)
+    p1ask: { obj: 'A boy is waiting by your desk. Talk to him.', goal: 'tom' },
+    p1fetch: { obj: 'Fetch the CHAMPLAIN box from the stacks for Tom.', goal: 'shelf', fetch: 'p1', next: 'p1desk' },
+    p1desk: { obj: 'At your desk: find Tom’s answer, with proof.', goal: 'mydesk', case: 'p1', next: 'p1answer' },
+    p1answer: { obj: 'Take your answer back to Tom.', goal: 'tom' },
+    case1: { obj: 'Sit at your desk and sort Mr. Harrow’s stack of papers. On your own this time!', goal: 'mydesk', case: 'c1', next: 'file1' },
     file1: { obj: 'File the papers in the stacks, in the basement. Take the STACKS door on the landing.', goal: 'shelf', file: 'c1', next: 'report1' },
     report1: { obj: 'Go back up to Mr. Harrow’s office.', goal: 'harrow' },
     fetch2: { obj: 'Fetch three boxes from the stacks, in the basement.', goal: 'shelf', fetch: 'c2', next: 'case2' },
@@ -217,8 +224,9 @@
     H('Good morning! Sleep well? Mrs. Hanlon’s porridge has defeated better archivists than you.'),
     Y('The paper says the comet’s tail “will scarcely be noticed.” Professor Blake, of the Toronto Observatory.'),
     H('An astronomer! A man in a position to know. Mr. Gage, I suspect, is in a position to sell pills.'),
-    H('Now. Your first stack is on your desk. Here is its question.', { card: 'rq', case: 'c1' }),
-    { do: 'stage', stage: 'case1' },
+    H('Now. Your first stack is on your desk, but it will have to wait. You have a visitor already!'),
+    H('A boy from Miss Lyle’s class, by your desk. People bring us questions, and we bring them answers, with proof.'),
+    { do: 'stage', stage: 'p1ask' },
   ];
 
   const REPORT1 = [
@@ -246,6 +254,36 @@
     H('Shall we go and watch it not happen?'),
     { do: 'toSquare', stage: 'comet' },
   ];
+
+  // ------------------------------------------------------------------ patron 1: Tom (invented), Miss Lyle's pupil
+  const T_ = (text, more) => ({ who: 'tom', text, ...more });
+  const tom = (stage) => {
+    if (stage === 'p1ask') {
+      return [
+        T_('Are you the new archivist? I’m Tom. Miss Lyle let me come before school.'),
+        T_('We’re learning about the French on St. Croix Island. What happened to them that winter? Was it really that bad?', { card: 'rq', case: 'p1' }),
+        T_('And I need PROOF. Miss Lyle says “I read it somewhere” doesn’t count.'),
+        Y('Then we want someone who was there. Champlain was, and he wrote a book. His box is in the stacks.', { card: 'slip', case: 'p1' }),
+        T_('I’ll wait here. I won’t touch anything. Probably.'),
+        { do: 'stage', stage: 'p1fetch' },
+      ];
+    }
+    if (stage === 'p1fetch') return [T_('Champlain starts with C. So the shelf with A on it, I bet. The stacks are downstairs!')];
+    if (stage === 'p1desk') return [T_('Is that his book? Is it really from 1613? Find the bit about the winter!')];
+    if (stage === 'p1answer') {
+      return [
+        T_('Well? How bad was it?'),
+        Y('Very bad. I found two lines in Champlain’s own book. Here, read them.'),
+        { do: 'answer', case: 'p1', who: 'tom' },
+        { do: 'reactions', case: 'p1', who: 'tom' },
+        T_('And Champlain was THERE. Wait till I tell the class. Thank you!'),
+        N('Tom runs off to school. Every line you prove is copied into your notebook (press N), so you can show it to whoever asked.'),
+        { do: 'stage', stage: 'case1' },
+        Y('Now for Mr. Harrow’s stack.'),
+      ];
+    }
+    return [T_('Thank you for the answer! Miss Lyle said it was the best proof in the class.')];
+  };
 
   // ------------------------------------------------------------------ the comet night, then chapter 2
   const COMET = [
@@ -305,6 +343,10 @@
       sampleFile: 'Stewart starts with S. Shelf P to Z. Click the shelf, and we will put the book away.',
       drawer: 'Still here? Fetch your hat, and mind that drawer. Then home to bed!',
       home1: 'Go home! Mrs. Hanlon locks the door at ten.',
+      p1ask: 'Your visitor is waiting by your desk. Go and see what he wants.',
+      p1fetch: 'Champlain? Shelf A to F, in the stacks.',
+      p1desk: 'Find the boy his answer. With proof!',
+      p1answer: 'Don’t keep the boy waiting. He has school!',
       case1: 'Your stack is on your desk. Read the question first, then sort!',
       file1: 'The stacks are in the basement: the STACKS door, on the landing. We file by who made it, and when.',
       fetch2: 'The boxes are in the stacks. Shelves go by the maker’s name, A to Z.',
@@ -430,15 +472,16 @@
   // ------------------------------------------------------------------ after the desk, the fetching and the filing
   const afterCase = (id) => ({
     c0: SAMPLE_DONE,
+    p1: [Y('Proven. Now back to Tom with his answer. The papers can go back in the stacks later.')],
     c1: [Y('My first stack, sorted and proven. Now down to the stacks: every paper goes back in its box, by who made it and when.')],
     c2: [Y('Letter answered. Now these papers go back to their boxes in the stacks.')],
     c3: [Y('Same papers, new questions, new stamps. Back to the stacks with them.')],
     c4: [Y('Champlain counted 35, and he was there. Mr. Harrow can sleep tonight. Now, back to the stacks with these.')],
     c5: [Y('A map, some bricks and a border. Back to the stacks with these, and mind which book each one is printed in.')],
   }[id]);
-  const afterFetch = (id) => [Y(id === 'c3' ? 'Both boxes. Back up to my desk.' : 'That’s all three boxes. Up to my desk with them.')];
+  const afterFetch = (id) => [Y({ c3: 'Both boxes. Back up to my desk.', p1: 'Champlain’s box. Up to my desk, and Tom’s answer.' }[id] || 'That’s all three boxes. Up to my desk with them.')];
   const afterFile = (id) => [Y(id === 'c1' ? 'Every paper back in its box, by who made it and when. Back up to Mr. Harrow.' : 'All filed. Time to see Mr. Harrow.')];
-  const deskIdle = (stage) => (stage.startsWith('fetch')
+  const deskIdle = (stage) => (stage === 'p1answer' ? 'Tom is waiting for his answer.' : stage.includes('fetch')
     ? 'The papers aren’t here yet. I need to fetch the boxes from the stacks first.'
     : stage.startsWith('file') ? 'My arms are full of papers. They belong in the stacks, downstairs.'
       : 'My desk is tidy. Nothing to do here right now.');
@@ -453,7 +496,7 @@
   };
 
   window.STORY = {
-    stages, talk: { harrow, attendant, hanlon, gage, folk }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
+    stages, talk: { harrow, attendant, hanlon, gage, folk, tom }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
     opening, look, sleep, nickel,
   };
 })();

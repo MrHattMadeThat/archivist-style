@@ -11,13 +11,14 @@ window.ArchivistSaves = (() => {
     if (!record(game) || game.v !== 1 || typeof game.stage !== 'string' || !Object.hasOwn(window.STORY.stages, game.stage))
       throw new Error('This file is not a save from The Bottom Shelf.');
 
-    const { have = [], carrying = [], desk = {}, opening, readPaper } = game;
+    const { have = [], carrying = [], opening, readPaper } = game;
+    const desk = migrateDesk(game.desk ?? {});
     const activities = window.Activities;
     const validIds = (ids, data) => Array.isArray(ids) && ids.every(id =>
       typeof id === 'string' && (data ? Object.hasOwn(data, id) : /^[\w-]+$/.test(id)));
     const validDesk = record(desk) && Object.entries(desk).every(([id, progress]) => {
       const storyCase = activities?.caseById(id);
-      if (!/^c\d+$/.test(id) || (activities && !storyCase) || !record(progress)) return false;
+      if (!/^[cp]\d+$/.test(id) || (activities && !storyCase) || !record(progress)) return false;
       if (!Object.keys(progress).length) return true;
       return Number.isInteger(progress.task) && progress.task >= 0 &&
         (!storyCase || progress.task <= storyCase.tasks.length) &&
@@ -33,6 +34,21 @@ window.ArchivistSaves = (() => {
       throw new Error('This save file has progress the game can’t read.');
 
     return { ...newGame(), stage: game.stage, have, carrying, desk, opening, readPaper };
+  }
+
+  // 2026-12-04 (docs/PATRONS.md): Champlain's cider stamp moved out of case 1 into Tom's visit (p1). In a save made
+  // before that, c1's task 1 is the cider stamp. Give that stamp (and the question) to p1, already finished, and
+  // shift the rest of c1 down by one, so its place and its proofs still line up.
+  function migrateDesk(desk) {
+    const c1 = desk?.c1;
+    if (!record(desk) || desk.p1 || !record(c1) || !record(c1.results) || !Number.isInteger(c1.task)) return desk;
+    const old = c1.results[1];
+    if (!(c1.task >= 2 || (record(old) && String(old.proof || '').startsWith('ch-cider')))) return desk;
+    const results = {};
+    for (const [k, r] of Object.entries(c1.results)) { const i = Number(k); if (i === 0) results[0] = r; else if (i >= 2) results[i - 1] = r; }
+    const p1 = { task: 3, results: { 0: c1.results[0] || { proof: null, grade: 'gold' } }, marked: c1.marked || {}, introSeen: true };
+    if (record(old)) p1.results[1] = old;
+    return { ...desk, p1, c1: { ...c1, task: c1.task >= 2 ? c1.task - 1 : c1.task, results } };
   }
 
   function storedFile(slot) {

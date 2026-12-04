@@ -33,9 +33,9 @@ const sealOf = (r) => (r.shown ? 'Shown the proof' : SEAL[r.grade]);
 // each paper of a case has its own colour, on its folder tab, round its sheet and on its proof box, so a change of
 // paper is easy to see (user, 2026-11-28)
 const COLOURS = ['#c58b2c', '#4f7fa6', '#5e8a44', '#9a5a80', '#b0583d', '#3f8a86'];
-const KIND = { readq: 'Read the question', stamp: 'Sort a paper', question: 'Answer a question', compare: 'Compare two papers', sort: 'Sort the lines', order: 'Put them in order', catalogue: 'Write the label' };
+const KIND = { readq: 'Read the question', stamp: 'Sort a paper', question: 'Answer a question', compare: 'Compare two papers', sort: 'Sort the lines', order: 'Put them in order', catalogue: 'Write the label', evidence: 'Find the evidence' };
 // one word for each task, on its card in the top bar
-const WORD = { readq: 'Question', stamp: 'Sort', question: 'Ask', compare: 'Compare', sort: 'Sort lines', order: 'Order', catalogue: 'Label' };
+const WORD = { readq: 'Question', stamp: 'Sort', question: 'Ask', compare: 'Compare', sort: 'Sort lines', order: 'Order', catalogue: 'Label', evidence: 'Evidence' };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function openDesk(root, { theCase: C, sources, save, persist, onLeave, onComplete, coach, face, leaveNote = 'your place is saved' }) {

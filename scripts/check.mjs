@@ -73,6 +73,19 @@ for (const c of CASES) {
       if (t.shuffle && t.shuffle.every((x, i) => x === i)) err(w, 'shuffle shows the items in the right order already');
       return;
     }
+    if (t.type === 'evidence') {
+      for (const k of ['ask', 'look', 'shows', 'right']) if (!t[k]) err(w, `missing "${k}"`);
+      if (!['show', 'hint'].includes(t.guide)) err(w, 'guide must be "show" or "hint"');
+      const need = t.need || 2;
+      if ((t.items || []).length < need + 2) err(w, `give at least ${need + 2} lines that count, so there is a real choice`);
+      for (const it of t.items || []) {
+        one(w, it.ref);
+        if (!ds.includes(it.ref.split(/[@#]/)[0])) err(w, `item "${it.ref}" is not in this task's papers`);
+        if (!it.say) err(w, `item "${it.ref}" needs a say (the patron's reply)`);
+      }
+      for (const r of Object.keys(t.near || {})) { one(w, r); if ((t.items || []).some((it) => it.ref === r)) err(w, `"${r}" is both evidence and near`); }
+      return;
+    }
     if (t.type === 'catalogue') {
       if (!t.ask || !t.right) err(w, 'catalogue needs ask and right');
       for (const f of t.fields || []) {
@@ -95,6 +108,18 @@ for (const c of CASES) {
     }
     if (t.type === 'question') opts(t);
   });
+  // a patron's visit is short (docs/PATRONS.md): 1–3 tasks after reading the question, and an answer to hand over
+  if (c.patron) {
+    const work = c.tasks.filter((t) => t.type !== 'readq').length;
+    if (work < 1 || work > 3) err(c.id, `a patron visit has ${work} tasks (keep it to 1–3)`);
+    const a = c.answer, ft = a && c.tasks[a.fact];
+    if (!a) err(c.id, 'a patron case needs an answer');
+    else {
+      if (!ft || !['question', 'stamp', 'evidence'].includes(ft.type)) err(c.id, 'answer.fact must be the index of a question, stamp or evidence task');
+      if (!['primary', 'secondary'].includes(a.ps)) err(c.id, 'answer.ps must be primary or secondary');
+      for (const k of ['ask', 'wrong', 'right']) if (!a[k]) err(c.id, `answer is missing "${k}"`);
+    }
+  }
   for (const b of c.fetch || []) if (!BOXES[b]) err(c.id, `fetch box "${b}" is not in BOXES`);
   // variety: no case should be one task type over and over (the class's first complaint)
   const kinds = c.tasks.filter((t) => t.type !== 'readq').map((t) => t.type);
