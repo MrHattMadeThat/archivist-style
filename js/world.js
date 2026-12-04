@@ -528,7 +528,7 @@ function drawMothTable(ctx,W,H){
   const tin=box(40,70,52,56,1);fill(ctx,tin,P.scarfA);const lb=box(44,84,44,26,0.6);fill(ctx,lb,P.paper);txt(ctx,'NAPH-',66,96,9,{font:FT});txt(ctx,'THALENE',66,106,9,{font:FT});ink(ctx,tin,2);
   const jar=path([[106,128],[104,70],[112,60],[140,60],[148,70],[146,128]],{smooth:false,jit:0.6});ctx.save();ctx.globalAlpha=0.35;fill(ctx,jar,P.paper);ctx.restore();for(let i=0;i<9;i++)dot(ctx,114+(i%3)*12,120-(i/3|0)*12,5,P.paper);ink(ctx,jar,2);const lid=box(108,52,36,10,1);fill(ctx,lid,P.brass);ink(ctx,lid,1.6);
 }
-// Miss Lyle's bookcase of picture books (js/desk/book.js): a full-height case in the corner of the Entrance Hall. Her
+// Miss Lyle's bookcase of picture books (js/desk/book.js): a full-height case in the Society Library. Her
 // three books stand face out at a child's eye level (red, blue and green, like their covers on the shelf screen).
 function drawKidShelf(ctx,W,H){
   const c=box(8,24,W-16,H-28,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);
@@ -1275,8 +1275,13 @@ const ROOMS=[
   {name:'The Gesner Museum',score:'gesner',x0:-20,x1:-10,wp:0,sign:'THE GESNER MUSEUM · 1842',win:560,peel:840},
   {name:'Entrance Hall',score:'entrance',x0:-10,x1:0,wp:1,sign:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK',doors:[{x:800,label:'CURATOR',sub:'Private'}]},
   {name:'Fossils of Saint John',score:'fossils',x0:0,x1:10,wp:2,sign:'FOSSILS OF SAINT JOHN',win:760},
-  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',win:500,peel:120}];
+  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',win:500,peel:120},
+  {name:'Society Library',score:'gesner',x0:-30,x1:-20,wp:0,sign:'SOCIETY LIBRARY',win:476},
+  {name:'Lecture Hall',score:'entrance',x0:20,x1:30,wp:5,sign:'LECTURE HALL'}];
 const EXHIBITS=[
+  {id:'shell-study',room:5,no:'L-1',name:'Reading a shell',at:[25,-3.4],labelY:4.6,
+   head:'From the lecture notes',label:'SCALLOP. Study of a single valve.',
+   body:['Trace one of the long ribs with your eye. Start at the hinge and follow it to the rim. Now look for the finer lines that cross the ribs. Could you draw both sets of marks?']},
   {id:'gesner',room:0,no:'G-1',name:'Portrait of Abraham Gesner',at:[-17.2,-3.4],labelY:5.0,
    label:'ABRAHAM GESNER, M.D. (1797–1864). Founder of the Gesner Museum, Saint John, 1842.',
    body:['Gesner was a doctor and geologist from Nova Scotia. In 1838 New Brunswick made him its provincial geologist, and he travelled the province collecting rocks, minerals and fossils.','On 5 April 1842 he opened his collection to the public in Saint John. The museum you are standing in grew out of it.'],
@@ -1341,7 +1346,7 @@ const NICKEL_ROOMS=[
   {name:'The Nickel · the lobby',x0:660,x1:670,wp:1,sign:'THE NICKEL'},
   {name:'The Nickel · the pictures',x0:670,x1:680,dark:true,draw:drawScreenWall}];
 const AREAS={
-  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-19.1,-10.4,-5.8,-0.42,5.5,9.45]},
+  museum:{id:'museum',x0:-30,x1:30,parts:[-20,-10,0,10,20],rooms:ROOMS,gas:[-29.2,-20.6,20.8,29.2,-19.1,-10.4,-5.8,-0.42,5.5,9.45]},
   office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[60.9,69.55,74.8,80.45,89.1]},
   basement:{id:'basement',x0:120,x1:140,parts:[130],rooms:BASE_ROOMS,gas:[120.9,126.7,132.6,139.1]},
   // outdoors: no walls or gas sconces; a camera set further back and higher, so the building fits; a thinner, bluer fog
@@ -1388,7 +1393,7 @@ const THINGS=[
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
   {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
-  {id:'books',kind:'books',area:'museum',at:[-9.0,-3.4],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
+  {id:'books',kind:'books',area:'museum',at:[-27.7,-3.4],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
   {id:'shelf-p-z',kind:'shelf',area:'basement',at:[128,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
@@ -1528,9 +1533,29 @@ function build(){
   W.attArm=S(TX.attArm,190,104,14);W.attArm.position.set((200-130)/190,(260-134)/190,0.01);W.att.add(W.attArm);
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
-  // Miss Lyle's bookcase in the corner, the notice board beside it (the bench went to the Gesner room)
+  const directions=T(600,95,drawSign('← LIBRARY     ·     LECTURE HALL →',30),{border:3});
+  put(directions,155,300,48,-8.1,2,-4.93);
   put(TX.notice,160,130,160,-7.2,3.2,-4.94,ex('notice'));
-  TX.kidShelf=T(220,380,drawKidShelf,{border:5});put(TX.kidShelf,125,110,380,-9.0,0,-4.5,thing('books'));solid(-9.0,-4.55,0.9,0.4);
+  /* Society Library */
+  TX.kidShelf=T(220,380,drawKidShelf,{border:5});
+  put(TX.kidShelf,115,110,380,-27.7,0,-4.5,thing('books'));solid(-27.7,-4.55,0.98,0.4);
+  put(TX.bookcase,125,130,520,-22.2,0,-4.55);solid(-22.2,-4.55,1.05,0.4);
+  put(TX.sortTable,125,180,200,-25.3,0,-2.7);solid(-25.3,-2.8,1.4,0.5);
+  put(TX.bench,125,150,120,-25.3,0,-1.5);solid(-25.3,-1.5,1.2,0.3);
+
+  /* Lecture Hall */
+  const shellStudy=window.MuseumPieces.find(piece=>piece.id==='scallop');
+  const chart=T(280,216,(ctx)=>{
+    const sheet=box(10,10,260,193,1.3);fill(ctx,sheet,P.paper);ink(ctx,sheet,2);
+    line(ctx,[[6,10],[274,10]],7,P.woodDark);
+    ctx.save();ctx.translate(20,5);shellStudy.draw(ctx);ctx.restore();
+    txt(ctx,'SCALLOP',140,187,16,{c:P.ink});
+  },{border:3,seed:1910});
+  put(chart,65,140,108,25,3.6,-4.94,ex('shell-study'));
+  put(TX.lectern,100,70,260,22.5,0,-3.2,ex('shell-study'));solid(22.5,-3.2,0.45,0.35);
+  for(const x of [23,27])for(const z of [0,2.5]){
+    put(TX.bench,110,150,120,x,0,z);solid(x,z,1.35,0.35);
+  }
   put(TX.lectern,100,70,260,-2.2,0,-0.9,ex('book'));solid(-2.2,-0.9,0.45,0.35);
   put(TX.clock,100,60,150,-3.6,4.0,-4.93);W.pend=S(TX.pend,100,20,0);W.pend.position.set(-3.6,4.15,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);

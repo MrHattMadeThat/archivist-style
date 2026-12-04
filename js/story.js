@@ -268,7 +268,7 @@
   const REPORT1 = [
     H('All filed? Good. Three visitors before ten o’clock, and every one went home with proof. A tidy archive is a useful archive.'),
     H('And here is your first real letter. It is from Miss Lyle, a schoolteacher here in Saint John.'),
-    H('She made the picture books on the low shelf downstairs, for her pupils. Nobody is too old for them. I read them myself.'),
+    H('She made the picture books on the low shelf in the Society Library, beyond the Gesner gallery, for her pupils. Nobody is too old for them. I read them myself.'),
     H('Her class is studying St. Croix Island, and they want proof, not guesses. The same question young Tom asked you.', { card: 'rq', case: 'c2' }),
     H('You will need three boxes from the stacks. Here is the request slip.', { card: 'slip', case: 'c2' }),
     { do: 'stage', stage: 'fetch2' },

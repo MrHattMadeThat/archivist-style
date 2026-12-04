@@ -31,7 +31,7 @@ window.Activities = {
   // tutor: true runs Mr. Harrow's filing lesson on this shelf
   // the morning paper (The Standard, 18 May 1910): onClose(read) when it is folded up
   paper(opts) { openPaper(root(), opts || {}); },
-  // Miss Lyle's picture books (the low shelf in the Entrance Hall): onClose() when the book is put back
+  // Miss Lyle's picture books (the low shelf in the Society Library): onClose() when the book is put back
   books(opts) { openBook(root(), opts || {}); },
   // the Nickel picture theatre: the bill (no filmId), or one film ('letter', 'pills', 'map', 'song', 'programme');
   // onClose() when you leave
