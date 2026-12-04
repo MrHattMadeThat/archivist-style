@@ -103,15 +103,28 @@ export function startCoach(root, steps, { face, name = 'Mr. Harrow', onEnd, star
   next.onclick = () => { if (!waiting(steps[i])) go(1); }; // never past a step the student hasn't done
 
   // ------------------------------------------------------------------ the lock
-  function allowed(target) {
-    if (box.contains(target)) return true;
-    if (target.closest('.desk-top .leave')) return true;
-    const s = steps[i];
-    if (!waiting(s)) return false; // he is talking: Next first
+  const fits = (s, target) => {
     const a = s.allow || pick(s.point);
     if (!a) return false;
     if (typeof a === 'string') return !!target.closest(a);
     return a.contains(target);
+  };
+  // the next "Your turn" step from here, if he is only talking until then
+  function ahead() {
+    for (let j = i + 1; j < steps.length; j++) if (waiting(steps[j])) return j;
+    return -1;
+  }
+  function allowed(target) {
+    if (box.contains(target)) return true;
+    if (target.closest('.desk-top .leave')) return true;
+    const s = steps[i];
+    if (waiting(s)) return fits(s, target);
+    // he is talking, but the student already knows what comes next (user, 2026-12-04): a click on the thing his next
+    // "Your turn" step wants skips his talk to that step and goes through, so nobody clicks Next five times to catch up
+    const j = ahead();
+    if (j < 0 || !fits(steps[j], target)) return false;
+    i = j; fuss = 0; onStep?.(i); render();
+    return true;
   }
   function complain() {
     const s = steps[i];

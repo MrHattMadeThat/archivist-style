@@ -73,7 +73,10 @@ Read `README.md` first. This file is for agents working in the repo.
   up (`DO.toDesk`) to case 1 on your own.
 - **The coach locks the page** (user, 2026-11-26: running ahead of the tutorial was confusing). While Mr. Harrow talks
   only his bubble works; on a "Your turn" step only the step's `allow` (or `point`) target works; everything else is
-  stopped and the bubble says what to do. Next can never skip a step the student hasn't done. His place is saved
+  stopped and the bubble says what to do. Next can never skip a step the student hasn't done. **Skipping ahead**
+  (user, 2026-12-04: knowing where to click, then clicking Next five times, was annoying): while he talks, a click on
+  what his NEXT "Your turn" step wants jumps him to that step and goes through (`ahead()` in coach.js); any other
+  click is still stopped. His place is saved
   (`save.coachStep`) and resumes if the student leaves the desk; `readq` resumes from the saved marks.
 - **Next is big and pulses** (brass, one slow beat a second; off with prefers-reduced-motion), in the coach bubble and
   in every world dialogue. The user asked for a "big flashing next button"; a hard flash was avoided on purpose.
