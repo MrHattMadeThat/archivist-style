@@ -891,7 +891,23 @@ function drawNeighbour(v){return(ctx,W,H)=>{
   for(const[top,lit] of [[380,v===1?0:-1],[640,-1]])for(let i=0;i<3;i++)stWin(ctx,200+i*(W-400)/2,top,90,170,{plain:true,lit:i===lit,blind:0.5});
   for(let i=0;i<3;i++)for(const top of [380,640]){const cx=200+i*(W-400)/2;for(const s of [-1,1]){const sh=box(cx+s*72-17,top-6,34,182,1);fill(ctx,sh,mix(trim,P.ink,0.35));ink(ctx,sh,2);}}
   const dr=box(W/2-60,H-230,120,230,1);fill(ctx,dr,mix(P.wood,P.ink,0.25));ink(ctx,dr,3);const hood=box(W/2-80,H-250,160,22,1);fill(ctx,hood,trim);ink(ctx,hood,2.5);
-  for(const x of [56,W-56])line(ctx,[[x,300],[x,H]],8,trim);}}
+  for(const x of [56,W-56])line(ctx,[[x,300],[x,H]],8,trim);
+  if(v===2){
+    // A shop fitted into the ground floor, with a recessed entry beside the display.
+    const surround=box(82,620,W-164,H-620,1);fill(ctx,surround,mix('#49594c',P.ink,0.22));ink(ctx,surround,4);
+    const glass=box(117,673,475,158,1);fill(ctx,glass,mix(P.glass,P.skyBot,0.3));ink(ctx,glass,4);
+    for(let row=0;row<2;row++)for(let i=0;i<8-row*2;i++){
+      const x=140+i*38+row*18,y=808-row*19;dot(ctx,x,y,12,mix('#b48b53',P.wood,rr(0.12,0.48)));
+    }
+    for(const x of [270,434])line(ctx,[[x,674],[x,829]],7,P.woodDark);
+    const recess=box(642,650,220,H-650,1);fill(ctx,recess,mix(P.woodDark,P.ink,0.40));ink(ctx,recess,5);
+    stWin(ctx,755,684,101,104,{plain:true});dot(ctx,823,816,5,P.brass);
+    for(let i=0;i<10;i++){
+      const x=86+i*82,shade=i%2?'#717867':'#a19679';
+      const strip=path([[x,572],[x+82,572],[x+83,652],[x-8,652]],{smooth:false});
+      fill(ctx,strip,mix(shade,P.far,0.27));line(ctx,[[x-8,654],[x+83,654]],13,mix(shade,P.ink,0.28));
+    }
+  }}}
 // Rear elevations along Sydney Street. Each profile has its own roof and window spacing.
 function drawRearHouse(style){return(ctx,W,H)=>{
   const mansard=style==='mansard', cottage=style==='cottage';
@@ -927,8 +943,48 @@ function drawPole(ctx,W,H){const wood=mix('#4a3b2c',P.skyBot,0.3),cx=W/2;
 function drawFence(ctx,W,H){const wood=mix('#5b4a38',P.skyBot,0.45);let x=4;let i=0;
   while(x<W-4){const w=rr(38,46),top=rr(6,22)+(i%7===3?28:0);if(!(i%9===5)){const b=path([[x,H-4],[x,top+8],[x+w/2,top],[x+w,top+8],[x+w,H-4]],{smooth:false,jit:0.8});fill(ctx,b,mix(wood,P.ink,rr(0,0.25)));hatch(ctx,b,{ang:1.52,gap:9,a:0.18});ink(ctx,b,2.2);}x+=w+2;i++;}
   line(ctx,[[0,60],[W,62]],8,mix(wood,P.ink,0.4));line(ctx,[[0,H-36],[W,H-34]],8,mix(wood,P.ink,0.4));}
-function drawShed(ctx,W,H){const wood=mix('#4f4436',P.far,0.5);const b=path([[30,H],[30,140],[W/2,40],[W-30,140],[W-30,H]],{smooth:false,jit:1});fill(ctx,b,wood);
-  ctx.save();ctx.clip(b);for(let x=30;x<W;x+=26)line(ctx,[[x,0],[x,H]],2,P.ink,0.4);ctx.restore();ink(ctx,b,3);const d=box(W/2-50,H-170,100,170,1);fill(ctx,d,mix(wood,P.ink,0.4));ink(ctx,d,2.5);}
+function drawShed(ctx,W,H){
+  const wood=mix('#685444',P.far,0.32);
+  const face=path([[108,140],[462,114],[462,H-23],[108,H-4]],{smooth:false});
+  fill(ctx,face,wood);ctx.save();ctx.clip(face);
+  for(let x=108;x<W;x+=24)line(ctx,[[x,90],[x,H]],2,P.ink,0.52);ctx.restore();ink(ctx,face,3);
+  const side=path([[25,93],[108,140],[108,H-4],[25,H-40]],{smooth:false});
+  fill(ctx,side,mix(wood,P.ink,0.35));hatch(ctx,side,{ang:1.48,gap:15,a:0.22});ink(ctx,side,3);
+  const roof=path([[12,91],[363,63],[479,111],[106,149]],{smooth:false});
+  fill(ctx,roof,mix(P.stoneDark,P.far,0.35));ink(ctx,roof,5);
+  for(let x=58;x<360;x+=37)line(ctx,[[x,89-(x-12)*0.08],[x+88,137-(x-12)*0.10]],2,P.ink,0.4);
+  const door=box(274,174,108,165,1);fill(ctx,door,mix(wood,P.ink,0.28));ink(ctx,door,3);
+  line(ctx,[[280,330],[375,186]],8,wood);stWin(ctx,192,176,74,65,{plain:true});dot(ctx,366,251,4,P.ink);
+}
+function drawYardLoft(ctx,W,H){
+  const brick=mix('#875849',P.far,0.32),slate=mix(P.stoneDark,P.ink,0.32);
+  const stack=box(450,26,47,156,1);bricks(ctx,stack,brick,[450,26,47,156]);ink(ctx,stack,3);
+  const cap=box(444,16,60,18,1);fill(ctx,cap,slate);ink(ctx,cap,3);
+  const front=box(28,178,510,H-181,1);bricks(ctx,front,brick,[28,178,510,H-181]);ink(ctx,front,4);
+  const side=path([[538,178],[624,146],[624,H-28],[538,H-3]],{smooth:false});
+  fill(ctx,side,mix(brick,P.ink,0.38));hatch(ctx,side,{ang:0.01,gap:13,a:0.21});ink(ctx,side,3);
+  const roof=path([[19,175],[102,137],[630,137],[540,185]],{smooth:false});fill(ctx,roof,slate);ink(ctx,roof,4);
+  for(const x of [116,371,462])stWin(ctx,x,239,63,114,{arch:true});
+  const loft=box(183,212,127,175,1);fill(ctx,loft,P.woodDark);ink(ctx,loft,4);
+  for(const x of [193,249]){const leaf=box(x,225,50,145,1);fill(ctx,leaf,P.wood);ink(ctx,leaf,2);line(ctx,[[x+4,359],[x+45,236]],6,P.woodLight);}
+  line(ctx,[[246,207],[211,186],[181,189]],11,P.woodDark);line(ctx,[[184,188],[184,267]],2,P.ink);
+  for(const x of [118,251,398])stWin(ctx,x,459,88,115,{plain:true,lit:x===398,blind:0.66});
+}
+function drawWashLine(ctx){
+  for(const [x,y] of [[13,17],[494,11]])line(ctx,[[x,y],[x+2,220]],7,P.woodDark);
+  line(ctx,[[13,23],[91,39],[198,51],[301,48],[423,34],[494,17]],2.5,P.ink);
+  for(const [x,y,w,h,dye] of [[62,34,80,81,'#b9b6a3'],[158,47,43,57,'#7e8e93'],[239,50,97,95,'#cbc4aa'],[367,40,53,65,'#a79687']]){
+    const cloth=path([[x,y],[x+w,y+2],[x+w-5,y+h],[x+w*0.5,y+h-4],[x-4,y+h+2]],{smooth:false});
+    fill(ctx,cloth,mix(dye,P.far,0.25));ink(ctx,cloth,2);
+    line(ctx,[[x+9,y+4],[x+6,y+h-6]],2,P.ink,0.18);
+    for(const peg of [x+4,x+w-5])line(ctx,[[peg,y-3],[peg-1,y+6]],3,P.woodLight);
+  }
+}
+function drawYardGround(ctx,W,H){
+  ctx.fillStyle=mix('#796e56',P.far,0.45);ctx.fillRect(0,0,W,H);
+  for(let i=0;i<4200;i++)dot(ctx,rr(0,W),rr(0,H),rr(0.7,2.3),hexA(P.ink,rr(0.08,0.32)));
+  for(const x of [384,435])line(ctx,[[x-98,0],[x-72,170],[x-35,330],[x+18,H]],7,P.ink,0.16);
+}
 function drawRoad(ctx,W,H){// packed earth and gravel; two worn wheel tracks; a puddle or two with the sky in them
   ctx.fillStyle=mix('#4c4338',P.skyBot,0.45);ctx.fillRect(0,0,W,H);
   for(let i=0;i<1400;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,rr(0.15,0.4)):hexA(P.paper,rr(0.05,0.14));ctx.beginPath();ctx.arc(rr(0,W),rr(0,H),rr(1,3.4),0,TAU);ctx.fill();}
@@ -1698,21 +1754,31 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
   TX.sideWall=T(720,970,drawSideWall,{border:0,seed:1223});TX.sky=T(512,1024,drawSky,{border:0,grain:false});TX.skyline=T(2048,700,drawSkyline,{border:4,seed:1224});TX.moon=T(200,200,drawMoon,{border:5});
   const sky=plane(TX.sky,280,130,{fog:false,order:-20});sky.position.set(cx,45,-75);scene.add(sky);W.skies.push(sky);
   const moon=S(TX.moon,34,100,100,{fog:false});moon.position.set(cx+16,27,-70);scene.add(moon);W.moons.push(moon);
-  const sk=S(TX.skyline,38,1024,700);sk.position.set(cx,0,-30);scene.add(sk);
+  const sk=S(TX.skyline,38,1024,700);sk.scale.x=1.85;sk.position.set(cx,-1,-32);scene.add(sk);
+  const ridge=S(TX.skyline,48,1024,700);ridge.scale.x=-2.8;ridge.position.set(cx,2,-43);scene.add(ridge);
   const road=plane(TX.road,w,7.6,{order:-10});road.rotation.x=-Math.PI/2;road.position.set(cx,0,1.2);scene.add(road);
   const walk=plane(TX.walk,w,2.4,{order:-10});walk.rotation.x=-Math.PI/2;walk.position.set(cx,0.004,-3.8);scene.add(walk);
   const curb=plane(TX.curb,w,0.24,{order:-9});curb.rotation.x=-Math.PI/2;curb.position.set(cx,0.008,-2.6);scene.add(curb);
-  const lot=plane(TX.road,23,18,{order:-11});lot.rotation.x=-Math.PI/2;lot.position.set(212,-0.01,-14);scene.add(lot);
+  const yard=T(768,640,drawYardGround,{border:0,seed:1241});
+  const lot=plane(yard,w,39,{order:-11});lot.rotation.x=-Math.PI/2;lot.position.set(cx,-0.01,-24.5);scene.add(lot);
   const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
   // the buildings: the museum, its side wall over the lot, the neighbours
   put(TX.facade72,80,0,1300,F,0,-4.99);
   const sw=plane(TX.sideWall,9,12.1,{});sw.rotation.y=Math.PI/2;sw.position.set(F+1050/80-0.03,12.1/2,-9.5);scene.add(sw);
   put(TX.frontDoor,80,130,420,F+550/80,0,-4.96,thing('to-museum'));
   put(TX.nbr[0],80,0,1000,F-1050/80,0,-5.0);put(TX.nbr[1],80,0,900,F-1050/80-1000/80,0,-5.02);put(TX.nbr[2],80,0,900,218,0,-5.02);
-  put(TX.fence,80,0,150,F+1100/80,0,-4.75);put(TX.shed,80,250,360,212,0,-13);
-  // The backs of the next block appear over the fence. Both share a clapboard facade.
-  put(TX.nbr[1],95,500,900,208,0,-18);
-  put(TX.nbr[1],108,500,900,217,0,-21);
+  put(TX.fence,80,0,150,F+1100/80,0,-4.75);
+  put(TX.shed,89,250,360,214.2,0,-10.8);
+  const loft=T(640,640,drawYardLoft,{border:4,seed:1237});
+  const attic=T(640,640,drawRearHouse('mansard'),{border:3,seed:1238});
+  const washing=T(512,224,drawWashLine,{border:1,seed:1239});
+  put(loft,60,320,640,206.3,0,-16.8);
+  put(attic,71,320,640,219.7,0,-24);
+  put(washing,74,256,220,208.8,0,-10.2);
+  for(const [x,z,width,depth] of [[214.2,-10.9,6.1,2.1],[206.3,-17,11,2.4],[219.7,-24,9.3,1.9]]){
+    const shade=plane(TX.blob,width,depth,{alpha:true,order:-6});shade.rotation.x=-Math.PI/2;
+    shade.position.set(x,0.01,z);scene.add(shade);
+  }
   const delivery=T(352,640,drawUnionDelivery,{border:4,seed:1225});
   W.unionDelivery=put(delivery,230,126,622,185.3,0,-4.82);
   W.unionDelivery.visible=false;
