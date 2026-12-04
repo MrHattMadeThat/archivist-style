@@ -725,6 +725,8 @@ const FOLK=[
   {id:'folk3',scale:0.9,body:{lower:'skirt',skirt:'#2a2a30',blouse:'#4a4440',shawl:'#5a4a5a',both:true,hold:'basket'},head:{hair:'grey',hat:'bonnet',hatC:'#2b2630',specs:true,fw:44}},
   {id:'folk4',scale:1.02,body:{lower:'trousers',trou:'#3d3a30',coat:'#4b4a3a',hem:262,shirt:'#9a9280',both:true},head:{hair:'slick',hairC:'#2a1d14',must:'walrus',mustC:'#6a4a2a',hat:'cap',hatC:'#3a3a32'}},
   {id:'tom',scale:0.72,body:{lower:'knickers',trou:'#3a3f4a',coat:'#6a5236',hem:250,both:true,bag:true,scarf:'#2f5a7a'},head:{hair:'slick',hairC:'#7a4a28',hat:'cap',hatC:'#34465a',fw:42,blush:0.34}},
+  {id:'fiske',scale:1.0,body:{lower:'trousers',trou:'#4a3f35',coat:'#6b5a44',hem:330,shirt:'#d8d0bc',tie:'#2a4a6a',both:true,hold:'papers'},head:{hair:'slick',hairC:'#8a8478',must:'walrus',mustC:'#9a9488',hat:'bowler',hatC:'#3a3028',specs:true}},
+  {id:'rowe',scale:1.04,body:{lower:'trousers',trou:'#1f2a3a',coat:'#25324a',hem:300,shirt:'#c9c2b0',both:true,hold:'papers'},head:{hair:'slick',hairC:'#c8c2b4',must:'walrus',mustC:'#d0ccc0',hat:'cap',hatC:'#1d2638',blush:0.36}},
   {id:'folk5',scale:0.98,body:{lower:'skirt',skirt:'#2e3a3a',coat:'#40565a',hem:380,both:true},head:{hair:'pomp',hairC:'#6a4228',hat:'wide',hatC:'#5a4a3a',feather:'#c9b98a',ribbon:'#2a4a3a',blush:0.22}}];
 
 /* ---- office and basement furniture ---- */
@@ -1394,6 +1396,8 @@ const THINGS=[
   {id:'nickelpiano',kind:'look',area:'nickel',at:[677.6,-2.6],labelY:3.4,verb:'Look at the piano'},
   {id:'gage',kind:'talk',area:'square',at:[0,0],labelY:3.6,verb:'Talk to the pill seller'},
   {id:'tom',kind:'talk',area:'office',at:[0,0],labelY:2.8,verb:'Talk to Tom',off:true},
+  {id:'fiske',kind:'talk',area:'office',at:[0,0],labelY:3.6,verb:'Talk to Mr. Fiske',off:true},
+  {id:'rowe',kind:'talk',area:'office',at:[0,0],labelY:3.6,verb:'Talk to Captain Rowe',off:true},
   ...['newsboy','folk1','folk2','folk3','folk4','folk5'].map((id,i)=>({id,kind:'talk',area:'square',at:[0,0],labelY:i?3.4:2.8,verb:i?'Talk to a passer-by':'Talk to the newsboy',folk:i}))];
 for(const e of EXHIBITS)e.area='museum';
 // catalogue cards out in the town: the archivist catalogues everything. Real places; sources in docs/SOURCES.md.
@@ -1550,7 +1554,7 @@ function build(){
   W.harSolid={x:0,z:0,hx:0.32,hz:0.28};BOXES.push(W.harSolid);
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
   buildLodgings();buildNickel();
-  W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.filter(f=>f.id!=='tom').map(f=>makePerson(f,f.id));W.tom=makePerson(FOLK.find(f=>f.id==='tom'),'tom');
+  W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.filter(f=>!PATRON_IDS.includes(f.id)).map(f=>makePerson(f,f.id));W.patrons=Object.fromEntries(PATRON_IDS.map(id=>[id,makePerson(FOLK.find(f=>f.id===id),id)]));
   buildTitle();
   TX.cardFx=T(64,44,drawCardFx,{border:2,grain:false});W.cards=[];for(let i=0;i<22;i++){const c=S(TX.cardFx,300,32,22);c.visible=false;scene.add(c);W.cards.push(c);}
   /* the stacks, in the basement */
@@ -1775,7 +1779,7 @@ function placeHarrow(){if(!W.har)return;const where=STAGE().harrow||'home',[x,z]
 const FACES={};function faceURL(who){if(FACES[who])return FACES[who];const sp=SPEAKERS[who],src=TX[sp.face]?.image;if(!src)return'';const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a2c33';x.fillRect(0,0,96,96);const[a,b,w,h]=sp.crop;x.drawImage(src,a,b,w,h,0,0,96,96);return FACES[who]=c.toDataURL();}
 
 /* dialogue */
-const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},tom:{name:'Tom · a pupil in Miss Lyle’s class',face:'head_tom',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
+const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},tom:{name:'Tom · a pupil in Miss Lyle’s class',face:'head_tom',crop:[24,20,152,152]},fiske:{name:'Mr. Fiske · a visitor from Boston',face:'head_fiske',crop:[24,20,152,152]},rowe:{name:'Captain Rowe · sells charts on Water Street',face:'head_rowe',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
 const DLG={open:false,lines:[],i:0,reply:null,end:null,who:null};
 function say(lines,end){if(!lines||!lines.length){end&&end();return;}stopWalking();if(cardOpen)closeCard();DLG.open=true;DLG.lines=lines;DLG.i=0;DLG.reply=null;DLG.end=end;if(!CUT.lockView)faceFront();showLine();}
 function showLine(){const L=DLG.lines[DLG.i];if(!L)return endDlg();
@@ -1785,6 +1789,8 @@ function card(L){
   if(L.card==='rule')return`<div class="dlg-card rule"><div class="p"><b>PRIMARY</b><p>Made by someone who was there, at the time.</p></div><div class="s"><b>SECONDARY</b><p>Made later, by someone who learned about it from other sources.</p></div></div>`;
   if(L.card==='note'&&L.note)return`<div class="dlg-card note"><div class="rq-tag">${esc(L.note.tag)}</div>${L.note.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
   if(L.card==='rq'){const c=ACT()?.caseById(L.case);return c?`<div class="dlg-card rq"><div class="rq-tag">Your research question</div><p>${esc(c.rq.text)}</p></div>`:'';}
+  // a patron's slip with `pick` names the kind of paper, not the box: the student chooses (docs/PATRONS.md)
+  if(L.card==='slip'&&ACT()?.caseById(L.case)?.pick){const c=ACT().caseById(L.case);return `<div class="dlg-card"><div class="rq-tag">Request slip · find the right box yourself</div><ol><li>${esc(c.pick.slip)}</li></ol></div>`;}
   if(L.card==='slip'){const c=ACT()?.caseById(L.case);return c?`<div class="dlg-card"><div class="rq-tag">Request slip · fetch these boxes from the stacks</div><ol>${c.fetch.map(b=>`<li>${esc(ACT().BOXES[b].maker)} · ${esc(ACT().BOXES[b].year)}</li>`).join('')}</ol></div>`:'';}
   return'';}
 function renderLine(L){const who=DLG.reply?.who||L.who,sp=SPEAKERS[who]||SPEAKERS.you;DLG.who=who;ui.dlg.classList.toggle('noface',!sp.face);ui.dlg.classList.toggle('narr',who==='narrator');
@@ -2193,14 +2199,17 @@ function artApi(){return{
   neighbour:v=>artCanvas('nb'+v,1000,1300,drawNeighbour(v),{border:6}),
   draw:(key,w,h,name,o)=>({drawSky,drawSkyDay,drawSkyline,drawRoad,drawWalk,drawCurb,drawLampPost,drawElm,drawFloor,drawStoneFloor,drawMoon,drawComet}[name]?artCanvas(key,w,h,{drawSky,drawSkyDay,drawSkyline,drawRoad,drawWalk,drawCurb,drawLampPost,drawElm,drawFloor,drawStoneFloor,drawMoon,drawComet}[name],o):null)};}
 // where the townspeople stand, by stage. The folk: the newsboy first, then the passers-by.
+// the patrons (docs/PATRONS.md): placeholder people for now, built from FOLK entries, each waiting by your desk
+const PATRON_IDS=['tom','fiske','rowe'];
+const BY_DESK=[87.4,-1.0],waitsFor=n=>Object.fromEntries(['ask','fetch','desk','answer'].map(k=>['p'+n+k,BY_DESK]));
 const CAST_AT={gage:{towork:[326.4,-0.6],comet:[310.6,0.6]},hanlon:[402.4,-1.7],
-  tom:{p1ask:[87.4,-1.0],p1fetch:[87.4,-1.0],p1desk:[87.4,-1.0],p1answer:[87.4,-1.0]},// patron 1 waits by your desk
+  patrons:{tom:waitsFor(1),fiske:waitsFor(2),rowe:waitsFor(3)},
   folk:{towork:[[321.6,-1.5],[306.2,-1.9],[332.2,-1.2]],comet:[[314.6,-0.4],[309.4,-1.6],[323.6,-1.0],[327.8,0.0],[305.2,0.2],[319.6,1.8]]}};
 function placeCast(){if(!W.gage)return;const st=G.stage;
   const at=(p,xz,area)=>{const on=!!xz,t=thing(p.id);p.g.visible=on;p.shadow.visible=on;if(t)t.off=!on;if(!on){p.solid.x=-1e4;return;}
     p.g.position.set(xz[0],0,xz[1]);p.shadow.position.set(xz[0]+0.05,0.015,xz[1]+0.05);Object.assign(p.solid,{x:xz[0],z:xz[1]});if(t){t.at=[xz[0]+(p.id==='hanlon'?1.5:0),xz[1]+1.2];t.area=area;}};
   if(!W.gage.inTrain&&!W.gage.walk)at(W.gage,CAST_AT.gage[st],'square');
-  at(W.hanlon,CAST_AT.hanlon,'lodgings');if(W.tom)at(W.tom,CAST_AT.tom[st],'office');
+  at(W.hanlon,CAST_AT.hanlon,'lodgings');for(const[id,p] of Object.entries(W.patrons||{}))at(p,CAST_AT.patrons[id][st],'office');
   W.folk.forEach((f,i)=>{at(f,(CAST_AT.folk[st]||[])[i],'square');f.headS.mat.map=st==='comet'?f.upTex:f.headTex;});
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
   GRID=null;}
@@ -2344,7 +2353,7 @@ function useFilms(){const L=window.STORY.nickel;if(!G.ticket)return say(L.noTick
   if(!ACT()?.films)return say(L.notYet);stopWalking();ACT().films({onClose:()=>vp.focus({preventScroll:true})});}
 function useShelf(id){const st=STAGE();if(!ACT())return;stopWalking();
   const mode=st.fetch?'fetch':st.file?'file':'browse';
-  ACT().shelf({shelfId:id,mode,need:st.fetch?ACT().caseById(st.fetch).fetch:[],have:G.have.slice(),carrying:mode==='file'?G.carrying.slice():[],
+  ACT().shelf({shelfId:id,mode,need:st.fetch?ACT().caseById(st.fetch).fetch:[],pick:st.fetch?ACT().caseById(st.fetch).pick:null,have:G.have.slice(),carrying:mode==='file'?G.carrying.slice():[],
     onTake:b=>{if(!G.have.includes(b))G.have.push(b);persist();renderObj();},
     onFile:d=>{G.carrying=G.carrying.filter(x=>x!==d);persist();renderObj();},
     onClose:()=>{vp.focus({preventScroll:true});progress();}});}
@@ -2357,6 +2366,8 @@ function progress(){const st=STAGE();
 const DOOR_TOWARD={museum:{office:'to-offices',basement:'to-offices',street:'to-street'},office:{museum:'to-galleries',basement:'to-stacks',street:'to-galleries'},
   basement:{office:'to-upstairs',museum:'to-upstairs',street:'to-upstairs'},street:{museum:'to-museum',office:'to-museum',basement:'to-museum'}};
 function questGoal(){const st=STAGE(),A=ACT();let id=st.goal;if(!id)return null;
+  // choosing the box is the student's job: lead them down to the stacks, but don't point at a shelf
+  if(id==='shelf'&&st.fetch&&A?.caseById(st.fetch)?.pick)return AREA.id==='basement'?null:thing(doorToward(AREA.id,'basement'));
   if(id==='shelf'){if(!A)return null;let box=null;if(st.fetch)box=A.caseById(st.fetch).fetch.find(b=>!G.have.includes(b));else if(st.file&&G.carrying.length)box=A.SOURCES[G.carrying[0]].box;if(!box)return null;id='shelf-'+A.shelfOf(box).id;}
   const t=EXHIBITS.concat(THINGS).find(e=>e.id===id);if(!t||t.off)return null;return t.area===AREA.id?t:thing(doorToward(AREA.id,t.area));}
 function questMarker(){const m=ui.marker;if(!m)return;const q=busy()?null:questGoal();if(!q||near===q)return m.hide();
@@ -2467,7 +2478,7 @@ function world(){
   W.harEyes.position.x=clamp(hx*0.01,-0.02,0.02);W.harEyes.scale.y=((TM+1.3)%4.1)<0.13?0.15:1;}
   for(const g of W.gas)g.mat.opacity=(0.55+0.06*Math.sin(TM*9+g.position.x)*Math.sin(TM*3.7))*(g.dayK??1);
   // the townspeople breathe and sway; whoever is talking gestures (Gage waves his pills about)
-  for(const p of [W.gage,W.hanlon,W.tom,...W.folk]){if(!p.g.visible)continue;const tk=DLG.open&&DLG.who===p.id?1:0;p.talk=lerp(p.talk,tk,0.08);
+  for(const p of [W.gage,W.hanlon,...Object.values(W.patrons||{}),...W.folk]){if(!p.g.visible)continue;const tk=DLG.open&&DLG.who===p.id?1:0;p.talk=lerp(p.talk,tk,0.08);
     p.head.rotation.z=0.03*Math.sin(TM*0.8+p.seed)+p.talk*0.04*Math.sin(TM*3.1);p.g.position.y=0.008*Math.sin(TM*1.6+p.seed);
     if(p.arm)p.arm.rotation.z=0.08+0.03*Math.sin(TM*1.2+p.seed)+p.talk*(0.36+0.18*Math.sin(TM*2.8));}
   {const g=W.gage;if(g.walk){const x=g.g.position.x+g.walk.v*(1/60);g.g.position.x=x;g.shadow.position.x=x+0.05;g.g.position.y=0.04*Math.abs(Math.sin(TM*6));if(x>=g.walk.to){g.walk=null;g.g.visible=false;g.shadow.visible=false;}}}

@@ -81,6 +81,14 @@ const RQ_1797 = {
   secondary: 'Made later, by someone who read about it.',
 };
 
+const RQ_CEM = {
+  short: 'the cemetery question',
+  text: 'Where did the French bury their dead on St. Croix Island in 1604–1605?',
+  marks: [{ tag: 'WHEN', words: 'in 1604–1605' }, { tag: 'WHERE', words: 'St. Croix Island' }],
+  primary: 'Made by someone who was there: on St. Croix Island, in 1604–1605.',
+  secondary: 'Made later, by someone who was not there. They learned it from other sources.',
+};
+
 const LABEL_BY = 'The label at the top of the paper, the line MADE BY.';
 const LABEL_WHEN = 'The label at the top of the paper, the line WHEN.';
 
@@ -167,13 +175,15 @@ export const CASES = [
     remember: 'Champlain was there that winter, so for Tom’s question his pages are PRIMARY.',
   },
 
-  // ------------------------------------------------------------------ 1: the first stack (onboarding)
+  // ------------------------------------------------------------------ patron 2: Mr. Fiske of Boston (was case 1)
   {
-    id: 'c1', title: 'The first stack', from: 'Mr. Harrow, the Curator',
+    id: 'p2', title: 'Mr. Fiske’s famous book', from: 'Mr. Fiske, a visitor from Boston',
+    patron: { who: 'fiske', name: 'Mr. Fiske' },
     rq: RQ1,
+    fetch: ['parkman'],
     intro: [
-      'More papers about St. Croix Island, where the French spent the winter of 1604–1605.',
-      'First read your research question. Then sort each paper: primary or secondary FOR THIS QUESTION. Prove every stamp.',
+      '“My Parkman tells the whole story of the French on St. Croix Island. A famous historian! As good as being there, I say.”',
+      'Read Mr. Fiske’s question. Sort Parkman’s paper FOR HIS QUESTION. Then find out where Parkman got his facts.',
     ],
     tasks: [
       { type: 'readq' },
@@ -188,12 +198,65 @@ export const CASES = [
           'parkman#Of the seventy-nine': 'That is a fact about 1604, but anyone can repeat a fact. When was this written?',
         },
         right: 'Secondary. Parkman wrote in 1865, about 260 years later. He even tells you where he read it: Champlain’s book of 1613.',
-        wrong: 'This one is secondary for your question. Parkman wrote it in 1865. He was not on the island in 1604.',
+        wrong: 'This one is secondary for Mr. Fiske’s question. Parkman wrote it in 1865. He was not on the island in 1604.',
         mail: 'A public lecture in Saint John called Parkman “an eyewitness”. Somebody in the audience laughed.',
       },
       {
+        type: 'question', docs: ['parkman'], guide: 'hint',
+        ask: 'Parkman says 35 of the 79 men died. Where did Parkman get his facts?',
+        options: ['From Champlain’s book of 1613.', 'He was on the island that winter.', 'He made up the number.', 'From a Saint John newspaper.'],
+        answer: 0,
+        prove: 'Prove it. Find the line where Parkman mentions Champlain’s book.',
+        look: 'Parkman’s paper, paragraph 2. Where does he mention Champlain’s book?',
+        shows: 'Parkman naming the book he learned from: Champlain’s little book of 1613.',
+        proof: ['parkman#showed all of this in plans'],
+        near: {
+          'parkman#Of the seventy-nine': 'That is Parkman’s number. Now find the line where he mentions Champlain’s book.',
+          'parkman#Seventy-nine men': 'That is a fact about the winter. Find the line where Parkman mentions Champlain’s book.',
+          'parkman@when': 'That is when Parkman wrote. Find the line where he mentions Champlain’s book.',
+          'parkman@by': 'That is who Parkman was. Find the line where he mentions Champlain’s book.',
+        },
+        right: 'From Champlain. A secondary source is built from primary ones. Good historians tell you which ones.',
+      },
+    ],
+    answer: {
+      fact: 2, ps: 'secondary',
+      ask: 'Mr. Fiske asks: “So my Parkman is as good as being there?”',
+      wrong: '“Splendid! Although… you just showed me Parkman read it all in Champlain. Was PARKMAN on the island?”',
+      right: '“Secondary. Hmph! So Champlain is the one who was there. I shall have to read the fellow myself.”',
+    },
+    remember: 'Parkman wrote in 1865 from Champlain’s book. For Mr. Fiske’s question he is SECONDARY: good, but not there.',
+  },
+
+  // ------------------------------------------------------------------ patron 3: Captain Rowe and the cemetery
+  // The first patron whose box the student chooses (pick): the slip says what kind of paper to look for, not which box.
+  //   pick   { slip (the request slip's words), why: { boxId: what you think when you take that wrong box }, none (any
+  //          other wrong box) }
+  {
+    id: 'p3', title: 'The captain’s question', from: 'Captain Rowe, who sells charts on Water Street',
+    patron: { who: 'rowe', name: 'Captain Rowe' },
+    rq: RQ_CEM,
+    fetch: ['champlain'],
+    pick: {
+      slip: 'Somebody who was on St. Croix Island in 1604–1605, and drew it',
+      none: 'Nothing in here was made on the island in 1604.',
+      why: {
+        parkman: 'Parkman wrote in 1865, in Boston. He was never on the island in 1604.',
+        lescarbot: 'Lescarbot came to Acadia in 1606. He missed that first winter.',
+        ganong: 'Ganong walked the island around 1900. That’s three hundred years too late.',
+        kilby: 'Kilby wrote in 1888, in Eastport. Far too late.',
+        stewart: 'The Great Fire of 1877? Wrong island, wrong century.',
+      },
+    },
+    intro: [
+      '“A fisherman swears the French buried their dead over on the mainland. I say it was on the island. Settle it, and I’ll owe you a chart.”',
+      'Read the Captain’s question. Is Champlain’s map a source you can trust for it? Then find where the cemetery was.',
+    ],
+    tasks: [
+      { type: 'readq' },
+      {
         type: 'question', docs: ['ch-map'], guide: 'hint',
-        ask: 'The last paper isn’t writing at all. It’s a map. Can a map be a primary source for your question?',
+        ask: 'This paper isn’t writing at all. It’s a map. Can a map be a primary source for the Captain’s question?',
         options: ['Yes: Champlain drew the island he was living on.', 'No: only writing can be a source.', 'No: it was printed in 1613, after the winter.', 'Only if it has a date on it.'],
         answer: 0,
         look: LABEL_BY,
@@ -203,8 +266,30 @@ export const CASES = [
         right: 'Yes. A map can be a source too, and so can a drawing, a photograph or a building. Champlain drew the island he was living on.',
         mail: 'Champlain’s map went into the drawer of modern maps. A surveyor spent a whole afternoon looking for it.',
       },
+      {
+        type: 'question', docs: ['ch-map'], guide: 'show',
+        ask: 'The map’s letters name what is on the island, then what is on the shores. Where was the cemetery?',
+        options: ['On the island, marked E.', 'On the mainland, by the water mill.', 'On the little islet with the cannon.', 'The map doesn’t show it.'],
+        answer: 0,
+        prove: 'Find the cemetery in the map’s list of letters.',
+        look: 'Champlain’s map, the easy words, paragraph 2: the letters A to H.',
+        shows: 'The letter for the cemetery, in the list of things ON the island.',
+        proof: ['ch-map#E the cemetery'],
+        near: {
+          'ch-map#On the shores': 'That list is the shores across the water: the mill, the charcoal, the gardens. Find the cemetery.',
+          'ch-map#C a little islet': 'That is the little islet with a cannon. Find the cemetery.',
+          'ch-map#A the houses': 'Those are the houses. Keep reading the letters: which one is the cemetery?',
+        },
+        right: '“E the cemetery,” in the list of things on the island, between the cannon platform and the chapel.',
+      },
     ],
-    remember: 'You sorted these papers for ONE question: what happened on the island in 1604–1605. Ask a different question, and the same paper can sort differently.',
+    answer: {
+      fact: 2, ps: 'primary',
+      ask: 'Captain Rowe asks: “And how far can I trust this old map?”',
+      wrong: '“Secondary? But the man drew it while he was living there, didn’t he?”',
+      right: '“Primary! Drawn by a man who was there. On the island it was, then. That fisherman owes me a shilling.”',
+    },
+    remember: 'A map can be a primary source. Champlain drew St. Croix Island while he lived on it.',
   },
 
   // ------------------------------------------------------------------ 2: a letter from a teacher
@@ -213,8 +298,8 @@ export const CASES = [
     rq: RQ1,
     fetch: ['champlain', 'parkman', 'ganong'],
     intro: [
-      '“Dear Sir or Madam, my class is studying the French on St. Croix Island. They have three questions, and they want PROOF, not guesses. Can you help?”',
-      'Same research question as your first stack. For each of her questions: pick the answer, then click the line that proves it.',
+      '“Dear Sir or Madam, my class is studying the French on St. Croix Island. They have two questions, and they want PROOF, not guesses. Can you help?”',
+      'The same question Tom asked. For each of her questions: pick the answer, then click the line that proves it.',
     ],
     tasks: [
       { type: 'readq' },
@@ -231,24 +316,6 @@ export const CASES = [
         look: 'Champlain’s frozen-cider pages, paragraph 2. Parkman, paragraph 3.',
         shows: 'What stopped them from reaching the shore, in each paper.',
         right: 'Ice. And two sources agree: Champlain, who was there, and Parkman, who read Champlain.',
-      },
-      {
-        type: 'question', docs: ['parkman', 'ch-scurvy'], guide: 'hint',
-        ask: 'Parkman says 35 of the 79 men died. Where did Parkman get his facts?',
-        options: ['From Champlain’s book of 1613.', 'He was on the island that winter.', 'He made up the number.', 'From a Saint John newspaper.'],
-        answer: 0,
-        prove: 'Prove it. Find the line where Parkman mentions Champlain’s book.',
-        look: 'Parkman’s paper, paragraph 2. Where does he mention Champlain’s book?',
-        shows: 'Parkman naming the book he learned from: Champlain’s little book of 1613.',
-        proof: ['parkman#showed all of this in plans'],
-        near: {
-          'ch-scurvy#Of the 79 of us': 'That is Champlain’s own count. Now find the line where PARKMAN shows he read Champlain.',
-          'parkman#Of the seventy-nine': 'That is Parkman’s number. Now find the line where he mentions Champlain’s book.',
-          'parkman#Seventy-nine men': 'That is a fact about the winter. Find the line where Parkman mentions Champlain’s book.',
-          'parkman@when': 'That is when Parkman wrote. Find the line where he mentions Champlain’s book.',
-          'parkman@by': 'That is who Parkman was. Find the line where he mentions Champlain’s book.',
-        },
-        right: 'From Champlain. A secondary source is built from primary ones. Good historians tell you which ones.',
       },
       {
         type: 'question', docs: ['ganong-winter'], guide: 'hint',

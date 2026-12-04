@@ -2,7 +2,7 @@
 // the 3D code. The plan behind it is in docs/STORY.md (the opening and chapter 1) and docs/ONBOARDING.md (the desk).
 //
 // A line is { who, text }. who: 'harrow' | 'attendant' | 'you' | 'narrator' | 'conductor' | 'gage' | 'hanlon' |
-// 'cabman' | 'newsboy' | 'folk' | 'tom'. Extras:
+// 'cabman' | 'newsboy' | 'folk' | 'tom' | 'fiske' | 'rowe'. Extras:
 //   card: 'duties' | 'rule' | 'rq' | 'slip' | 'note'   a card above the words (rq and slip need `case`; note needs
 //                                                      `note: { tag, lines }`, a letter or an index card)
 //   choices: [{ label, ok, reply, who }]   a question; a choice without ok shows its reply and asks again (who: the
@@ -23,7 +23,7 @@
 // rooms upstairs and downstairs. Real: the places in Saint John, the dates, the newspaper, the comet and the pills
 // people bought, and every fact on a catalogue card. Sources: docs/SOURCES.md.
 //
-// Chapters: 1 the new archivist (the opening, c0–c3: primary or secondary depends on the question; the comet night),
+// Chapters: 1 the new archivist (the opening, c0, patrons p1–p3, c2–c3: primary or secondary depends on the question; the comet night),
 // 2 two accounts (c4), 3 the ruins that drew a border (c5).
 (function () {
   const H = (text, more) => ({ who: 'harrow', text, ...more });
@@ -74,8 +74,17 @@
     p1fetch: { obj: 'Fetch the CHAMPLAIN box from the stacks for Tom.', goal: 'shelf', fetch: 'p1', next: 'p1desk' },
     p1desk: { obj: 'At your desk: find Tom’s answer, with proof.', goal: 'mydesk', case: 'p1', next: 'p1answer' },
     p1answer: { obj: 'Take your answer back to Tom.', goal: 'tom' },
-    case1: { obj: 'Sit at your desk and sort Mr. Harrow’s stack of papers. On your own this time!', goal: 'mydesk', case: 'c1', next: 'file1' },
-    file1: { obj: 'File the papers in the stacks, in the basement. Take the STACKS door on the landing.', goal: 'shelf', file: 'c1', next: 'report1' },
+    // ---- patron 2: Mr. Fiske of Boston and his famous book
+    p2ask: { obj: 'Another visitor is waiting by your desk. Talk to him.', goal: 'fiske' },
+    p2fetch: { obj: 'Fetch the PARKMAN box from the stacks for Mr. Fiske.', goal: 'shelf', fetch: 'p2', next: 'p2desk' },
+    p2desk: { obj: 'At your desk: is Mr. Fiske’s book as good as being there?', goal: 'mydesk', case: 'p2', next: 'p2answer' },
+    p2answer: { obj: 'Take your answer back to Mr. Fiske.', goal: 'fiske' },
+    // ---- patron 3: Captain Rowe. The first time YOU choose the box (cases.js, pick)
+    p3ask: { obj: 'A sea captain is waiting by your desk. Talk to him.', goal: 'rowe' },
+    p3fetch: { obj: 'In the stacks, find a box by somebody who was on the island in 1604–1605.', goal: 'shelf', fetch: 'p3', next: 'p3desk' },
+    p3desk: { obj: 'At your desk: where did the French bury their dead?', goal: 'mydesk', case: 'p3', next: 'p3answer' },
+    p3answer: { obj: 'Take your answer back to Captain Rowe.', goal: 'rowe' },
+    file1: { obj: 'Your arms are full of papers. File them in the stacks, in the basement: the STACKS door on the landing.', goal: 'shelf', file: 'c1', next: 'report1' },
     report1: { obj: 'Go back up to Mr. Harrow’s office.', goal: 'harrow' },
     fetch2: { obj: 'Fetch three boxes from the stacks, in the basement.', goal: 'shelf', fetch: 'c2', next: 'case2' },
     case2: { obj: 'Take the boxes up to your desk. Answer Miss Lyle’s letter.', goal: 'mydesk', case: 'c2', next: 'file2' },
@@ -224,16 +233,16 @@
     H('Good morning! Sleep well? Mrs. Hanlon’s porridge has defeated better archivists than you.'),
     Y('The paper says the comet’s tail “will scarcely be noticed.” Professor Blake, of the Toronto Observatory.'),
     H('An astronomer! A man in a position to know. Mr. Gage, I suspect, is in a position to sell pills.'),
-    H('Now. Your first stack is on your desk, but it will have to wait. You have a visitor already!'),
-    H('A boy from Miss Lyle’s class, by your desk. People bring us questions, and we bring them answers, with proof.'),
+    H('Now. You have a visitor already! A boy from Miss Lyle’s class, by your desk.'),
+    H('People bring us questions, and we bring them answers, with proof. Go and see what he wants.'),
     { do: 'stage', stage: 'p1ask' },
   ];
 
   const REPORT1 = [
-    H('All filed? Good. A tidy archive is a useful archive.'),
+    H('All filed? Good. Three visitors before ten o’clock, and every one went home with proof. A tidy archive is a useful archive.'),
     H('And here is your first real letter. It is from Miss Lyle, a schoolteacher here in Saint John.'),
     H('She made the picture books on the low shelf downstairs, for her pupils. Nobody is too old for them. I read them myself.'),
-    H('Her class is studying St. Croix Island, and they want proof, not guesses. Same question as your first stack.', { card: 'rq', case: 'c2' }),
+    H('Her class is studying St. Croix Island, and they want proof, not guesses. The same question young Tom asked you.', { card: 'rq', case: 'c2' }),
     H('You will need three boxes from the stacks. Here is the request slip.', { card: 'slip', case: 'c2' }),
     { do: 'stage', stage: 'fetch2' },
   ];
@@ -278,11 +287,68 @@
         { do: 'reactions', case: 'p1', who: 'tom' },
         T_('And Champlain was THERE. Wait till I tell the class. Thank you!'),
         N('Tom runs off to school. Every line you prove is copied into your notebook (press N), so you can show it to whoever asked.'),
-        { do: 'stage', stage: 'case1' },
-        Y('Now for Mr. Harrow’s stack.'),
+        { do: 'stage', stage: 'p2ask' },
+        Y('And there is somebody else waiting. A gentleman with a very large book.'),
       ];
     }
     return [T_('Thank you for the answer! Miss Lyle said it was the best proof in the class.')];
+  };
+
+  // ------------------------------------------------------------------ patron 2: Mr. Fiske of Boston (invented)
+  const F_ = (text, more) => ({ who: 'fiske', text, ...more });
+  const fiske = (stage) => {
+    if (stage === 'p2ask') {
+      return [
+        F_('Good morning! Fiske, of Boston. I am touring the Maritimes with this. Parkman’s Pioneers of France!'),
+        F_('Everything that happened to the French on St. Croix Island is in here. As good as being there, I always say.', { card: 'rq', case: 'p2' }),
+        Y('Is it? Was Parkman there?'),
+        F_('Was he… well, he is very FAMOUS. Look it up, if you must. Your museum has a copy, surely.', { card: 'slip', case: 'p2' }),
+        { do: 'stage', stage: 'p2fetch' },
+      ];
+    }
+    if (stage === 'p2fetch') return [F_('Parkman. P. Somewhere near the end of the alphabet, I should think.')];
+    if (stage === 'p2desk') return [F_('Take your time. Well, not TOO much time. My train is at noon.')];
+    if (stage === 'p2answer') {
+      return [
+        F_('Well? As good as being there?'),
+        Y('I looked at when Parkman wrote, and where he got his facts. Here.'),
+        { do: 'answer', case: 'p2', who: 'fiske' },
+        F_('1865. Two hundred and sixty years after the winter. I suppose that IS rather a long way from being there.'),
+        F_('Still a fine book. But next time I shall read the man who was on the island. Good day!'),
+        N('Mr. Fiske leaves, holding his book a little less proudly.'),
+        { do: 'stage', stage: 'p3ask' },
+        Y('Busy morning. Who is that, with the rolled-up charts?'),
+      ];
+    }
+    return [F_('Good day! Champlain, eh? I shall look for him in Boston.')];
+  };
+
+  // ------------------------------------------------------------------ patron 3: Captain Rowe (invented)
+  const R_ = (text, more) => ({ who: 'rowe', text, ...more });
+  const rowe = (stage) => {
+    if (stage === 'p3ask') {
+      return [
+        R_('Rowe. I sell charts on Water Street, and I’ve a bet to settle.'),
+        R_('A fisherman swears the French buried their dead on the mainland. I say on the island. Where were they buried?', { card: 'rq', case: 'p3' }),
+        Y('We want somebody who was there, and who drew the island. I will have to find that box myself.', { card: 'slip', case: 'p3' }),
+        R_('Then go find it. I’ll keep an eye on your inkwell.'),
+        { do: 'stage', stage: 'p3fetch' },
+      ];
+    }
+    if (stage === 'p3fetch') return [R_('Who was ON that island, in 1604? Find his box, and we’ll have it settled.')];
+    if (stage === 'p3desk') return [R_('A map, is it? Now you’re speaking my language.')];
+    if (stage === 'p3answer') {
+      return [
+        R_('Well? Island or mainland?'),
+        Y('Champlain’s own map of the island. Look at the letter E.'),
+        { do: 'answer', case: 'p3', who: 'rowe' },
+        R_('E, the cemetery, right there with the houses and the chapel. Ha! I knew it.'),
+        R_('Here: a chart of the harbour, for your wall. Fair’s fair.'),
+        N('Every answer is in your notebook (N). Your arms are full of papers: time to file them in the stacks.'),
+        { do: 'stage', stage: 'file1' },
+      ];
+    }
+    return [R_('That fisherman paid up, you know. Grumbling.')];
   };
 
   // ------------------------------------------------------------------ the comet night, then chapter 2
@@ -347,7 +413,14 @@
       p1fetch: 'Champlain? Shelf A to F, in the stacks.',
       p1desk: 'Find the boy his answer. With proof!',
       p1answer: 'Don’t keep the boy waiting. He has school!',
-      case1: 'Your stack is on your desk. Read the question first, then sort!',
+      p2ask: 'Another visitor. Popular, aren’t we?',
+      p2fetch: 'Parkman? Shelf P to Z, in the stacks.',
+      p2desk: 'A famous book is not the same as being there. Find out where he got it.',
+      p2answer: 'Mr. Fiske has a train to catch!',
+      p3ask: 'A sea captain is waiting for you. Go on.',
+      p3fetch: 'Who was on the island? Think, then find his box. I won’t tell you which!',
+      p3desk: 'A map is a source too, you know.',
+      p3answer: 'Don’t keep the Captain waiting. Sailors hate waiting for anything but tides.',
       file1: 'The stacks are in the basement: the STACKS door, on the landing. We file by who made it, and when.',
       fetch2: 'The boxes are in the stacks. Shelves go by the maker’s name, A to Z.',
       case2: 'Miss Lyle’s letter is on your desk.',
@@ -377,7 +450,7 @@
     }
     if (stage === 'upstairs' || stage === 'meet') return [A('The door marked CURATOR, behind the visitors’ book. Mr. Harrow is waiting.')];
     if (stage === 'home1' || stage === 'drawer') return [A('Good night! King Square is to the left along Union Street. Mind the fog.')];
-    if (stage === 'towork') return [A('Good morning! Did you buy any comet pills? My brother bought two boxes.'), A('Mr. Harrow is upstairs. Your first stack is waiting.')];
+    if (stage === 'towork') return [A('Good morning! Did you buy any comet pills? My brother bought two boxes.'), A('Mr. Harrow is upstairs. And you have visitors already!')];
     if (stage === 'free') return [A('The keys are yours now. Mind the moths in Birds & Mammals.')];
     return [A('Busy day? The stacks are in the basement. Go up to the offices, then take the STACKS door on the landing.')];
   };
@@ -473,15 +546,16 @@
   const afterCase = (id) => ({
     c0: SAMPLE_DONE,
     p1: [Y('Proven. Now back to Tom with his answer. The papers can go back in the stacks later.')],
-    c1: [Y('My first stack, sorted and proven. Now down to the stacks: every paper goes back in its box, by who made it and when.')],
+    p2: [Y('Secondary, and I can show where he got it. Back to Mr. Fiske.')],
+    p3: [Y('E, the cemetery. Back to the Captain with it.')],
     c2: [Y('Letter answered. Now these papers go back to their boxes in the stacks.')],
     c3: [Y('Same papers, new questions, new stamps. Back to the stacks with them.')],
     c4: [Y('Champlain counted 35, and he was there. Mr. Harrow can sleep tonight. Now, back to the stacks with these.')],
     c5: [Y('A map, some bricks and a border. Back to the stacks with these, and mind which book each one is printed in.')],
   }[id]);
-  const afterFetch = (id) => [Y({ c3: 'Both boxes. Back up to my desk.', p1: 'Champlain’s box. Up to my desk, and Tom’s answer.' }[id] || 'That’s all three boxes. Up to my desk with them.')];
+  const afterFetch = (id) => [Y({ c3: 'Both boxes. Back up to my desk.', p1: 'Champlain’s box. Up to my desk, and Tom’s answer.', p2: 'Parkman’s box. Up to my desk with it.', p3: 'Champlain was there, and he drew maps. Up to my desk with his box.' }[id] || 'That’s all three boxes. Up to my desk with them.')];
   const afterFile = (id) => [Y(id === 'c1' ? 'Every paper back in its box, by who made it and when. Back up to Mr. Harrow.' : 'All filed. Time to see Mr. Harrow.')];
-  const deskIdle = (stage) => (stage === 'p1answer' ? 'Tom is waiting for his answer.' : stage.includes('fetch')
+  const deskIdle = (stage) => (/^p\danswer$/.test(stage) ? 'Somebody is waiting for an answer.' : stage.includes('fetch')
     ? 'The papers aren’t here yet. I need to fetch the boxes from the stacks first.'
     : stage.startsWith('file') ? 'My arms are full of papers. They belong in the stacks, downstairs.'
       : 'My desk is tidy. Nothing to do here right now.');
@@ -496,7 +570,7 @@
   };
 
   window.STORY = {
-    stages, talk: { harrow, attendant, hanlon, gage, folk, tom }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
+    stages, talk: { harrow, attendant, hanlon, gage, folk, tom, fiske, rowe }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
     opening, look, sleep, nickel,
   };
 })();

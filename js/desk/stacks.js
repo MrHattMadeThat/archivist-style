@@ -2,6 +2,8 @@
 //   fetch   a request slip lists the boxes to bring up; click the right box to take it
 //   file    the papers in your arms go back in their boxes: pick a paper, then its box
 //   browse  just looking
+// pick (a patron case's `pick`): the slip names the KIND of paper, not the box, and a wrong box gets pick.why[box]:
+// the student chooses the box themselves (docs/PATRONS.md).
 // Boxes are kept by WHO MADE THE PAPERS and WHEN, A to Z by name. Never by primary or secondary: that depends on the
 // question, and tomorrow's question will be different.
 import { el, button } from './dom.js';
@@ -9,7 +11,7 @@ import { BOXES, SHELVES } from './sources.js';
 import { startCoach } from './coach.js';
 
 // coach: Mr. Harrow's steps (the guided sample); locked: Step back stays hidden until every paper is filed
-export function openShelf(root, { shelfId, mode, need = [], have = [], carrying = [], sources, onTake, onFile, onClose, coach, face, locked }) {
+export function openShelf(root, { shelfId, mode, need = [], have = [], carrying = [], sources, onTake, onFile, onClose, coach, face, locked, pick: choose }) {
   const shelf = SHELVES.find((s) => s.id === shelfId);
   let pick = carrying[0] || null;
   let say = null, tone = null, wrong = false;
@@ -34,7 +36,8 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
     panel.append(head);
 
     const lead = el('p', 'shelf-lead');
-    if (mode === 'fetch') lead.textContent = 'Find the boxes on your request slip. Click a box to take it.';
+    if (mode === 'fetch' && choose) lead.textContent = 'Which box holds what you need? Read the boxes: who made the papers, and when?';
+    else if (mode === 'fetch') lead.textContent = 'Find the boxes on your request slip. Click a box to take it.';
     else if (mode === 'file' && carrying.length) lead.textContent = 'Put each paper back in its box. Click a paper, then click the box it belongs in.';
     else if (mode === 'file') lead.textContent = 'Your arms are empty. Every paper is back in its box.';
     else lead.textContent = 'Boxes are kept by who made the papers, A to Z.';
@@ -63,7 +66,12 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
       const slip = el('div', 'reqslip');
       slip.append(el('div', 'reqslip-head', 'Request slip'));
       const ul = el('ul');
-      for (const id of need) {
+      if (choose) {
+        const got = need.every((id) => have.includes(id));
+        const li = el('li', got ? 'got' : null);
+        li.append(el('span', 'tick', got ? '✓' : ''), got ? `${choose.slip}: ${need.map(boxLabel).join(', ')}` : choose.slip);
+        ul.append(li);
+      } else for (const id of need) {
         const li = el('li', have.includes(id) ? 'got' : null);
         li.append(el('span', 'tick', have.includes(id) ? '✓' : ''), boxLabel(id));
         ul.append(li);
@@ -101,6 +109,7 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
     if (mode === 'fetch') {
       if (have.includes(id)) { say = 'You already have that box.'; tone = 'warn'; }
       else if (need.includes(id)) { have = [...have, id]; window.MuseumAudio.play('box', 0.4); onTake?.(id); say = `You take the box: ${b.maker}, ${b.year}.`; tone = 'good'; }
+      else if (choose) { say = `${b.maker}, ${b.year}. ${b.what}. ${choose.why?.[id] || choose.none || 'Not what you need.'} Not this one.`; tone = 'warn'; }
       else { say = `Not this one: it holds ${b.what.toLowerCase()} (${b.maker}, ${b.year}). Check your request slip.`; tone = 'warn'; }
     } else if (mode === 'file') {
       if (!pick) { say = 'Click a paper in your arms first.'; tone = 'warn'; }

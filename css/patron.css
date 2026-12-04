@@ -63,6 +63,6 @@
 .ans-give:hover,.ans-give:focus-visible{background:var(--amber)}
 
 /* the Notebook button, beside Pause (top right) */
-.menubtn.notebtn{right:calc(130px + env(safe-area-inset-right,0px))}
+.menubtn.notebtn{right:calc(138px + env(safe-area-inset-right,0px))}
 @media (prefers-reduced-motion:reduce){.patron-wrap *{transition:none!important;animation:none!important}}
 body.cutscene .notebtn{display:none!important}

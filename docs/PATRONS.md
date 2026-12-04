@@ -222,6 +222,27 @@ lines, and after it Tom says his reaction to each (`DO.reactions`, which splices
 Verified 2026-12-04: a wrong line + a good one → hint, then the teeth line → done; answer card fits 1366 × 650
 without scrolling; `desk.fits()` passes fresh / wrong + both hints / solved at 1366 × 650.
 
+## Built: patrons 2 and 3 (2026-12-04, later)
+
+- **Case 1 is gone**: its two tasks became patrons. `p2` **Mr. Fiske of Boston** ("my famous Parkman is as good as
+  being there"): fetch PARKMAN, stamp SECONDARY, "where did Parkman get his facts?" (moved here from case 2, which is
+  now readq, compare, Ganong's opinion). Answer: the line naming Champlain's book + SECONDARY.
+- `p3` **Captain Rowe**, who sells charts on Water Street: a fisherman says the French buried their dead on the
+  mainland. New research question (the cemetery question). **First box the student chooses** (`pick` on the case:
+  the slip says "Somebody who was on St. Croix Island in 1604–1605, and drew it"; Parkman, Lescarbot (came 1606),
+  Ganong, Kilby and Stewart each get their own reason when taken; the quest hand leads to the stacks but never to a
+  shelf). Desk: can a map be primary? then "where was the cemetery?" → "E the cemetery" in the map's list of things
+  ON the island (the shores are a separate list). Answer: that line + PRIMARY.
+- Day 2 now runs Tom → Fiske → Rowe → file everything (`file1`) → Mr. Harrow → Miss Lyle's letter (case 2).
+- Placeholder people: `fiske` and `rowe` in `FOLK`, built with Tom from `PATRON_IDS` into `W.patrons`; each waits by
+  your desk through its four stages (`waitsFor(n)` in world.js).
+- Saves: stage `case1` → `p2ask` (`STAGE_NOW`); `migratePatrons()` turns a finished case 1 into finished p2 + p3 and
+  shifts case 2's results past the question that moved.
+- Verified in the preview: Fiske end to end (wrong answer push-back, right answer), Rowe's slip and three wrong boxes
+  then Champlain, the map's Easy words hint, a wrong line's hint, the answer, filing four papers, Mr. Harrow's
+  report; notebook pages for both; `desk.fits()` for every p2/p3 task fresh and solved at 1366 × 650; save
+  migrations tested in node.
+
 ## Decisions for the user (the original list)
 
 1. **Wrong answers**: one in-character push-back and a retry (proposed), or the patron leaves with the wrong answer?

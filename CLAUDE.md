@@ -496,5 +496,8 @@ Read `README.md` first. This file is for agents working in the repo.
   stamp at task 1). Any future change that moves tasks between cases needs the same kind of migration.
 - Tom is a **placeholder** (a recoloured newsboy, `FOLK` id `tom`, built separately as `W.tom`): the user asked for
   placeholder characters for now.
+- **Patrons 2 and 3** (2026-12-04): Mr. Fiske (`p2`, Parkman) and Captain Rowe (`p3`, the map) replaced case 1. A
+  case with `pick` lets the student choose the box (stacks.js `choose`; never name it `pick` there, the shelf already
+  uses `pick` for the paper in your hands). Old saves: `STAGE_NOW` + `migratePatrons()` in saves.js.
 - **Eighth task type, `evidence`** (2026-12-04): click two lines that show something; `items[].say` is what the
   patron answers about each line, said after the answer card by `DO.reactions`. Tom (`p1`) uses it.
