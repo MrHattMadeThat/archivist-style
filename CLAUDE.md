@@ -207,7 +207,8 @@ Read `README.md` first. This file is for agents working in the repo.
   in `js/desk/bookart.js` (cut paper drawn in code, 640 × 440 scenes, `draw(ctx, t)`; `idle: true` scenes play once and
   hold with a gentle sway), viewer in `js/desk/book.js`. `Activities.books()` opens the shelf (three covers);
   `Activities.books({bookId})` opens one book directly (for the planned desk link). `window.book` test hooks:
-  `open(id)`, `shelf()`, `go(n)`, `draw(t)`, `page`, `id`. The shelf is the thing `books` in the Entrance Hall.
+  `open(id)`, `shelf()`, `go(n)`, `draw(t)`, `page`, `id`. The shelf is the thing `books`, now in the Society Library
+  (see "The library and the lecture hall" below).
 - Book 2 (the museum's history) dates: Gesner opens 5 April 1842; creditors take it 1843; they give it to the
   Mechanics' Institute 1846; the Natural History Society 1890; Union Street 1906. Where Gesner first opened is
   disputed (Mechanics' Institute vs Robertson's building on Prince William St), so the book names no building.
@@ -487,6 +488,29 @@ Read `README.md` first. This file is for agents working in the repo.
   "Unlocking the doors…". The `?v=` doesn't reach the desk's ES module imports.
 - An inline script before the others swaps the loading text for "Something didn't load. Refresh the page
   (Ctrl+Shift+R)…" if a script error or boot's rejected promise happens while the loading screen is up.
+
+## The library and the lecture hall: maps of their own (2026-12-04)
+
+- **The user**: the Society Library and the lecture hall (added the same day as rooms 5 and 6 of the gallery strip)
+  should be separate maps, with their own doors on the back walls of the side rooms; the lecture hall needed work, not
+  a copy. The galleries are back to four rooms (x -20..20).
+- **Doors**: `to-library` (back wall of the Gesner room, `GES_DOOR`) ↔ `to-gesner`; `to-hall` (back wall of Birds &
+  Mammals, `BIRD_DOOR`) ↔ `to-birds`. Drawn by `drawDoor` from each room's `doors`. To make room: the Gesner window is
+  gone and the portrait and bench moved right; the birds cabinet moved left to 16.6.
+- **`library`** (x 720..740, `buildLibrary`): the reading room (Miss Lyle's low shelf = thing `books`, two bookcases,
+  the card catalogue, the reading table with two student lamps) and Maps & Journals (journal rack, globe, lamp).
+- **`hall`** (x 760..780, `buildHall`): ONE room 20 long, no partition. Its wall is `drawHallWall(half)`: one
+  2000-px design drawn into two textures with the same `seed` (rooms may now set `seed`). The platform (front sprite +
+  a plank plane at y 0.5, solid), the lectern on it, three rows of empty chairs (`drawChairRow`) in two blocks, the
+  magic lantern in the centre aisle, the scallop chart on an easel (the `museum-pieces.js` scallop).
+- **Cards** S-1..3 and L-1..3 are `ROOM_CARDS` (pushed into `EXHIBITS` with `area` and `place`, like town cards).
+  The facts on them are listed in `docs/MUSEUM_LAYOUT.md` to check before release.
+- Music: `audioScene()` now uses any room's `score` (library 'gesner', hall 'entrance').
+- **Fixed in passing (old bug)**: tap-to-walk got stuck at a partition doorway's corner when walking left through it
+  (galleries too). `lineFree` now checks the path with 0.05 of spare clearance (`blocked(x, z, pad)`).
+- **The layout thinking** (what the hub needs, what to build next): `docs/MUSEUM_LAYOUT.md`.
+- Verified 2026-12-04 at 1366 × 650 with the real frame loop: both doors by E, tap-to-walk to every card in both
+  maps, a card opening, the picture books opening from the library; no console errors.
 
 ## Patrons: people bring the questions (2026-12-04)
 

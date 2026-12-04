@@ -12,7 +12,7 @@ The look: paper-cutout puppets on a 3D cardboard stage (Paper Mario structure), 
 | File | What it is |
 |---|---|
 | `arrival.html` | The arrival scene: a 26-second animated loop, taxi to museum doors. Three palettes to compare. |
-| `index.html` | The game: the walkable museum (four galleries, the Society Library and a lecture hall), the offices upstairs, and the stacks in the basement. |
+| `index.html` | The game: the walkable museum (four galleries, with the Society Library and the lecture hall behind doors at the back of the end galleries), the offices upstairs, and the stacks in the basement. |
 | [Museum piece cabinet](docs/mockups/museum-pieces.html) | Preview the four reusable specimen drawings and save transparent PNGs. The lecture hall uses the scallop drawing. |
 | `js/world.js` | The 3D world, the Archivist, Mr. Harrow, and the story engine (doors, dialogue, objectives, save). |
 | `js/audio.js`, `audio/` | Web Audio mixer (master, music, voices, effects; set in the pause menu, plus a **Read the lines aloud** switch on the start and pause menus). Every WAV except the voice is rendered by `node scripts/render_audio.mjs` (no dependencies): a period chamber score, one cue per area, for parlour piano, reed organ, string quartet, clarinet, flute, harp, music box, celesta and glass armonica; ambience beds (room tone, rail joints, and Union Street's wind, bell buoy and the Partridge Island fog horn); four takes each of hooves and footsteps; the cab's wheels and harness. Dialogue and coaching use Game Sound Kit's worker, local Chimera synthesizer and CMU Pronouncing Dictionary in `audio/voice/`. The cast lives in `js/audio.js` and enables the kit's read-aloud handling of years, decades and abbreviations. |

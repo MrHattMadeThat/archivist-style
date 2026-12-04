@@ -1382,18 +1382,16 @@ function drawWhip(ctx,W,H){const U=cabU(2.6,4.6);const stick=U([[3.06,2.32],[2.9
   line(ctx,U([[2.8,4.45],[2.92,4.3],[3.1,3.86],[3.16,3.44],[3.1,3.16]]),1.8,P.ink,0.9);line(ctx,U([[3.04,2.2],[3.07,2.66]]),7,P.ink);}
 
 /* ================= EXHIBITS: the facts ================= */
+// the doors in the back walls of the two end galleries: the Society Library behind the Gesner room, the lecture hall
+// behind Birds & Mammals (px on the room's 1000-px wall; world x = room x0 + px/100)
+const GES_DOOR_PX=130,BIRD_DOOR_PX=870,GES_DOOR=-20+GES_DOOR_PX/100,BIRD_DOOR=10+BIRD_DOOR_PX/100;
 const ROOMS=[
-  {name:'The Gesner Museum',score:'gesner',x0:-20,x1:-10,wp:0,sign:'THE GESNER MUSEUM · 1842',win:560,peel:840},
+  {name:'The Gesner Museum',score:'gesner',x0:-20,x1:-10,wp:0,sign:'THE GESNER MUSEUM · 1842',peel:840,doors:[{x:GES_DOOR_PX,label:'LIBRARY',sub:'Reading room'}]},
   {name:'Entrance Hall',score:'entrance',x0:-10,x1:0,wp:1,sign:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK',doors:[{x:800,label:'CURATOR',sub:'Private'}]},
   {name:'Fossils of Saint John',score:'fossils',x0:0,x1:10,wp:2,sign:'FOSSILS OF SAINT JOHN',win:760},
-  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',win:500,peel:120},
-  {name:'Society Library',score:'gesner',x0:-30,x1:-20,wp:0,sign:'SOCIETY LIBRARY',win:476},
-  {name:'Lecture Hall',score:'entrance',x0:20,x1:30,wp:5,sign:'LECTURE HALL'}];
+  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',win:440,peel:620,doors:[{x:BIRD_DOOR_PX,label:'LECTURE HALL',sub:'Meetings'}]}];
 const EXHIBITS=[
-  {id:'shell-study',room:5,no:'L-1',name:'Reading a shell',at:[25,-3.4],labelY:4.6,
-   head:'From the lecture notes',label:'SCALLOP. Study of a single valve.',
-   body:['Trace one of the long ribs with your eye. Start at the hinge and follow it to the rim. Now look for the finer lines that cross the ribs. Could you draw both sets of marks?']},
-  {id:'gesner',room:0,no:'G-1',name:'Portrait of Abraham Gesner',at:[-17.2,-3.4],labelY:5.0,
+  {id:'gesner',room:0,no:'G-1',name:'Portrait of Abraham Gesner',at:[-15.3,-3.4],labelY:5.0,
    label:'ABRAHAM GESNER, M.D. (1797–1864). Founder of the Gesner Museum, Saint John, 1842.',
    body:['Gesner was a doctor and geologist from Nova Scotia. In 1838 New Brunswick made him its provincial geologist, and he travelled the province collecting rocks, minerals and fossils.','On 5 April 1842 he opened his collection to the public in Saint John. The museum you are standing in grew out of it.'],
    now:'Gesner could not repay the loans that paid for his museum, and his creditors took the collection in 1843. It passed to the Mechanics’ Institute, then in 1890 to the Natural History Society.'},
@@ -1430,7 +1428,7 @@ const EXHIBITS=[
    label:'WOODLAND CARIBOU (RANGIFER TARANDUS). New Brunswick.',
    body:['In 1910 woodland caribou still lived in the forests of New Brunswick. Both males and females grow antlers.'],
    now:'Hunting and the loss of old forest drove them out. Caribou were gone from New Brunswick by the 1930s.'},
-  {id:'birds',room:3,no:'B-2',name:'Two vanishing birds',at:[18.1,-3.2],labelY:5.6,
+  {id:'birds',room:3,no:'B-2',name:'Two vanishing birds',at:[16.6,-3.2],labelY:5.6,
    label:'PASSENGER PIGEON (ECTOPISTES MIGRATORIUS). LABRADOR DUCK (CAMPTORHYNCHUS LABRADORIUS).',
    body:['Passenger pigeons once flew over North America in flocks of millions. By 1910 the last few lived in the Cincinnati Zoo. The very last one, Martha, died in 1914.','The Labrador duck wintered along the Atlantic coast, including the Bay of Fundy. No one has seen one alive since the 1870s. Museum specimens like this are all that is left.']},
   {id:'moths',room:3,no:'B-3',name:'A tin of naphthalene',at:[11.7,3.0],labelY:2.8,
@@ -1453,11 +1451,21 @@ const LODGE_ROOMS=[
   {name:'Your room',x0:410,x1:420,wp:5,win:640}];
 // the Nickel (the old Mechanics' Institute): the lobby with the box office, and the auditorium (its end wall is drawn
 // by drawScreenWall; dark: no gas sconces and no pools of lamplight)
+// the Society Library: the reading room (Miss Lyle's shelf, the card catalogue) and the maps and journals room
+const LIB_DOOR=738;
+const LIBRARY_ROOMS=[
+  {name:'The Society Library',score:'gesner',x0:720,x1:730,wp:0,sign:'SOCIETY LIBRARY'},
+  {name:'Maps & Journals',score:'gesner',x0:730,x1:740,wp:3,sign:'MAPS & JOURNALS',win:420,doors:[{x:(LIB_DOOR-730)*100,label:'GALLERIES',sub:'Gesner room'}]}];
+// the lecture hall is one room 20 units long, drawn as one wall (drawHallWall) cut into two halves with the same seed
+const HALL_DOOR=762;
+const HALL_ROOMS=[
+  {name:'The Lecture Hall',score:'entrance',x0:760,x1:770,draw:r=>drawHallWall(0),seed:1880},
+  {name:'The Lecture Hall',score:'entrance',x0:770,x1:780,draw:r=>drawHallWall(1),seed:1880}];
 const NICKEL_ROOMS=[
   {name:'The Nickel · the lobby',x0:660,x1:670,wp:1,sign:'THE NICKEL'},
   {name:'The Nickel · the pictures',x0:670,x1:680,dark:true,draw:drawScreenWall}];
 const AREAS={
-  museum:{id:'museum',x0:-30,x1:30,parts:[-20,-10,0,10,20],rooms:ROOMS,gas:[-29.2,-20.6,20.8,29.2,-19.1,-10.4,-5.8,-0.42,5.5,9.45]},
+  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-17.2,-10.4,-5.8,-0.42,5.5,9.45,10.6]},
   office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[60.9,69.55,74.8,80.45,89.1]},
   basement:{id:'basement',x0:120,x1:140,parts:[130],rooms:BASE_ROOMS,gas:[120.9,126.7,132.6,139.1]},
   // outdoors: no walls or gas sconces; a camera set further back and higher, so the building fits; a thinner, bluer fog
@@ -1477,7 +1485,12 @@ const AREAS={
   carleton:{id:'carleton',x0:600,x1:640,parts:[],rooms:[{name:'Carleton Street',x0:600,x1:640}],gas:[],outdoor:true,
     cam:{h:8.6,back:21,look:7.4,ahead:2,m:14},fog:[32,95,mix(P.far,P.skyBot,0.4)],fogDay:[18,80,'#8f979c']},
   // inside the Nickel (x 660..680)
-  nickel:{id:'nickel',x0:660,x1:680,parts:[670],rooms:NICKEL_ROOMS,gas:[660.9,669.1]}};
+  nickel:{id:'nickel',x0:660,x1:680,parts:[670],rooms:NICKEL_ROOMS,gas:[660.9,669.1]},
+  // the Society Library (x 720..740), through the door at the back of the Gesner room: the reading room, and maps
+  // and journals. Its own map, so the galleries stay four rooms.
+  library:{id:'library',x0:720,x1:740,parts:[730],rooms:LIBRARY_ROOMS,gas:[729.45,730.55,736.3]},
+  // the lecture hall (x 760..780), through the door at the back of Birds & Mammals: one long hall, no partition
+  hall:{id:'hall',x0:760,x1:780,parts:[],rooms:HALL_ROOMS,gas:[763.7,776.3]}};
 let AREA=AREAS.museum;
 // where each door leads, and where the Archivist steps out
 const F72_DOOR=190+550/80;// the museum's front door on Union Street (the facade's left edge + the door bay)
@@ -1497,14 +1510,18 @@ const DOORS={
   'to-carleton-st':{approach:'crossing',from:'square',at:[333.8,-1.4],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',637.4,-1.8],face:'front'},
   'to-king':{approach:'right',from:'carleton',at:[638.8,-1.4],labelY:4.6,name:'King Square',verb:'Walk back to King Square',to:['square',333.8,-1.0],face:'front'},
   'to-nickel':{from:'carleton',at:[INST_DOOR,-4.0],labelY:5.4,name:'the Nickel',verb:'Go in: the Nickel',to:['nickel',665,3.2],face:'back'},
-  'to-carleton':{from:'nickel',at:[665,4.1],labelY:1.4,name:'the street doors',verb:'Go out to Carleton Street',to:['carleton',INST_DOOR,-3.3],face:'front'}};
+  'to-carleton':{from:'nickel',at:[665,4.1],labelY:1.4,name:'the street doors',verb:'Go out to Carleton Street',to:['carleton',INST_DOOR,-3.3],face:'front'},
+  'to-library':{from:'museum',at:[GES_DOOR,-4.0],name:'the LIBRARY door',verb:'Go through: the Society Library',to:['library',LIB_DOOR,-3.5]},
+  'to-gesner':{from:'library',at:[LIB_DOOR,-4.0],name:'the door to the galleries',verb:'Go back to the galleries',to:['museum',GES_DOOR,-3.5]},
+  'to-hall':{from:'museum',at:[BIRD_DOOR,-4.0],name:'the LECTURE HALL door',verb:'Go through: the lecture hall',to:['hall',HALL_DOOR,-3.5]},
+  'to-birds':{from:'hall',at:[HALL_DOOR,-4.0],name:'the door to the galleries',verb:'Go back to the galleries',to:['museum',BIRD_DOOR,-3.5]}};
 // everything else you can walk up to and use (exhibits are in EXHIBITS)
 const THINGS=[
   ...Object.entries(DOORS).map(([id,d])=>({id,kind:'door',area:d.from,at:d.at,labelY:d.labelY??4.6,verb:d.verb||'Go through: '+d.name,door:d})),
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
   {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
-  {id:'books',kind:'books',area:'museum',at:[-27.7,-3.4],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
+  {id:'books',kind:'books',area:'library',at:[723.4,-3.2],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
   {id:'shelf-p-z',kind:'shelf',area:'basement',at:[128,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
@@ -1587,7 +1604,7 @@ function build(){
   TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
-  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,(r.draw||drawBackWall)(r),{border:0,seed:500+ai*10+i});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
+  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
   TX.stoneFloor=T(1024,512,drawStoneFloor,{border:0,repeat:[6,2]});
   TX.partD=T(1000,650,drawPartition(true),{border:4,seed:700});TX.poche=T(128,128,drawPoche,{border:0,grain:false,repeat:[1,1]});TX.partE=T(1000,650,drawPartition(false),{border:4,seed:701});
   TX.vMin=T(300,260,drawVitrine('minerals'));TX.vIns=T(300,260,drawVitrine('insects'));TX.vTri=T(300,260,drawVitrine('trilobites'));
@@ -1627,10 +1644,10 @@ function build(){
       const ww=plane(TX.glow,3.4,3.4,{add:true,opacity:0.22,order:-6});ww.position.set(x,4.3,-4.95);scene.add(ww);}}
   /* Gesner room */
   const ex=id=>EXHIBITS.find(e=>e.id===id);
-  put(TX.portrait,100,110,150,-17.2,3.5,-4.94,ex('gesner'));
+  put(TX.portrait,100,110,150,-15.3,3.5,-4.94,ex('gesner'));
   put(TX.vMin,110,150,260,-14.6,0,-1.4,ex('minerals'));solid(-14.6,-1.6,1.3,0.45);
   put(TX.cabRocks,100,150,560,-12.4,0,-4.55,ex('mohs'));solid(-12.4,-4.7,1.45,0.5);
-  put(TX.bench,110,150,120,-17.2,0,-4.55);solid(-17.2,-4.6,1.4,0.35);
+  put(TX.bench,110,150,120,-15.3,0,-4.55);solid(-15.3,-4.6,1.4,0.35);
   put(TX.lamp,100,70,320,-18.2,0,1.6,ex('lamp'));solid(-18.2,1.5,0.4,0.35);W.lampGlow=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.8});W.lampGlow.position.set(-18.2,2.62,1.65);scene.add(W.lampGlow);
   /* Entrance hall */
   const rug=plane(TX.rug,6.4,4,{order:-9});rug.rotation.x=-Math.PI/2;rug.position.set(-5,0.012,1.6);scene.add(rug);
@@ -1644,29 +1661,10 @@ function build(){
   W.attArm=S(TX.attArm,190,104,14);W.attArm.position.set((200-130)/190,(260-134)/190,0.01);W.att.add(W.attArm);
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
+  // the way to the library and the lecture hall: both are through doors at the back of the end galleries
   const directions=T(600,95,drawSign('← LIBRARY     ·     LECTURE HALL →',30),{border:3});
   put(directions,155,300,48,-8.1,2,-4.93);
   put(TX.notice,160,130,160,-7.2,3.2,-4.94,ex('notice'));
-  /* Society Library */
-  TX.kidShelf=T(220,380,drawKidShelf,{border:5});
-  put(TX.kidShelf,115,110,380,-27.7,0,-4.5,thing('books'));solid(-27.7,-4.55,0.98,0.4);
-  put(TX.bookcase,125,130,520,-22.2,0,-4.55);solid(-22.2,-4.55,1.05,0.4);
-  put(TX.sortTable,125,180,200,-25.3,0,-2.7);solid(-25.3,-2.8,1.4,0.5);
-  put(TX.bench,125,150,120,-25.3,0,-1.5);solid(-25.3,-1.5,1.2,0.3);
-
-  /* Lecture Hall */
-  const shellStudy=window.MuseumPieces.find(piece=>piece.id==='scallop');
-  const chart=T(280,216,(ctx)=>{
-    const sheet=box(10,10,260,193,1.3);fill(ctx,sheet,P.paper);ink(ctx,sheet,2);
-    line(ctx,[[6,10],[274,10]],7,P.woodDark);
-    ctx.save();ctx.translate(20,5);shellStudy.draw(ctx);ctx.restore();
-    txt(ctx,'SCALLOP',140,187,16,{c:P.ink});
-  },{border:3,seed:1910});
-  put(chart,65,140,108,25,3.6,-4.94,ex('shell-study'));
-  put(TX.lectern,100,70,260,22.5,0,-3.2,ex('shell-study'));solid(22.5,-3.2,0.45,0.35);
-  for(const x of [23,27])for(const z of [0,2.5]){
-    put(TX.bench,110,150,120,x,0,z);solid(x,z,1.35,0.35);
-  }
   put(TX.lectern,100,70,260,-2.2,0,-0.9,ex('book'));solid(-2.2,-0.9,0.45,0.35);
   put(TX.clock,100,60,150,-3.6,4.0,-4.93);W.pend=S(TX.pend,100,20,0);W.pend.position.set(-3.6,4.15,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);
@@ -1676,7 +1674,7 @@ function build(){
   put(TX.vTri,110,150,260,8.2,0,1.8,ex('trilobites'));solid(8.2,1.6,1.3,0.45);
   /* Birds & mammals */
   put(TX.caribou,105,260,460,14.4,0,-2.6,ex('caribou'));solid(14.4,-2.7,2.2,0.6);
-  put(TX.cabBirds,100,150,560,18.1,0,-4.55,ex('birds'));solid(18.1,-4.7,1.45,0.5);
+  put(TX.cabBirds,100,150,560,16.6,0,-4.55,ex('birds'));solid(16.6,-4.7,1.45,0.5);
   put(TX.moose,100,120,110,11.6,4.4,-4.94);
   put(TX.mothTable,100,90,250,11.7,0,2.0,ex('moths'));solid(11.7,2.0,0.6,0.35);
   /* the offices upstairs */
@@ -1698,7 +1696,7 @@ function build(){
   W.harArm=S(TX.harArm,215,40,10);W.harArm.position.set((178-120)/215,(470-90)/215,0.01);W.har.add(W.harArm);
   W.harSolid={x:0,z:0,hx:0.32,hz:0.28};BOXES.push(W.harSolid);
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
-  buildLodgings();buildNickel();
+  buildLodgings();buildNickel();buildLibrary();buildHall();
   W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.filter(f=>!PATRON_IDS.includes(f.id)).map(f=>makePerson(f,f.id));W.patrons=Object.fromEntries(PATRON_IDS.map(id=>[id,makePerson(FOLK.find(f=>f.id===id),id)]));
   W.benchReader=W.folk.find(f=>f.id==='folk2');
   TX.seatedReader=T(240,480,drawBenchReader(FOLK.find(f=>f.id==='folk2').body),{seed:1535});
@@ -1861,9 +1859,11 @@ function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
 /* ---------- player ---------- */
 const ME={x:-6.8,z:2.6,view:{mode:'side',facing:1},flip:null,dist:0,amp:0,pace:0,stride:0,gait:MOTION.walk,target:[],pending:null,stuck:0,idle:0};
 const RAD=0.42;
-function blocked(x,z){if(x<AREA.x0+RAD||x>AREA.x1-RAD||z<-5+RAD+0.1||z>4.6)return true;
-  for(const wx of AREA.parts)if(Math.abs(x-wx)<RAD+0.12&&!(z>-2+RAD*0.85&&z<1-RAD*0.85))return true;
-  for(const b of BOXES)if(Math.abs(x-b.x)<b.hx+RAD&&Math.abs(z-b.z)<b.hz+RAD)return true;return false;}
+// pad: extra clearance. The tap-to-walk path is checked with a little to spare (lineFree), because the walk moves x
+// then z: a path that grazed a doorway's corner used to leave the Archivist stuck against it.
+function blocked(x,z,pad=0){const r=RAD+pad;if(x<AREA.x0+r||x>AREA.x1-r||z<-5+r+0.1||z>4.6-pad)return true;
+  for(const wx of AREA.parts)if(Math.abs(x-wx)<r+0.12&&!(z>-2+RAD*0.85+pad&&z<1-RAD*0.85-pad))return true;
+  for(const b of BOXES)if(Math.abs(x-b.x)<b.hx+r&&Math.abs(z-b.z)<b.hz+r)return true;return false;}
 const roomAt=x=>AREA.rooms.find(r=>x>=r.x0&&x<r.x1)||AREA.rooms[0];
 /* pathfinding: A* on a quarter-unit grid of the floor, then string-pulled so the walk looks deliberate */
 const GS=0.25,GH=40;let GW=160,GRID=null;// the grid is rebuilt for each area (GRID=null), and when Mr. Harrow moves
@@ -1871,7 +1871,7 @@ function buildGrid(){GW=Math.round((AREA.x1-AREA.x0)/GS);GRID=new Uint8Array(GW*
 const cellOf=(x,z)=>[clamp(Math.floor((x-AREA.x0)/GS),0,GW-1),clamp(Math.floor((z+5)/GS),0,GH-1)];
 const cellPt=(i,j)=>[AREA.x0+(i+0.5)*GS,-5+(j+0.5)*GS];
 function freeNear(i,j){if(!GRID[j*GW+i])return[i,j];for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH&&!GRID[b*GW+a])return[a,b];}return null;}
-function lineFree(x0,z0,x1,z1){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/0.08);for(let k=1;k<=n;k++){const u=k/n;if(blocked(lerp(x0,x1,u),lerp(z0,z1,u)))return false;}return true;}
+function lineFree(x0,z0,x1,z1){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/0.08);for(let k=1;k<n;k++){const u=k/n;if(blocked(lerp(x0,x1,u),lerp(z0,z1,u),0.05))return false;}return!blocked(x1,z1);}
 function astar(s,g){const N=GW*GH,gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);const si=s[1]*GW+s[0],gi=g[1]*GW+g[0];gs[si]=0;const open=[si];
   const h=k=>{const dx=Math.abs(k%GW-g[0]),dz=Math.abs((k/GW|0)-g[1]);return Math.max(dx,dz)+0.414*Math.min(dx,dz);};
   while(open.length){let bi=0,bf=1e9;for(let q=0;q<open.length;q++){const f=gs[open[q]]+h(open[q]);if(f<bf){bf=f;bi=q;}}const cur=open[bi];open[bi]=open[open.length-1];open.pop();
@@ -2313,6 +2313,166 @@ function nickelTick(){if(!W.screenLight||AREA.id!=='nickel')return;const k=flick
 
 /* ================= THE TOWN: building King Square, the boarding house, and the train from outside =================
    (The drawings are with Union Street, above. These put them in the world.) */
+/* ================= THE SOCIETY LIBRARY AND THE LECTURE HALL =================
+   Two maps of their own (AREAS.library, AREAS.hall), reached through doors in the back walls of the end galleries:
+   the library behind the Gesner room, the lecture hall behind Birds & Mammals. Every card states something true. */
+const ROOM_CARDS=[
+  {id:'catalogue',area:'library',place:'The Society Library',no:'S-1',name:'The card catalogue',at:[728.2,-3.2],labelY:3.4,
+   label:'CARD CATALOGUE. One card for every book.',
+   body:['A library finds its books with cards. Each book has a card with its author, its title and a number that says which shelf it sits on.','Many libraries numbered their books by the Dewey Decimal system, which Melvil Dewey first published in 1876. Your stacks downstairs work on the same idea: file a thing in its proper place and anyone can find it again.']},
+  {id:'journals',area:'library',place:'Maps & Journals',no:'S-2',name:'Journals from away',at:[731.5,-3.4],labelY:4.6,
+   label:'JOURNALS RECEIVED IN EXCHANGE.',
+   body:['The Society printed its own Bulletin, first in 1882, and posted copies to other learned societies. They sent their journals back.','That is how a small library in Saint John could read the newest work from Boston, Ottawa, Montreal and London.']},
+  {id:'globe',area:'library',place:'Maps & Journals',no:'S-3',name:'The globe',at:[733.0,2.0],labelY:3.6,
+   label:'TERRESTRIAL GLOBE.',
+   body:['Turn the globe to Canada. In 1910 the Dominion of Canada had nine provinces. Alberta and Saskatchewan had become provinces only five years before, in 1905.','Newfoundland, with Labrador, was a separate British colony. On many maps of the time the British Empire was coloured pink or red.'],
+   now:'Newfoundland and Labrador joined Canada in 1949, and Nunavut became a territory in 1999. Canada now has ten provinces and three territories.'},
+  {id:'lantern',area:'hall',place:'The Lecture Hall',no:'L-1',name:'The magic lantern',at:[770,2.1],labelY:3.9,
+   label:'MAGIC LANTERN, with a box of glass slides.',
+   body:['Before slide projectors, a lecturer showed pictures with a magic lantern. A bright lamp shone through a picture on a small sheet of glass, and a lens threw it, large, onto the white screen.','With lantern slides a whole hall could look at the same fossil, map or bird at once.']},
+  {id:'shell-study',area:'hall',place:'The Lecture Hall',no:'L-2',name:'A teaching chart',at:[777.4,-2.2],labelY:4.6,
+   head:'From the lecture notes',label:'SCALLOP. One valve of the shell.',
+   body:['Lecturers drew big charts so that people at the back of the hall could see.','Trace one of the long ribs with your eye. Start at the hinge and follow it to the rim. Now look for the finer lines that cross the ribs. Could you draw both sets of marks?']},
+  {id:'lectern',area:'hall',place:'The Lecture Hall',no:'L-3',name:'Papers read before the Society',at:[766.4,-2.9],labelY:3.4,
+   label:'PAPERS READ BEFORE THE SOCIETY.',
+   body:['Members met here to hear papers about the rocks, plants and animals of the province. A paper was a talk written out in full and read aloud from the lectern.','The best papers were printed in the Society’s Bulletin. Libraries still keep copies, so you can read what was said in this room more than a hundred years ago.']}];
+for(const c of ROOM_CARDS)EXHIBITS.push(c);
+// the reading table: a long table under two green-shaded student lamps, books open on it, two chairs pushed in
+function drawReadingTable(ctx,W,H){
+  for(const x of [24,W/2-9,W-42]){const l=box(x,150,18,H-154,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
+  const ap=box(14,136,W-28,22,1);fill(ctx,ap,P.wood);shade(ctx,ap,0,136,0,158,0.4);ink(ctx,ap,2.5);
+  const top=box(0,120,W,18,1.5);fill(ctx,top,P.woodLight);ink(ctx,top,3);
+  for(const x of [150,410]){// a student lamp: brass foot and column, green shade, a pool of light on the table
+    const g=ctx.createRadialGradient(x,122,4,x,122,90);g.addColorStop(0,hexA(P.glow,0.55));g.addColorStop(1,hexA(P.glow,0));ctx.fillStyle=g;ctx.fillRect(x-90,96,180,30);
+    const ft=path(ell(x,116,20,6,12,0.04));fill(ctx,ft,P.brass);ink(ctx,ft,2);line(ctx,[[x,112],[x,58]],6,P.ink);line(ctx,[[x,112],[x,58]],3.5,P.brass);
+    const sh=path([[x-36,68],[x-18,38],[x+18,38],[x+36,68]],{smooth:false,jit:0.6});cel(ctx,sh,'#2f5a3c',{s:6,ha:0.25});ink(ctx,sh,2.5);
+    ctx.save();ctx.globalAlpha=0.8;fill(ctx,path(ell(x,70,32,5,12,0.02)),P.glow);ctx.restore();}
+  ctx.save();ctx.translate(276,118);const bk=path([[-58,0],[-52,-14],[0,-9],[52,-14],[58,0]],{smooth:false,jit:0.8});fill(ctx,bk,P.paper);line(ctx,[[0,-9],[0,0]],2);
+  for(let k=0;k<3;k++){line(ctx,[[-46,-9+k*3.2],[-8,-6+k*3.2]],1,P.ink,0.5);line(ctx,[[8,-6+k*3.2],[46,-9+k*3.2]],1,P.ink,0.5);}ink(ctx,bk,2);ctx.restore();
+  const cols=['#5b2a22','#2f4a5a','#4d5a2c'];for(let k=0;k<3;k++){const b=box(468-k*3,104-k*11,64,11,0.6);fill(ctx,b,cols[k]);ink(ctx,b,1.6);}
+  for(const x of [110,370]){// bentwood chairs, seen from behind, pushed in under the table
+    const wd=mix(P.woodDark,P.ink,0.1);line(ctx,[[x-26,H-4],[x-22,186]],6,wd);line(ctx,[[x+26,H-4],[x+22,186]],6,wd);
+    const hoop=path([[x-26,190],[x-30,120],[x-20,92],[x,86],[x+20,92],[x+30,120],[x+26,190]],{closed:false});ctx.save();ctx.strokeStyle=P.ink;ctx.lineWidth=11;ctx.stroke(hoop);ctx.strokeStyle=wd;ctx.lineWidth=6;ctx.stroke(hoop);ctx.restore();
+    const ring=path(ell(x,150,17,22,14,0.03));ctx.save();ctx.strokeStyle=P.ink;ctx.lineWidth=7;ctx.stroke(ring);ctx.strokeStyle=wd;ctx.lineWidth=3.5;ctx.stroke(ring);ctx.restore();
+    const seat=path(ell(x,190,38,8,14,0.03));fill(ctx,seat,P.wood);ink(ctx,seat,2.4);}}
+// the card catalogue: small drawers on a stand, one pulled out on top with its cards standing up
+function drawCardCat(ctx,W,H){
+  for(const x of [26,W-42]){const l=box(x,200,16,H-204,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
+  const st=box(14,190,W-28,16,1);fill(ctx,st,P.wood);ink(ctx,st,2.2);
+  const c=box(10,44,W-20,150,1.5);fill(ctx,c,P.wood);shade(ctx,c,W,0,0,0,0.35);ink(ctx,c,3);
+  const cw=(W-40)/4,ch=140/5;
+  for(let r=0;r<5;r++)for(let k=0;k<4;k++){const x=20+k*cw,y=50+r*ch;const d=box(x,y,cw-4,ch-4,0.5);fill(ctx,d,mix(P.wood,P.woodLight,0.3));ink(ctx,d,1.3);
+    const lb=box(x+cw/2-11,y+4,18,8,0.3);fill(ctx,lb,P.paper);ink(ctx,lb,0.8);dot(ctx,x+cw/2-2,y+18,2.6,P.brass);}
+  const dr=box(66,22,108,24,1);fill(ctx,dr,mix(P.wood,P.woodLight,0.3));ink(ctx,dr,2);
+  for(let k=0;k<13;k++){const x=72+k*7.6;const cd=box(x,10+rr(-2,3),6,16,0.3);fill(ctx,cd,mix(P.paper,P.glowDim,rr(0,0.3)));ink(ctx,cd,0.8);}
+  const tab=box(118,4,20,10,0.3);fill(ctx,tab,mix(P.paper,P.scarfA,0.3));ink(ctx,tab,1);}
+// the journal rack: sloping shelves with the covers of journals that came in exchange (all published by 1910)
+function drawJournalRack(ctx,W,H){
+  const fr=box(8,8,W-16,H-16,1.5);fill(ctx,fr,P.woodDark);ink(ctx,fr,3);const cr=box(0,0,W,22,1);fill(ctx,cr,P.wood);ink(ctx,cr,2.5);
+  const J=[['BULLETIN','Nat. Hist. Soc.','of New Brunswick','#c9b98e'],['THE OTTAWA','NATURALIST','','#a9b59a'],['PROCEEDINGS','Boston Society','of Natural History','#b8a07a'],
+    ['TRANSACTIONS','Royal Society','of Canada','#8f3f34'],['CANADIAN','RECORD','of Science','#6f8790'],['NATURE','','London','#d6ccb2']];
+  for(let s=0;s<3;s++){const y=34+s*112;const ledge=box(18,y+96,W-36,10,0.8);fill(ctx,ledge,P.wood);ink(ctx,ledge,1.8);
+    for(let k=0;k<2;k++){const[t1,t2,t3,c]=J[s*2+k];const x=24+k*((W-48)/2);ctx.save();ctx.translate(x+60,y+50);ctx.rotate(rr(-0.03,0.03));
+      const cov=box(-56,-48,112,96,0.8);fill(ctx,cov,c);ink(ctx,cov,1.8);const dark=c==='#8f3f34'||c==='#6f8790';const tc=dark?P.paper:P.ink;
+      line(ctx,[[-48,-36],[48,-36]],1.4,tc,0.6);txt(ctx,t1,0,-16,15,{c:tc,maxW:96});if(t2)txt(ctx,t2,0,4,12,{font:FT,c:tc,maxW:96});if(t3)txt(ctx,t3,0,20,11,{font:FT,c:tc,maxW:96});line(ctx,[[-48,34],[48,34]],1.4,tc,0.6);ctx.restore();}}}
+// a globe on a tripod stand, a brass meridian ring, the land in tan with the Empire in pink
+function drawGlobe(ctx,W,H){const cx=W/2,cy=118,r=72;
+  for(const[x2,lw] of [[34,7],[W-34,7],[cx+6,6]]){line(ctx,[[cx,236],[x2,H-6]],lw+4,P.ink);line(ctx,[[cx,236],[x2,H-6]],lw,P.woodDark);}
+  const col=box(cx-9,196,18,46,1);fill(ctx,col,P.wood);ink(ctx,col,2.2);
+  const g=path(ell(cx,cy,r,r,28,0.01));fill(ctx,g,mix('#6f8a86',P.paper,0.25));ctx.save();ctx.clip(g);
+  const land=[[[-30,-50],[0,-58],[18,-36],[4,-10],[-16,-4],[-34,-22]],[[-10,6],[14,2],[22,30],[6,58],[-8,40]],[[34,-46],[62,-30],[56,-2],[40,8],[30,-18]]];
+  land.forEach((pts,i)=>{const p=path(pts.map(([x,y])=>[cx+x,cy+y]),{jit:1.5});fill(ctx,p,i===0?'#c98a80':'#b89a64');ink(ctx,p,1.4);});
+  ctx.strokeStyle=hexA(P.ink,0.35);ctx.lineWidth=1;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.ellipse(cx,cy+k*26,Math.sqrt(r*r-(k*26)**2),6,0,0,TAU);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,cy,Math.abs(k)*16+2,r,0,0,TAU);ctx.stroke();}
+  shade(ctx,g,cx+r,cy-r,cx-r,cy+r,0.5);ctx.restore();ink(ctx,g,3);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-0.4);ctx.strokeStyle=P.ink;ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,r+8,-Math.PI*0.95,Math.PI*0.45);ctx.stroke();ctx.strokeStyle=P.brass;ctx.lineWidth=5;ctx.stroke();ctx.restore();
+  dot(ctx,cx-r*0.35,cy-r*0.4,9,hexA(P.paper,0.25));}
+// the lecture hall's end wall, 2000 px across, drawn into two 1000-px halves with the same seed: the door to the
+// galleries, two tall windows, and the lantern screen hanging from its roller in the middle
+function drawHallWall(half){return(ctx,W,H)=>{ctx.save();ctx.translate(-1000*half,0);const W2=2000;
+  const wp=P.wallpapers[5];ctx.fillStyle=wp;ctx.fillRect(0,0,W2,H);
+  ctx.save();const motif=mix(wp,P.paper,0.2);for(let y=64,r=0;y<520;y+=66,r++)for(let x=(r%2)*44;x<W2+44;x+=88){ctx.globalAlpha=0.55;const f=path([[x,y-16],[x+9,y-4],[x+5,y+10],[x,y+16],[x-5,y+10],[x-9,y-4]]);fill(ctx,f,motif);dot(ctx,x-14,y+12,3,motif);dot(ctx,x+14,y+12,3,motif);}ctx.restore();
+  for(let i=0;i<16;i++){const x=rr(0,W2),len=rr(60,260);const g=ctx.createLinearGradient(0,40,0,40+len);g.addColorStop(0,hexA(P.ink,rr(0.15,0.3)));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,40,rr(8,30),len);}
+  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.45));gb.addColorStop(0.3,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W2,H);
+  ctx.fillStyle=P.woodDark;ctx.fillRect(0,0,W2,40);for(let x=8;x<W2;x+=24){ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(x,28,12,8);}line(ctx,[[0,40],[W2,40]],3);
+  line(ctx,[[0,118],[W2,118]],7,P.woodLight);line(ctx,[[0,122],[W2,122]],2);
+  ctx.fillStyle=P.woodLight;ctx.fillRect(0,516,W2,14);line(ctx,[[0,516],[W2,516]],2.5);line(ctx,[[0,530],[W2,530]],2.5);
+  ctx.fillStyle=P.wood;ctx.fillRect(0,530,W2,120);for(let x=10;x<W2-60;x+=124)panel(ctx,x,542,112,84,P.wood);
+  ctx.fillStyle=P.woodDark;ctx.fillRect(0,632,W2,18);line(ctx,[[0,632],[W2,632]],2.5);
+  drawSash(ctx,560,210,150,250);drawSash(ctx,1440,210,150,250);
+  drawDoor(ctx,{x:(HALL_DOOR-760)*100,label:'GALLERIES',sub:'Birds & Mammals'});
+  // the screen: a white sheet on a roller, a batten at the foot, a cord to pull it up
+  const sh=box(760,138,480,330,1);fill(ctx,sh,mix(P.paper,P.skyBot,0.08));shade(ctx,sh,0,138,0,468,0.18);
+  ctx.save();ctx.clip(sh);for(let k=0;k<5;k++)line(ctx,[[800+k*96,140],[790+k*98,466]],1.2,P.ink,0.08);ctx.restore();ink(ctx,sh,2.5);
+  const roll=box(736,122,528,20,1);fill(ctx,roll,P.woodDark);ink(ctx,roll,2.5);for(const x of [736,1264]){const cap=path(ell(x,132,10,12,10,0.03));fill(ctx,cap,P.brass);ink(ctx,cap,2);}
+  const bat=box(752,462,496,14,1);fill(ctx,bat,P.wood);ink(ctx,bat,2.2);line(ctx,[[1000,476],[1000,500]],1.6,P.ink,0.8);const ts=path(ell(1000,506,6,9,10,0.05));fill(ctx,ts,P.felt);ink(ctx,ts,1.5);
+  ctx.restore();}}
+// the platform's front: panelled, with a light nosing along the top
+function drawDais(ctx,W,H){const f=box(0,8,W,H-10,1.5);fill(ctx,f,P.wood);shade(ctx,f,0,8,0,H,0.4);ink(ctx,f,3);
+  for(let x=14;x<W-60;x+=110)panel(ctx,x,20,96,H-30,P.wood);const n=box(-2,0,W+4,12,1);fill(ctx,n,P.woodLight);ink(ctx,n,2.5);}
+function drawPlanks(ctx,W,H){ctx.fillStyle=mix(P.woodLight,P.wood,0.45);ctx.fillRect(0,0,W,H);for(let y=0;y<H;y+=16){line(ctx,[[0,y],[W,y]],2,P.ink,0.5);for(let x=rr(0,120);x<W;x+=rr(90,180))line(ctx,[[x,y],[x,y+16]],1.5,P.ink,0.4);}}
+// a row of empty bentwood chairs from behind; someone has left a coat, someone else a hat
+function drawChairRow(v){return(ctx,W,H)=>{const n=5,sw=W/n,wd=mix(P.woodDark,P.ink,0.1);
+  for(let i=0;i<n;i++){const x=i*sw+sw/2;
+    line(ctx,[[x-28,H-4],[x-24,150]],6,wd);line(ctx,[[x+28,H-4],[x+24,150]],6,wd);
+    const seat=path(ell(x,150,42,9,14,0.03));fill(ctx,seat,P.wood);ink(ctx,seat,2.4);
+    // a solid back: the bent hoop filled in, with a pale caned panel in the middle
+    const back=path([[x-30,150],[x-34,70],[x-24,40],[x,34],[x+24,40],[x+34,70],[x+30,150],[x+20,150],[x+22,74],[x+14,52],[x,48],[x-14,52],[x-22,74],[x-20,150]],{jit:0.6});
+    cel(ctx,back,wd,{s:5,ha:0.2});ink(ctx,back,2.6);
+    const cane=path(ell(x,98,17,34,14,0.03));fill(ctx,cane,mix(P.case,P.woodLight,0.4));ctx.save();ctx.clip(cane);for(let k=-40;k<40;k+=7){line(ctx,[[x+k-20,60],[x+k+20,140]],1,P.ink,0.35);line(ctx,[[x+k+20,60],[x+k-20,140]],1,P.ink,0.35);}ctx.restore();ink(ctx,cane,2);
+    if((i+v)%4===1){const coat=path([[x-30,40],[x+30,40],[x+36,120],[x+20,170],[x-24,164],[x-36,110]],{jit:1.5});cel(ctx,coat,mix(P.coat2,P.ink,0.35),{s:6,ha:0.25});ink(ctx,coat,2.4);}}}}
+// the magic lantern, seen from behind on its stand: tin body, chimney, the slide carrier through its side, a red peep
+// window in the back door, and a box of slides on the shelf below
+function drawMagicLantern(ctx,W,H){const tin=mix(P.ink,P.case,0.35);
+  for(const x of [34,W-50]){const l=box(x,214,16,H-218,1);fill(ctx,l,P.woodDark);ink(ctx,l,2.5);}
+  const top=box(18,204,W-36,14,1);fill(ctx,top,P.woodLight);ink(ctx,top,2.5);const sf=box(28,300,W-56,10,1);fill(ctx,sf,P.wood);ink(ctx,sf,2);
+  const bx=box(56,262,84,38,1);fill(ctx,bx,'#7a6a52');ink(ctx,bx,2);const lb=box(72,272,52,16,0.4);fill(ctx,lb,P.paper);txt(ctx,'SLIDES',98,285,11,{font:FT,maxW:46});ink(ctx,lb,1);
+  const ch=box(92,24,36,70,1);cel(ctx,ch,tin,{s:5,ha:0.25});ink(ctx,ch,2.5);const cap=path([[82,30],[110,8],[138,30]],{smooth:false,jit:0.5});fill(ctx,cap,tin);ink(ctx,cap,2.2);
+  for(let k=0;k<3;k++)line(ctx,[[96,46+k*14],[124,46+k*14]],2,P.brass,0.7);
+  const body=box(48,88,124,116,1.5);cel(ctx,body,tin,{s:8,ha:0.3});ink(ctx,body,3);
+  for(const y of [92,198])line(ctx,[[50,y],[170,y]],3,P.brass);
+  const car=box(22,138,176,22,1);fill(ctx,car,P.woodLight);ink(ctx,car,2.2);const sl=box(150,132,40,34,0.6);fill(ctx,sl,mix(P.paper,P.skyBot,0.2));ink(ctx,sl,1.6);
+  ctx.save();ctx.globalAlpha=0.7;const sc=window.MuseumPieces?.find(p=>p.id==='scallop');if(sc){ctx.translate(152,134);ctx.scale(36/240,30/180);sc.draw(ctx);}ctx.restore();
+  const peep=path(ell(110,180,10,8,12,0.04));fill(ctx,peep,'#a3302a');ink(ctx,peep,1.8);dot(ctx,106,177,2.5,hexA(P.paper,0.6));
+  const kn=path(ell(160,112,6,6,8,0.05));fill(ctx,kn,P.brass);ink(ctx,kn,1.5);}
+// an easel with the scallop chart on it (the drawing is the museum-pieces scallop)
+function drawEasel(ctx,W,H){const wd=P.woodLight;
+  line(ctx,[[W/2,8],[W/2+8,H-6]],12,P.ink);line(ctx,[[W/2,8],[W/2+8,H-6]],7,P.woodDark);
+  for(const x2 of [26,W-26]){line(ctx,[[W/2,8],[x2,H-6]],12,P.ink);line(ctx,[[W/2,8],[x2,H-6]],7,wd);}
+  const sheet=box(28,40,W-56,250,1.3);fill(ctx,sheet,P.paper);ink(ctx,sheet,2);line(ctx,[[22,40],[W-22,40]],8,P.woodDark);
+  const sc=window.MuseumPieces?.find(p=>p.id==='scallop');if(sc){ctx.save();ctx.translate(36,60);ctx.scale((W-72)/240,(W-72)/240);sc.draw(ctx);ctx.restore();}
+  txt(ctx,'SCALLOP',W/2,236,22,{c:P.ink});txt(ctx,'one valve · the ribs',W/2,262,13,{font:FT,c:P.ink,a:0.8,maxW:W-80});
+  const ledge=box(14,288,W-28,16,1);fill(ctx,ledge,wd);ink(ctx,ledge,2.4);}
+function buildLibrary(){const card=id=>EXHIBITS.find(e=>e.id===id);
+  TX.kidShelf=T(220,380,drawKidShelf,{border:5});TX.readTable=T(560,260,drawReadingTable,{border:5,seed:1801});TX.cardCat=T(240,270,drawCardCat,{border:5,seed:1802});
+  TX.journals=T(300,380,drawJournalRack,{border:5,seed:1803});TX.globe=T(220,330,drawGlobe,{border:5,seed:1804});
+  // the reading room: two bookcases with Miss Lyle's low shelf between them (a rug for sitting on), the card catalogue,
+  // and the long table under its lamps
+  put(TX.bookcase,125,130,520,721.3,0,-4.55);solid(721.3,-4.6,1.0,0.4);
+  put(TX.kidShelf,115,110,380,723.4,0,-4.5,thing('books'));solid(723.4,-4.55,0.95,0.4);
+  const rug=plane(TX.rug,3.0,1.8,{order:-9});rug.rotation.x=-Math.PI/2;rug.position.set(723.4,0.012,-2.6);scene.add(rug);
+  put(TX.bookcase,125,130,520,725.5,0,-4.55);solid(725.5,-4.6,1.0,0.4);
+  put(TX.cardCat,110,120,270,728.2,0,-4.4,card('catalogue'));solid(728.2,-4.45,1.0,0.4);
+  put(TX.readTable,110,280,260,725.0,0,-0.4);solid(725.0,-0.5,2.45,0.45);
+  for(const x of [150,410]){const g=S(TX.glow,256/1.3,128,128,{add:true,fog:false,opacity:0.55});g.position.set(725+(x-280)/110,(260-70)/110,-0.38);scene.add(g);W.gas.push(g);
+    const pool=plane(TX.glow,3,2,{add:true,opacity:0.16,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(725+(x-280)/110,0.012,-0.1);scene.add(pool);}
+  // maps and journals: the journal rack, a bench under the window, the globe
+  put(TX.journals,110,150,380,731.5,1.0,-4.93,card('journals'));
+  put(TX.bench,110,150,120,734.2,0,-4.55);solid(734.2,-4.6,1.4,0.35);
+  put(TX.globe,110,110,330,733.0,0,1.0,card('globe'));solid(733.0,0.95,0.5,0.35);
+  put(TX.lamp,100,70,320,738.6,0,2.6);solid(738.6,2.5,0.4,0.35);
+  const lg=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.7});lg.position.set(738.6,2.62,2.65);scene.add(lg);W.gas.push(lg);}
+function buildHall(){const card=id=>EXHIBITS.find(e=>e.id===id);
+  TX.hallChairs=[0,1,2].map(v=>T(620,230,drawChairRow(v),{border:3,seed:1820+v}));TX.dais=T(1100,60,drawDais,{border:3,seed:1830});
+  TX.daisTop=T(512,128,drawPlanks,{border:0,seed:1831});TX.mLantern=T(220,380,drawMagicLantern,{border:5,seed:1832});TX.easel=T(260,430,drawEasel,{border:5,seed:1833});
+  TX.hallSign=T(1000,110,drawSign('LECTURE HALL',54),{border:4,seed:1834});const sg=S(TX.hallSign,150,500,55);sg.position.set(770,5.85,-4.97);scene.add(sg);
+  // the platform under the screen, with the lectern to one side so it does not hide the pictures
+  put(TX.dais,100,550,60,770,0,-3.5);const top=plane(TX.daisTop,11,1.5,{order:-9});top.rotation.x=-Math.PI/2;top.position.set(770,0.5,-4.25);scene.add(top);solid(770,-4.25,5.5,0.75);
+  put(TX.lectern,100,70,260,766.4,0.5,-4.1,card('lectern'));
+  put(TX.easel,105,130,430,777.4,0,-3.3,card('shell-study'));solid(777.4,-3.3,0.7,0.3);
+  // three rows of chairs facing the screen, in two blocks with an aisle down the middle for the lantern
+  [-1.5,0.3,2.1].forEach((z,r)=>{for(const[x,k] of [[765.2,0],[774.8,1]]){put(TX.hallChairs[(r+k)%3],115,310,230,x,0,z);solid(x,z-0.05,2.55,0.26);}});
+  put(TX.mLantern,110,110,380,770,0,1.2,card('lantern'));solid(770,1.2,0.45,0.3);}
+
 function buildSquare(a){
   TX.sqGround=T(2048,600,drawSquareGround,{border:0,seed:1400});TX.sideGround=T(1024,300,drawSidewalkGround,{border:0,seed:1401,repeat:[2,1]});
   TX.grassG=T(256,256,(ctx,W,H)=>{ctx.fillStyle=GRASS();ctx.fillRect(0,0,W,H);for(let i=0;i<500;i++){ctx.strokeStyle=R()<0.5?hexA(P.ink,0.3):hexA('#9ab07a',0.1);ctx.lineWidth=1.4;const x=rr(0,W),y=rr(0,H);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-2,2),y-rr(4,9));ctx.stroke();}},{border:0,grain:false,repeat:[6,3],seed:1409});
@@ -2741,7 +2901,7 @@ function audioScene(){
   if(AREA.id==='square'||AREA.id==='carleton')return 'street';
   if(AREA.id==='nickel')return 'entrance';
   if(AREA.id==='lodgings')return 'office';
-  if(AREA.id==='museum')return roomAt(ME.x).score;
+  if(roomAt(ME.x).score)return roomAt(ME.x).score;// the galleries, the library, the lecture hall
   return AREA.id==='basement'?'stacks':AREA.id;
 }
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
