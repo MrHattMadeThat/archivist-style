@@ -560,3 +560,23 @@ Read `README.md` first. This file is for agents working in the repo.
 - The job card (`card: 'duties'`) now follows the patron loop: Ask, Fetch, primary or secondary + proof, Answer and file.
 - Verified with the real frame loop (rAF shim, simulated 60 fps): diary prompt, the lesson, the walk, the early-desk
   line, and the desk opening with Mr. Harrow's coach; no errors. Not played by a student yet.
+
+## Placement pass, room by room (2026-12-04)
+
+- **The user**: things were placed haphazardly (signs half hidden in the Entrance Hall, cases in odd spots, the birds'
+  cabinet over the LECTURE HALL door). Rule now (comment at the top of the Gesner block in `build()`): every wall
+  thing has its own stretch of wall, tall cabinets stay under the room sign (cabinets drawn at 108 px a unit),
+  free-standing cases stand forward at z about 1.4 (in front of the walkway, so they hide only the skirting), lamps and
+  small tables go in the front corners (the camera clamp throws them off the wall).
+- **Moved**: Gesner: sconce -10.4 → -13.55 (the portrait between two lamps), cabinet -11.75, minerals case forward,
+  bench removed (always hidden behind the case). Entrance: directions plaque under the Society's sign over the
+  attendant, notice board -8.45, sconce -5.8 → -7.05, clock smaller at -3.65, the visitors' book by the way in
+  (-8.3, 1.9), not in front of the CURATOR door. Fossils: insects' case under the Fern Ledges slab, trilobites' case
+  under the window. Birds: the window is gone (sun fades skins; it sat behind the caribou), caribou at 12.9 with the
+  moose head over its back, cabinet 16.4 clear of the door, naphthalene in the front-right corner; moths follow the
+  cabinet. Offices: the Curator's sconces flank his window (one was behind the bookcase), the landing sconce centred,
+  your office's lamp in the front corner (it stood in front of the window). Library: reading table forward (it hid
+  Miss Lyle's shelf), globe to the front corner. Hall: easel off the sconce. Every card's `at` moved with its thing.
+- Verified in the preview: every room rendered with `museum.frame()`, tap-to-walk reaches every card and door in the
+  galleries, library, hall and offices, the real frame loop moves you, no errors. The stacks, the foot of the stairs
+  and the lodgings were looked at and left alone.

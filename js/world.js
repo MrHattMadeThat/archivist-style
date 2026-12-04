@@ -1389,49 +1389,49 @@ const ROOMS=[
   {name:'The Gesner Museum',score:'gesner',x0:-20,x1:-10,wp:0,sign:'THE GESNER MUSEUM · 1842',peel:840,doors:[{x:GES_DOOR_PX,label:'LIBRARY',sub:'Reading room'}]},
   {name:'Entrance Hall',score:'entrance',x0:-10,x1:0,wp:1,sign:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK',doors:[{x:800,label:'CURATOR',sub:'Private'}]},
   {name:'Fossils of Saint John',score:'fossils',x0:0,x1:10,wp:2,sign:'FOSSILS OF SAINT JOHN',win:760},
-  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',win:440,peel:620,doors:[{x:BIRD_DOOR_PX,label:'LECTURE HALL',sub:'Meetings'}]}];
+  {name:'Birds & Mammals',score:'birds',x0:10,x1:20,wp:3,sign:'BIRDS & MAMMALS',peel:200,doors:[{x:BIRD_DOOR_PX,label:'LECTURE HALL',sub:'Meetings'}]}];
 const EXHIBITS=[
-  {id:'gesner',room:0,no:'G-1',name:'Portrait of Abraham Gesner',at:[-15.3,-3.4],labelY:5.0,
+  {id:'gesner',room:0,no:'G-1',name:'Portrait of Abraham Gesner',at:[-15.4,-3.4],labelY:5.0,
    label:'ABRAHAM GESNER, M.D. (1797–1864). Founder of the Gesner Museum, Saint John, 1842.',
    body:['Gesner was a doctor and geologist from Nova Scotia. In 1838 New Brunswick made him its provincial geologist, and he travelled the province collecting rocks, minerals and fossils.','On 5 April 1842 he opened his collection to the public in Saint John. The museum you are standing in grew out of it.'],
    now:'Gesner could not repay the loans that paid for his museum, and his creditors took the collection in 1843. It passed to the Mechanics’ Institute, then in 1890 to the Natural History Society.'},
-  {id:'minerals',room:0,no:'G-2',name:'Minerals from the Fundy shore',at:[-14.6,-0.2],labelY:3.0,
+  {id:'minerals',room:0,no:'G-2',name:'Minerals from the Fundy shore',at:[-15.4,2.6],labelY:3.0,
    label:'MINERALS FROM THE TRAP OF NOVA SCOTIA. Amethyst, agate and zeolites. Collected by Dr. Gesner.',
    body:['The dark volcanic rock along the Bay of Fundy shore of Nova Scotia is full of hollows lined with crystals. Gesner collected them on his travels.','His 1842 catalogue listed 1,263 rocks, minerals and fossils.']},
-  {id:'mohs',room:0,no:'G-3',name:'Specimen No. 906',at:[-12.4,-3.2],labelY:5.6,
+  {id:'mohs',room:0,no:'G-3',name:'Specimen No. 906',at:[-11.75,-3.2],labelY:5.6,
    label:'GESNER No. 906. “From the Collection of Mohs.”',
    body:['Gesner numbered his specimens. One old label says it came from the collection of Mohs.','Friedrich Mohs was a German mineralogist. He made the scratch test for hardness that geologists still use: talc is 1, diamond is 10.']},
-  {id:'lamp',room:0,no:'G-4',name:'A kerosene lamp',at:[-18.2,2.6],labelY:3.4,
+  {id:'lamp',room:0,no:'G-4',name:'A kerosene lamp',at:[-18.6,3.4],labelY:3.4,
    label:'KEROSENE LAMP. The oil was first made by Dr. Gesner.',
    body:['In 1846 Gesner showed that he could make a clean-burning lamp oil from coal. He named it kerosene.','Lamps like this lit homes, shops and ships across North America before electric light.']},
   {id:'attendant',room:1,no:'H-1',name:'The attendant',at:[-5,-2.1],labelY:3.4,
    label:'INQUIRIES.',
    body:['“Good evening. You must be the new archivist. The Society moved everything into this building in 1906, and nobody has catalogued it properly since.”','“The keys are yours. Mind the moths in Birds & Mammals.”'],talk:true},
-  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-7.2,-3.4],labelY:4.6,
+  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-8.45,-3.4],labelY:4.6,
    label:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK. Museum. Founded 1862.',
    body:['A group of Saint John naturalists formed the Society in 1862 to study the province’s rocks, plants and animals.','In 1906 the Society bought this building on Union Street and moved its collections in.'],
    now:'In 1929 the Society handed its collections to the province. They became the New Brunswick Museum, which opened on Douglas Avenue in the early 1930s.'},
-  {id:'book',room:1,no:'H-3',name:'The visitors’ book',at:[-2.2,0.2],labelY:3.0,
+  {id:'book',room:1,no:'H-3',name:'The visitors’ book',at:[-8.3,2.95],labelY:3.0,
    label:'VISITORS ARE ASKED TO SIGN THEIR NAMES.',
    body:['Visitors signed in at the door. Old visitors’ books are a primary source: they can show historians who came to a museum, where they came from, and when.']},
   {id:'fern',room:2,no:'F-1',name:'Plants from the Fern Ledges',at:[2.9,-3.4],labelY:5.4,
    label:'FOSSIL PLANTS, FERN LEDGES, LANCASTER. Collected by C. F. Hartt.',
    body:['The Fern Ledges are rocks on the shore at Lancaster, just west of Saint John harbour. They are full of fossil plants: fern-like fronds, strap-shaped leaves and the ribbed stems of giant horsetails.','Fred Hartt collected them in the 1860s. They were the first specimens the Society bought for its museum.']},
-  {id:'insects',room:2,no:'F-2',name:'The oldest insects?',at:[5.2,0.2],labelY:3.0,
+  {id:'insects',room:2,no:'F-2',name:'The oldest insects?',at:[2.9,2.6],labelY:3.0,
    label:'FOSSIL INSECTS, FERN LEDGES. DEVONIAN. The oldest insects known.',
    body:['Hartt also found wings of insects in the Fern Ledges rocks. Samuel Scudder of Boston described them in the 1860s, and the rocks were thought to be Devonian. That made these the oldest insects anyone had found.'],
    now:'The label is wrong. In 1914 Marie Stopes showed the plants are younger than Devonian. The rocks are about 315 million years old, from the Carboniferous. Older insects have since been found elsewhere.'},
-  {id:'trilobites',room:2,no:'F-3',name:'Trilobites of Saint John',at:[8.2,2.9],labelY:3.0,
+  {id:'trilobites',room:2,no:'F-3',name:'Trilobites of Saint John',at:[7.5,2.6],labelY:3.0,
    label:'TRILOBITES (PARADOXIDES), CAMBRIAN ROCKS OF SAINT JOHN. G. F. Matthew.',
    body:['Trilobites were sea animals with hard, segmented shells. These lived over 500 million years ago, in the Cambrian.','George F. Matthew worked for the customs office in Saint John and studied fossils in his spare time. He described many Cambrian animals from the rocks around the city and was the Society’s curator for many years.']},
-  {id:'caribou',room:3,no:'B-1',name:'Woodland caribou',at:[14.4,-1.2],labelY:4.6,
+  {id:'caribou',room:3,no:'B-1',name:'Woodland caribou',at:[12.9,-1.2],labelY:4.6,
    label:'WOODLAND CARIBOU (RANGIFER TARANDUS). New Brunswick.',
    body:['In 1910 woodland caribou still lived in the forests of New Brunswick. Both males and females grow antlers.'],
    now:'Hunting and the loss of old forest drove them out. Caribou were gone from New Brunswick by the 1930s.'},
-  {id:'birds',room:3,no:'B-2',name:'Two vanishing birds',at:[16.6,-3.2],labelY:5.6,
+  {id:'birds',room:3,no:'B-2',name:'Two vanishing birds',at:[16.4,-3.2],labelY:5.6,
    label:'PASSENGER PIGEON (ECTOPISTES MIGRATORIUS). LABRADOR DUCK (CAMPTORHYNCHUS LABRADORIUS).',
    body:['Passenger pigeons once flew over North America in flocks of millions. By 1910 the last few lived in the Cincinnati Zoo. The very last one, Martha, died in 1914.','The Labrador duck wintered along the Atlantic coast, including the Bay of Fundy. No one has seen one alive since the 1870s. Museum specimens like this are all that is left.']},
-  {id:'moths',room:3,no:'B-3',name:'A tin of naphthalene',at:[11.7,3.0],labelY:2.8,
+  {id:'moths',room:3,no:'B-3',name:'A tin of naphthalene',at:[19.0,3.4],labelY:2.8,
    label:'NAPHTHALENE. Keep the cases closed.',
    body:['Clothes moths and carpet beetles eat feathers, fur and wool. In an old museum they are a curator’s worst enemy.','Curators fought back with naphthalene: mothballs. The smell was part of visiting a museum.']}
 ];
@@ -1442,7 +1442,7 @@ const EXHIBITS=[
 const OFFICE_ROOMS=[
   {name:'The Curator’s Office',x0:60,x1:70,wp:1,sign:'THE CURATOR',win:560},
   {name:'The Landing',x0:70,x1:80,wp:3,sign:'STAFF ONLY',doors:[{x:250,label:'GALLERIES',sub:'Stairs down'},{x:750,label:'STACKS',sub:'Basement'}]},
-  {name:'Your Office',x0:80,x1:90,wp:2,sign:'ARCHIVES',win:720,peel:120}];
+  {name:'Your Office',x0:80,x1:90,wp:2,sign:'ARCHIVES',win:720,peel:470}];
 const BASE_ROOMS=[
   {name:'The Stacks',x0:120,x1:130,cellar:true,sign:'THE STACKS'},
   {name:'Foot of the Stairs',x0:130,x1:140,cellar:true,sign:'ARCHIVES · BASEMENT',doors:[{x:500,label:'OFFICES',sub:'Stairs up'}]}];
@@ -1465,8 +1465,8 @@ const NICKEL_ROOMS=[
   {name:'The Nickel · the lobby',x0:660,x1:670,wp:1,sign:'THE NICKEL'},
   {name:'The Nickel · the pictures',x0:670,x1:680,dark:true,draw:drawScreenWall}];
 const AREAS={
-  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-17.2,-10.4,-5.8,-0.42,5.5,9.45,10.6]},
-  office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[60.9,69.55,74.8,80.45,89.1]},
+  museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-17.2,-13.55,-7.05,-0.42,5.5,9.45,10.6]},
+  office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[63.55,67.65,75,80.45,89.1]},
   basement:{id:'basement',x0:120,x1:140,parts:[130],rooms:BASE_ROOMS,gas:[120.9,126.7,132.6,139.1]},
   // outdoors: no walls or gas sconces; a camera set further back and higher, so the building fits; a thinner, bluer fog
   street:{id:'street',x0:170,x1:230,parts:[],rooms:[{name:'Union Street',x0:170,x1:230}],gas:[],outdoor:true,
@@ -1644,11 +1644,14 @@ function build(){
       const ww=plane(TX.glow,3.4,3.4,{add:true,opacity:0.22,order:-6});ww.position.set(x,4.3,-4.95);scene.add(ww);}}
   /* Gesner room */
   const ex=id=>EXHIBITS.find(e=>e.id===id);
-  put(TX.portrait,100,110,150,-15.3,3.5,-4.94,ex('gesner'));
-  put(TX.vMin,110,150,260,-14.6,0,-1.4,ex('minerals'));solid(-14.6,-1.6,1.3,0.45);
-  put(TX.cabRocks,100,150,560,-12.4,0,-4.55,ex('mohs'));solid(-12.4,-4.7,1.45,0.5);
-  put(TX.bench,110,150,120,-15.3,0,-4.55);solid(-15.3,-4.6,1.4,0.35);
-  put(TX.lamp,100,70,320,-18.2,0,1.6,ex('lamp'));solid(-18.2,1.5,0.4,0.35);W.lampGlow=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.8});W.lampGlow.position.set(-18.2,2.62,1.65);scene.add(W.lampGlow);
+  // Layout rule for every gallery (2026-12-04): each thing on the back wall has its own stretch of wall (nothing
+  // overlaps, nothing tucked behind a partition), tall cabinets stay under the room's sign, and the free-standing
+  // cases stand forward (z about 1.4), in front of the walkway between the doorways, so they hide only the skirting.
+  // Lamps and small tables go in the front corners, where they hide nothing.
+  put(TX.portrait,100,110,150,-15.4,3.5,-4.94,ex('gesner'));
+  put(TX.vMin,110,150,260,-15.4,0,1.4,ex('minerals'));solid(-15.4,1.2,1.3,0.45);
+  put(TX.cabRocks,108,150,560,-11.75,0,-4.55,ex('mohs'));solid(-11.75,-4.7,1.35,0.5);
+  put(TX.lamp,100,70,320,-18.6,0,2.4,ex('lamp'));solid(-18.6,2.3,0.4,0.35);W.lampGlow=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.8});W.lampGlow.position.set(-18.6,2.62,2.45);scene.add(W.lampGlow);
   /* Entrance hall */
   const rug=plane(TX.rug,6.4,4,{order:-9});rug.rotation.x=-Math.PI/2;rug.position.set(-5,0.012,1.6);scene.add(rug);
   put(TX.desk,160,210,300,-5,0,-3.1,ex('attendant'));solid(-5,-3.3,1.6,0.6);
@@ -1662,21 +1665,24 @@ function build(){
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
   // the way to the library and the lecture hall: both are through doors at the back of the end galleries
-  const directions=T(600,95,drawSign('← LIBRARY     ·     LECTURE HALL →',30),{border:3});
-  put(directions,155,300,48,-8.1,2,-4.93);
-  put(TX.notice,160,130,160,-7.2,3.2,-4.94,ex('notice'));
-  put(TX.lectern,100,70,260,-2.2,0,-0.9,ex('book'));solid(-2.2,-0.9,0.45,0.35);
-  put(TX.clock,100,60,150,-3.6,4.0,-4.93);W.pend=S(TX.pend,100,20,0);W.pend.position.set(-3.6,4.15,-4.92);scene.add(W.pend);
+  // under the Society's sign and over the attendant (who gives directions): a second, smaller plaque
+  const directions=T(600,95,drawSign('← LIBRARY   ·   LECTURE HALL →',40),{border:3});
+  put(directions,175,300,48,-5,5.22,-4.93);
+  put(TX.notice,160,130,160,-8.45,3.2,-4.94,ex('notice'));
+  // the visitors' book stands by the way in, at the front of the hall, not in front of the CURATOR door
+  put(TX.lectern,100,70,260,-8.3,0,1.9,ex('book'));solid(-8.3,1.9,0.45,0.35);
+  put(TX.clock,120,60,150,-3.65,3.3,-4.93);W.pend=S(TX.pend,120,20,0);W.pend.position.set(-3.65,3.3+0.15*100/120,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);
-  /* Fossils */
-  put(TX.fern,100,200,150,2.9,3.5,-4.94,ex('fern'));
-  put(TX.vIns,110,150,260,5.2,0,-1.1,ex('insects'));solid(5.2,-1.3,1.3,0.45);
-  put(TX.vTri,110,150,260,8.2,0,1.8,ex('trilobites'));solid(8.2,1.6,1.3,0.45);
-  /* Birds & mammals */
-  put(TX.caribou,105,260,460,14.4,0,-2.6,ex('caribou'));solid(14.4,-2.7,2.2,0.6);
-  put(TX.cabBirds,100,150,560,16.6,0,-4.55,ex('birds'));solid(16.6,-4.7,1.45,0.5);
-  put(TX.moose,100,120,110,11.6,4.4,-4.94);
-  put(TX.mothTable,100,90,250,11.7,0,2.0,ex('moths'));solid(11.7,2.0,0.6,0.35);
+  /* Fossils: the insects' case under the Fern Ledges slab they came from, the trilobites' case under the window */
+  put(TX.fern,100,200,150,2.9,3.6,-4.94,ex('fern'));
+  put(TX.vIns,110,150,260,2.9,0,1.4,ex('insects'));solid(2.9,1.2,1.3,0.45);
+  put(TX.vTri,110,150,260,7.5,0,1.4,ex('trilobites'));solid(7.5,1.2,1.3,0.45);
+  /* Birds & mammals: the caribou on its own stretch of wall with the moose head over its back, the birds' cabinet
+     between it and the LECTURE HALL door, the naphthalene in the front corner */
+  put(TX.caribou,120,260,460,12.9,0,-2.6,ex('caribou'));solid(12.9,-2.7,1.95,0.55);
+  put(TX.moose,115,120,110,13.6,4.3,-4.94);
+  put(TX.cabBirds,108,150,560,16.4,0,-4.55,ex('birds'));solid(16.4,-4.7,1.35,0.5);
+  put(TX.mothTable,100,90,250,19.0,0,2.4,ex('moths'));solid(19.0,2.4,0.6,0.35);
   /* the offices upstairs */
   put(TX.bookcase,100,130,520,61.7,0,-4.6);solid(61.7,-4.6,1.3,0.4);
   put(TX.bigDesk,160,220,300,65.2,0,-3.0,thing('harrow'));solid(65.2,-3.2,1.45,0.6);
@@ -1686,7 +1692,7 @@ function build(){
   put(TX.letters,110,110,200,75,1.0,-4.94);put(TX.bench,110,150,120,75,0,-4.55);solid(75,-4.6,1.4,0.35);
   put(TX.filing,100,90,300,81.3,0,-4.6);solid(81.3,-4.6,0.9,0.4);
   put(TX.myDesk,150,210,320,84.2,0,-2.6,thing('mydesk'));solid(84.2,-2.8,1.45,0.55);
-  put(TX.lamp,100,70,320,88.9,0,1.8);solid(88.9,1.7,0.4,0.35);
+  put(TX.lamp,100,70,320,89.2,0,2.8);solid(89.2,2.7,0.4,0.35);// front corner: it used to stand in front of the window
   // Mr. Harrow: a standing rig (body, head, eyes, the arm that holds the letter). He gestures while he talks.
   W.har=new THREE.Group();W.har.scale.setScalar(0.95);scene.add(W.har);const hb=S(TX.harBody,215,120,470);W.har.add(hb);hb.art.userData.ex=thing('harrow');PICK.push(hb.art);
   const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});
@@ -2323,14 +2329,14 @@ const ROOM_CARDS=[
   {id:'journals',area:'library',place:'Maps & Journals',no:'S-2',name:'Journals from away',at:[731.5,-3.4],labelY:4.6,
    label:'JOURNALS RECEIVED IN EXCHANGE.',
    body:['The Society printed its own Bulletin, first in 1882, and posted copies to other learned societies. They sent their journals back.','That is how a small library in Saint John could read the newest work from Boston, Ottawa, Montreal and London.']},
-  {id:'globe',area:'library',place:'Maps & Journals',no:'S-3',name:'The globe',at:[733.0,2.0],labelY:3.6,
+  {id:'globe',area:'library',place:'Maps & Journals',no:'S-3',name:'The globe',at:[731.1,3.6],labelY:3.6,
    label:'TERRESTRIAL GLOBE.',
    body:['Turn the globe to Canada. In 1910 the Dominion of Canada had nine provinces. Alberta and Saskatchewan had become provinces only five years before, in 1905.','Newfoundland, with Labrador, was a separate British colony. On many maps of the time the British Empire was coloured pink or red.'],
    now:'Newfoundland and Labrador joined Canada in 1949, and Nunavut became a territory in 1999. Canada now has ten provinces and three territories.'},
   {id:'lantern',area:'hall',place:'The Lecture Hall',no:'L-1',name:'The magic lantern',at:[770,2.1],labelY:3.9,
    label:'MAGIC LANTERN, with a box of glass slides.',
    body:['Before slide projectors, a lecturer showed pictures with a magic lantern. A bright lamp shone through a picture on a small sheet of glass, and a lens threw it, large, onto the white screen.','With lantern slides a whole hall could look at the same fossil, map or bird at once.']},
-  {id:'shell-study',area:'hall',place:'The Lecture Hall',no:'L-2',name:'A teaching chart',at:[777.4,-2.2],labelY:4.6,
+  {id:'shell-study',area:'hall',place:'The Lecture Hall',no:'L-2',name:'A teaching chart',at:[778.5,-2.2],labelY:4.6,
    head:'From the lecture notes',label:'SCALLOP. One valve of the shell.',
    body:['Lecturers drew big charts so that people at the back of the hall could see.','Trace one of the long ribs with your eye. Start at the hinge and follow it to the rim. Now look for the finer lines that cross the ribs. Could you draw both sets of marks?']},
   {id:'lectern',area:'hall',place:'The Lecture Hall',no:'L-3',name:'Papers read before the Society',at:[766.4,-2.9],labelY:3.4,
@@ -2452,13 +2458,14 @@ function buildLibrary(){const card=id=>EXHIBITS.find(e=>e.id===id);
   const rug=plane(TX.rug,3.0,1.8,{order:-9});rug.rotation.x=-Math.PI/2;rug.position.set(723.4,0.012,-2.6);scene.add(rug);
   put(TX.bookcase,125,130,520,725.5,0,-4.55);solid(725.5,-4.6,1.0,0.4);
   put(TX.cardCat,110,120,270,728.2,0,-4.4,card('catalogue'));solid(728.2,-4.45,1.0,0.4);
-  put(TX.readTable,110,280,260,725.0,0,-0.4);solid(725.0,-0.5,2.45,0.45);
-  for(const x of [150,410]){const g=S(TX.glow,256/1.3,128,128,{add:true,fog:false,opacity:0.55});g.position.set(725+(x-280)/110,(260-70)/110,-0.38);scene.add(g);W.gas.push(g);
-    const pool=plane(TX.glow,3,2,{add:true,opacity:0.16,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(725+(x-280)/110,0.012,-0.1);scene.add(pool);}
+  // the table stands forward, in front of the walkway, so it doesn't hide Miss Lyle's shelf
+  put(TX.readTable,110,280,260,725.6,0,1.6);solid(725.6,1.5,2.45,0.45);
+  for(const x of [150,410]){const g=S(TX.glow,256/1.3,128,128,{add:true,fog:false,opacity:0.55});g.position.set(725.6+(x-280)/110,(260-70)/110,1.62);scene.add(g);W.gas.push(g);
+    const pool=plane(TX.glow,3,2,{add:true,opacity:0.16,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(725.6+(x-280)/110,0.012,1.9);scene.add(pool);}
   // maps and journals: the journal rack, a bench under the window, the globe
   put(TX.journals,110,150,380,731.5,1.0,-4.93,card('journals'));
   put(TX.bench,110,150,120,734.2,0,-4.55);solid(734.2,-4.6,1.4,0.35);
-  put(TX.globe,110,110,330,733.0,0,1.0,card('globe'));solid(733.0,0.95,0.5,0.35);
+  put(TX.globe,110,110,330,731.1,0,2.6,card('globe'));solid(731.1,2.55,0.5,0.35);// front corner, clear of the rack
   put(TX.lamp,100,70,320,738.6,0,2.6);solid(738.6,2.5,0.4,0.35);
   const lg=S(TX.glow,256/1.4,128,128,{add:true,fog:false,opacity:0.7});lg.position.set(738.6,2.62,2.65);scene.add(lg);W.gas.push(lg);}
 function buildHall(){const card=id=>EXHIBITS.find(e=>e.id===id);
@@ -2468,7 +2475,7 @@ function buildHall(){const card=id=>EXHIBITS.find(e=>e.id===id);
   // the platform under the screen, with the lectern to one side so it does not hide the pictures
   put(TX.dais,100,550,60,770,0,-3.5);const top=plane(TX.daisTop,11,1.5,{order:-9});top.rotation.x=-Math.PI/2;top.position.set(770,0.5,-4.25);scene.add(top);solid(770,-4.25,5.5,0.75);
   put(TX.lectern,100,70,260,766.4,0.5,-4.1,card('lectern'));
-  put(TX.easel,105,130,430,777.4,0,-3.3,card('shell-study'));solid(777.4,-3.3,0.7,0.3);
+  put(TX.easel,105,130,430,778.5,0,-3.3,card('shell-study'));solid(778.5,-3.3,0.7,0.3);
   // three rows of chairs facing the screen, in two blocks with an aisle down the middle for the lantern
   [-1.5,0.3,2.1].forEach((z,r)=>{for(const[x,k] of [[765.2,0],[774.8,1]]){put(TX.hallChairs[(r+k)%3],115,310,230,x,0,z);solid(x,z-0.05,2.55,0.26);}});
   put(TX.mLantern,110,110,380,770,0,1.2,card('lantern'));solid(770,1.2,0.45,0.3);}
@@ -2895,8 +2902,8 @@ function world(){
   nickelTick();
   W.lampGlow.mat.opacity=0.7+0.1*Math.sin(TM*11)*Math.sin(TM*4.1);W.pend.rotation.z=Math.sin(TM*Math.PI)*0.12;
   W.moths.forEach((m,i)=>{m.quaternion.copy(camera.quaternion);const flap=0.25+0.75*Math.abs(Math.sin(TM*26+i*1.7));
-    if(i<4){const a=TM*(0.9+i*0.25)+i*1.6;m.position.set(18.1+Math.cos(a)*(0.9+i*0.15),3.2+Math.sin(a*1.6)*1.1,-3.6+Math.sin(a)*0.5);}
-    else{const cx=i===4?-6.3:5.5,a=TM*(1.4+i*0.2)+i;m.position.set(cx+Math.cos(a)*0.6,4.7+Math.sin(a*1.7)*0.25,-4.4+Math.sin(a)*0.3);}
+    if(i<4){const a=TM*(0.9+i*0.25)+i*1.6;m.position.set(16.4+Math.cos(a)*(0.9+i*0.15),3.2+Math.sin(a*1.6)*1.1,-3.6+Math.sin(a)*0.5);}
+    else{const cx=i===4?-7.05:5.5,a=TM*(1.4+i*0.2)+i;m.position.set(cx+Math.cos(a)*0.6,4.7+Math.sin(a*1.7)*0.25,-4.4+Math.sin(a)*0.3);}
     m.scale.set(flap,1,1);});
   const pa=W.motePts.geometry.attributes.position;for(let i=0;i<W.motes.N;i++){const[x,y,z,ph,sp]=W.motes.seed[i];pa.array[i*3]=x+Math.sin(TM*0.3*sp+ph)*0.5;pa.array[i*3+1]=(y+TM*0.08*sp)%6.5;pa.array[i*3+2]=z+Math.cos(TM*0.25*sp+ph)*0.4;}pa.needsUpdate=true;
 }
