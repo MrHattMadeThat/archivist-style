@@ -51,7 +51,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
   <canvas id="c"></canvas>
   <div class="vignette" aria-hidden="true"></div>
   <div class="hud left"><span id="room">Entrance Hall</span><span class="count" id="count"></span></div>
-  <div class="hud right" id="keyhint" aria-hidden="true">WASD or arrows to walk &middot; E to examine &middot; or tap the floor</div>
+  <div class="hud right" id="keyhint" aria-hidden="true">WASD, arrows, or tap to walk &middot; Shift to hurry &middot; E to examine</div>
   <div class="obj" id="obj" aria-live="polite"></div>
   <div class="prompt" id="prompt" hidden></div>
   <button class="menubtn skipbtn" id="skipbtn" type="button" hidden>Skip the opening &#9654;&#9654;</button>
@@ -202,6 +202,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
       <legend>Controls</legend>
       <dl>
         <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>Walk (or click the floor)</dd>
+        <dt><kbd>Shift</kbd> + movement</dt><dd>Speed-walk</dd>
         <dt><kbd>E</kbd> or <kbd>Enter</kbd></dt><dd>Look, talk, open a door</dd>
         <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Back and next in a conversation</dd>
         <dt><kbd>Esc</kbd></dt><dd>Pause, or close a card</dd>
@@ -225,5 +226,6 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
 <script src="audio/voice/dialogue.js?v=2026-12-04a"></script>
 <script src="js/audio.js?v=2026-12-04a"></script>
 <script src="js/read-aloud.js?v=2026-12-04a"></script>
-<script src="js/world.js?v=2026-12-04a"></script>
+<script src="js/character-motion.js?v=1"></script>
+<script src="js/world.js?v=character-rig-1"></script>
 <script type="module" src="js/desk/main.js?v=2026-12-04a"></script>

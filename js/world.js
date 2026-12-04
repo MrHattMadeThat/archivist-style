@@ -226,21 +226,106 @@ function drawAttArm(ctx){const fa=path([[98,4],[116,14],[106,30],[52,48],[40,36]
   const cf=path([[44,30],[56,28],[60,46],[48,50]],{smooth:false});fill(ctx,cf,P.paper);ink(ctx,cf,1.8);
   const hd=path(ell(32,44,12,9,10,0.05,-0.3));cel(ctx,hd,P.skin,{s:3,hatch:false});ink(ctx,hd,2.2);
   line(ctx,[[30,48],[12,22]],3.2,P.ink);line(ctx,[[30,48],[34,56]],1.6,P.brass);}
-function drawAttHead(ctx,W,H){
+function drawAttHead(ctx,W,H,study=false){
   const sk=P.skin,hc=mix(P.case,P.leaf,0.45),hd=mix(hc,P.ink,0.35);
-  const nk=path([[88,206],[90,166],[110,166],[112,206]],{smooth:false,jit:0.6});cel(ctx,nk,sk,{s:4,hatch:false});ink(ctx,nk,2.6);
+  if(!study){const nk=path([[88,206],[90,166],[110,166],[112,206]],{smooth:false,jit:0.6});cel(ctx,nk,sk,{s:4,hatch:false});ink(ctx,nk,2.6);}
   // the Gibson pompadour: a soft wide cloud swept up and back off the face, a knot on top
   const cloud=path([[56,132],[44,108],[42,78],[56,50],[80,32],[100,28],[120,32],[144,50],[158,78],[156,108],[144,132],[136,104],[100,90],[64,104]],{jit:1});
-  cel(ctx,cloud,hc,{s:8,ra:0.4,ha:0.22});ctx.save();ctx.clip(cloud);for(let i=0;i<11;i++){const a=Math.PI*(0.08+i*0.084);const x0=100+Math.cos(a+Math.PI)*42,y0=120-Math.sin(a)*24;line(ctx,[[x0,y0],[100+Math.cos(a+Math.PI)*30,74-Math.sin(a)*20],[100+Math.cos(a+Math.PI)*12,40]],1.4,hd,0.6);}ctx.restore();ink(ctx,cloud,3);
+  cel(ctx,cloud,hc,{s:8,ra:0.4,ha:0.22});ctx.save();ctx.clip(cloud);for(let i=0;i<(study?6:11);i++){const a=Math.PI*(0.08+i*(study?0.164:0.084));const x0=100+Math.cos(a+Math.PI)*42,y0=120-Math.sin(a)*24;line(ctx,[[x0,y0],[100+Math.cos(a+Math.PI)*30,74-Math.sin(a)*20],[100+Math.cos(a+Math.PI)*12,40]],1.4,hd,0.6);}ctx.restore();ink(ctx,cloud,3);
   const knot=path(ell(100,26,20,12,12,0.06));cel(ctx,knot,hc,{s:4,hatch:false,ra:0.4});spiral(ctx,100,26,9,1.4,hd,0.7);ink(ctx,knot,2.6);
-  line(ctx,[[146,64],[172,36]],3.2,P.scarfB);line(ctx,[[146,64],[144,68]],2.2,P.ink);line(ctx,[[172,36],[175,32]],2,P.ink);
+  if(study){line(ctx,[[144,66],[172,36]],5,P.ink);line(ctx,[[145,65],[172,36]],2.7,P.brass);}
+  else{line(ctx,[[146,64],[172,36]],3.2,P.scarfB);line(ctx,[[146,64],[144,68]],2.2,P.ink);}
+  line(ctx,[[172,36],[175,32]],2,P.ink);
   const f=path([[100,88],[124,94],[138,114],[136,144],[122,166],[100,174],[78,166],[64,144],[62,114],[76,94]],{jit:0.4});cel(ctx,f,sk,{s:7,ha:0.18});
   // the hair's front edge swept up from the forehead
   ctx.save();ctx.clip(f);const fr=path([[60,112],[70,92],[100,84],[130,92],[140,112],[124,100],[100,96],[76,100]],{jit:0.6});fill(ctx,fr,hc);ctx.restore();
   ink(ctx,f,3.4);
-  for(const sx of [-1,1]){line(ctx,[[100+sx*10,108],[100+sx*19,104],[100+sx*28,107]],2.2);line(ctx,[[100+sx*11,122],[100+sx*25,122]],1.2,P.ink,0.5);fill(ctx,path(ell(100+sx*24,140,8,5,8,0.1)),hexA('#c0605a',0.18));}
+  for(const sx of [-1,1]){line(ctx,study?[[100+sx*10,106],[100+sx*19,101],[100+sx*28,105]]:[[100+sx*10,108],[100+sx*19,104],[100+sx*28,107]],2.2);line(ctx,[[100+sx*11,122],[100+sx*25,122]],1.2,P.ink,0.5);fill(ctx,path(ell(100+sx*24,140,8,5,8,0.1)),hexA('#c0605a',0.18));}
   line(ctx,[[100,124],[102,142],[97,146]],1.6,P.ink,0.6);const lip=path([[91,154],[100,151],[109,154],[100,159]]);fill(ctx,lip,mix(P.skin,P.scarfA,0.2));ink(ctx,lip,1.3);}
 function drawAttEyes(ctx){for(const x of [22,58]){fill(ctx,path(ell(x,12,5,6,10,0.02)),P.ink);dot(ctx,x+1.5,10,1.4,P.paper);}}
+
+function drawSoftFace(ctx) {
+    const skin = P.skin;
+    const hair = HAIR();
+    const cut = (pts, color, width, options) => {
+      const shape = path(pts, { jit: 0.55 });
+      cel(ctx, shape, color, options);
+      ink(ctx, shape, width);
+      return shape;
+    };
+
+    const hairline = [[69,77],[91,76],[99,107],[92,140],[95,160],[85,169],[70,163],[63,149],[65,137],[58,121],[61,98]];
+    cut(hairline, hair, 3, { s: 5, ra: 0.35 });
+    for (let i = 0; i < 3; i++) {
+      line(ctx, [[68 + i * 5,101],[65 + i * 6,122],[74 + i * 5,144]], 1.6, P.stoneDark, 0.62);
+    }
+    const face = [[85,80],[113,60],[149,62],[170,78],[180,102],[185,123],[198,139],[218,150],[220,157],[213,164],[191,162],[191,174],[185,188],[169,199],[141,202],[112,191],[94,169],[83,136]];
+    cut(face, skin, 4.4, { s: 9, ha: 0.23 });
+    const ear = path(ell(103, 132, 11, 15, 14, 0.03, -0.19));
+    cel(ctx, ear, skin, { s: 3, hatch: false });
+    ink(ctx, ear, 2.1);
+    line(ctx, [[99,137],[98,126],[103,122],[108,127],[102,130],[104,136]], 1.65, P.ink, 0.68);
+    line(ctx, [[179,148],[167,142],[161,145]], 1.65, mix(P.skin, P.case, 0.5), 0.85);
+    line(ctx, [[199,153],[205,155]], 2.1, P.ink, 0.7);
+    line(ctx, [[166,177],[179,181],[189,175]], 2.55);
+    line(ctx, [[154,160],[159,170]], 1.6, P.ink, 0.42);
+    const eyeX = 157;
+    line(ctx, [[eyeX - 11,91],[eyeX + 1,86],[eyeX + 14,90]], 3.9, mix(hair, P.ink, 0.25));
+    line(ctx, [[108,124],[121,114],[eyeX - 19,111]], 2.9, P.ink);
+    dot(ctx, eyeX + 5, 111, 5, P.ink);
+    spectacles(ctx, eyeX, 111, 22);
+    dot(ctx, eyeX + 6, 109, 1.55, P.paper);
+}
+
+function drawFarBrim(ctx) {
+  const brim = path([[30,76],[43,66],[86,62],[149,62],[193,67],[211,77],[207,83],[162,90],[73,91],[37,85]], { jit: 0.55 });
+  cel(ctx, brim, mix(P.hat, P.ink, 0.27), { s: 4, hatch: false });
+  ink(ctx, brim, 3.8);
+}
+
+function drawNeck(points) {
+  return ctx => {
+    const neck = path(points, { jit: 0.5, smooth: false });
+    cel(ctx, neck, P.skin, { s: 5, hatch: false });
+    ink(ctx, neck, 2.6);
+  };
+}
+
+function drawLining(ctx) {
+  const hem = path([[98,249],[188,248],[220,286],[230,348],[248,425],[240,442],[176,437],[142,425],[88,442],[40,447],[53,419],[72,371],[89,313]], { jit: 1 });
+  cel(ctx, hem, mix(P.coat, P.ink, 0.33), { s: 15, ra: 0.25 });
+  stitch(ctx, [[47,438],[83,432],[142,415],[179,427],[235,435]], P.paper, 0.36);
+  ink(ctx, hem, 5);
+}
+
+function drawTrouserPiece(part) {
+  return ctx => {
+    const upper = part === 'thigh';
+    const tr = path(upper
+      ? [[38,6],[66,6],[65,51],[66,100],[60,111],[43,110],[37,102],[38,47]]
+      : [[41,86],[63,86],[66,103],[62,149],[63,178],[39,178],[39,150],[38,104]],
+    { jit: 0.6 });
+    cel(ctx, tr, P.trouser, { s: 6 });
+    ctx.save();
+    ctx.clip(tr);
+    for (let x = 37; x < 69; x += 7) line(ctx, [[x,0],[x - 1,181]], 1.3, P.paper, 0.23);
+    ctx.restore();
+    ink(ctx, tr, 3.7);
+    if (!upper) {
+      const cuff = box(36, 170, 29, 14, 0.65);
+      cel(ctx, cuff, P.trouser, { s: 4, hatch: false });
+      line(ctx, [[38,176],[63,176]], 1.4, P.ink, 0.6);
+      ink(ctx, cuff, 2.5);
+    }
+  };
+}
+
+function drawSideBoot(ctx) {
+  ctx.beginPath();
+  ctx.rect(0, 181, 126, 69);
+  ctx.clip();
+  drawLeg('side')(ctx);
+}
 
 /* ================= THE ROOMS ================= */
 function drawFloor(ctx,W,H){
@@ -514,19 +599,22 @@ function drawHarArm(ctx){const sl=path([[24,4],[58,4],[62,60],[58,178],[26,180],
   const cf=path([[26,174],[58,174],[60,188],[24,188]],{smooth:false});fill(ctx,cf,P.paper);ink(ctx,cf,1.6);
   ctx.save();ctx.translate(58,200);ctx.rotate(-0.25);const lt=box(-6,-14,40,28,1);fill(ctx,lt,P.paper);for(let k=0;k<3;k++)line(ctx,[[0,-6+k*7],[26,-6+k*7]],1.1,P.ink,0.5);ink(ctx,lt,1.8);ctx.restore();
   const hd=path(ell(42,198,12,12,10,0.06));cel(ctx,hd,P.skin,{s:3,hatch:false});ink(ctx,hd,2.2);}
-function drawHarHead(ctx){
+function drawHarHead(ctx,W,H,study=false){
   const sk=P.skin,hc=HAR.hair();
-  const nk=path([[80,214],[82,166],[118,166],[120,214]],{smooth:false,jit:0.6});cel(ctx,nk,sk,{s:4,hatch:false});ink(ctx,nk,2.6);
+  if(!study){const nk=path([[80,214],[82,166],[118,166],[120,214]],{smooth:false,jit:0.6});cel(ctx,nk,sk,{s:4,hatch:false});ink(ctx,nk,2.6);}
   const f=path([[100,56],[132,64],[148,96],[148,140],[136,170],[100,186],[64,170],[52,140],[52,96],[68,64]],{jit:0.5});cel(ctx,f,sk,{s:8,ha:0.2});ink(ctx,f,3.6);
   line(ctx,[[82,72],[100,68],[118,72]],1.4,P.ink,0.3);
   for(const sx of [0,1]){const t=(pts)=>sx?flipX(pts,200):pts;
     const tuft=path(t([[54,88],[38,100],[34,128],[46,142],[56,120]]),{jit:1.2});cel(ctx,tuft,hc,{s:4,hatch:false,ra:0.3});ink(ctx,tuft,2.4);
-    const chop=path(t([[54,118],[46,150],[56,180],[80,186],[76,152],[64,126]]),{jit:1});cel(ctx,chop,hc,{s:4,hatch:false,ra:0.3});for(let k=0;k<4;k++)line(ctx,t([[58+k*4,140+k*8],[66+k*4,150+k*8]]),1.2,P.stone,0.6);ink(ctx,chop,2.4);
+    const chop=path(t([[54,118],[46,150],[56,180],[80,186],[76,152],[64,126]]),{jit:1});cel(ctx,chop,hc,{s:4,hatch:false,ra:0.3});
+    if(study){for(let k=0;k<3;k++)line(ctx,t([[56+k*5,137+k*7],[60+k*5,153+k*7],[66+k*4,168+k*4]]),1.5,P.stone,0.6);}
+    else{for(let k=0;k<4;k++)line(ctx,t([[58+k*4,140+k*8],[66+k*4,150+k*8]]),1.2,P.stone,0.6);}ink(ctx,chop,2.4);
     line(ctx,t([[70,98],[84,92],[96,98]]),5,hc);line(ctx,t([[70,98],[84,92],[96,98]]),1.3,P.ink,0.6);}
   const nose=path([[96,110],[104,110],[110,138],[100,146],[90,138]],{smooth:false,jit:0.3});cel(ctx,nose,sk,{s:3,hatch:false});ink(ctx,nose,2.2);
   const mo=path([[74,152],[100,144],[126,152],[120,164],[100,158],[80,164]],{jit:0.6});cel(ctx,mo,hc,{s:3,hatch:false,ra:0.3});ink(ctx,mo,2.2);line(ctx,[[92,174],[108,174]],1.6,P.ink,0.5);
   for(const x of [84,116]){fill(ctx,path(ell(x,114,13,12,12,0.02)),hexA(P.paper,0.3));ctx.save();ctx.strokeStyle=P.ink;ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,114,13,0,TAU);ctx.stroke();ctx.restore();}
-  line(ctx,[[97,112],[103,112]],2.2);line(ctx,[[129,114],[150,112],[160,150],[158,214]],1.4,P.ink,0.7);}
+  if(study){line(ctx,[[97,111],[100,108],[103,111]],2.2);line(ctx,[[128,117],[147,128],[151,157],[142,217]],2.5,P.coat2,0.92);}
+  else{line(ctx,[[97,112],[103,112]],2.2);line(ctx,[[129,114],[150,112],[160,150],[158,214]],1.4,P.ink,0.7);}}
 function drawHarEyes(ctx){for(const x of [24,56]){fill(ctx,path(ell(x,12,4.5,5,10,0.02)),P.ink);dot(ctx,x+1.4,10,1.3,P.paper);}}
 
 /* ---- the people of Saint John (invented): Percy Gage, who sells comet pills; Mrs. Hanlon, the landlady; the folk in
@@ -1363,9 +1451,9 @@ function drawPoche(ctx,W,H){ctx.fillStyle=mix(P.plaster,P.paper,0.35);ctx.fillRe
 
 function build(){
   for(const v of ['side','back','front']){const k=v[0].toUpperCase()+v.slice(1);TX['leg'+k]=T(126,250,drawLeg(v),{border:5});TX['coat'+k]=T(320,470,drawCoat(v));}
-  TX.headS=T(260,260,drawHead('side'),{cut:{b:214}});TX.headF=T(260,260,drawHead('front'),{cut:{b:214}});TX.headB=T(260,260,drawHead('back'),{cut:{b:214}});TX.hat=T(190,220,drawHat);
+  TX.headS=T(260,260,drawSoftFace,{seed:101+7919*70});TX.headF=T(260,260,drawHead('front'),{cut:{b:214}});TX.headB=T(260,260,drawHead('back'),{cut:{b:214}});TX.hat=T(190,220,drawHat);
   TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});
-  TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,drawAttHead,{cut:{b:186}});TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
+  TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
   Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,(r.draw||drawBackWall)(r),{border:0,seed:500+ai*10+i});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
   TX.stoneFloor=T(1024,512,drawStoneFloor,{border:0,repeat:[6,2]});
@@ -1376,7 +1464,7 @@ function build(){
   TX.desk=T(420,300,drawDesk);TX.notice=T(260,320,drawNotice);TX.lectern=T(140,260,drawLectern,{border:5});
   TX.caribou=T(520,460,drawCaribou,{border:7});TX.moose=T(240,220,drawMoose);TX.mothTable=T(180,250,drawMothTable,{border:5});
   TX.bench=T(300,120,drawBench,{border:5});TX.stand=T(90,180,drawStand,{border:4});TX.rug=T(640,400,drawRug,{border:0});TX.clock=T(120,300,drawClock,{border:5});TX.pend=T(40,110,drawPendulum,{border:3});
-  TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,drawHarHead,{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
+  TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,(ctx,w,h)=>drawHarHead(ctx,w,h,true),{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
   TX.bigDesk=T(440,300,drawBigDesk);TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
   TX.shelves={};for(const[id,n] of [['a-f','A – F'],['g-o','G – O'],['p-z','P – Z']])TX.shelves[id]=T(300,560,drawShelfUnit(n),{seed:900+id.charCodeAt(0)});
   TX.sconce=T(140,210,drawSconce,{border:4});TX.glow=T(256,256,drawGlow,{border:0,grain:false});TX.moth=T(120,90,drawMoth,{border:4});TX.blob=T(128,64,drawBlob,{border:0,grain:false});
@@ -1417,8 +1505,10 @@ function build(){
   put(TX.desk,160,210,300,-5,0,-3.1,ex('attendant'));solid(-5,-3.3,1.6,0.6);
   // the attendant is a small rig too: she writes in the ledger, and looks up when the Archivist comes near
   W.att=new THREE.Group();W.att.position.set(-5,0.85,-3.75);scene.add(W.att);const ab=S(TX.attBody,190,130,260);W.att.add(ab);ab.art.userData.ex=ex('attendant');PICK.push(ab.art);
-  W.attHead=new THREE.Group();W.attHead.position.set(0,(260-62)/190,-0.004);W.att.add(W.attHead);const ah=S(TX.attHead,190,100,205);W.attHead.add(ah);ah.art.userData.ex=ex('attendant');PICK.push(ah.art);
-  W.attEyes=S(TX.attEyes,190,40,12);W.attEyes.position.set(0,(205-116)/190,0.004);W.attHead.add(W.attEyes);
+  const attNeck=T(200,214,drawNeck([[88,206],[89,156],[111,156],[112,206]]),{border:0});
+  W.attHead=new THREE.Group();W.attHead.position.set(0,(260-62)/190,0);W.att.add(W.attHead);const ah=S(TX.attHead,190,100,205);ah.position.z=0.012;W.attHead.add(ah);ah.art.userData.ex=ex('attendant');PICK.push(ah.art);
+  const an=S(attNeck,190,100,205);an.position.z=-0.01;W.attHead.add(an);
+  W.attEyes=S(TX.attEyes,190,40,12);W.attEyes.position.set(0,(205-116)/190,0.018);W.attHead.add(W.attEyes);
   W.attArm=S(TX.attArm,190,104,14);W.attArm.position.set((200-130)/190,(260-134)/190,0.01);W.att.add(W.attArm);
   // the way out: a doormat at the open front of the hall (the street door is on the side we look in from)
   TX.mat=T(300,110,drawMat,{border:0});const mat=plane(TX.mat,2.6,0.95,{order:-8,alpha:true});mat.rotation.x=-Math.PI/2;mat.position.set(-5,0.014,4.25);mat.userData.ex=thing('to-street');PICK.push(mat);scene.add(mat);
@@ -1448,8 +1538,10 @@ function build(){
   put(TX.lamp,100,70,320,88.9,0,1.8);solid(88.9,1.7,0.4,0.35);
   // Mr. Harrow: a standing rig (body, head, eyes, the arm that holds the letter). He gestures while he talks.
   W.har=new THREE.Group();W.har.scale.setScalar(0.95);scene.add(W.har);const hb=S(TX.harBody,215,120,470);W.har.add(hb);hb.art.userData.ex=thing('harrow');PICK.push(hb.art);
-  W.harHead=new THREE.Group();W.harHead.position.set(0,(470-96)/215,-0.004);W.harHead.scale.setScalar(1.18);W.har.add(W.harHead);const hh=S(TX.harHead,215,100,212);W.harHead.add(hh);hh.art.userData.ex=thing('harrow');PICK.push(hh.art);
-  W.harEyes=S(TX.harEyes,215,40,12);W.harEyes.position.set(0,(212-114)/215,0.004);W.harHead.add(W.harEyes);
+  const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});
+  W.harHead=new THREE.Group();W.harHead.position.set(0,(470-96)/215,0);W.harHead.scale.setScalar(1.18);W.har.add(W.harHead);const hh=S(TX.harHead,215,100,212);hh.position.z=0.012;W.harHead.add(hh);hh.art.userData.ex=thing('harrow');PICK.push(hh.art);
+  const hn=S(harNeck,215,100,212);hn.position.z=-0.01;W.harHead.add(hn);
+  W.harEyes=S(TX.harEyes,215,40,12);W.harEyes.position.set(0,(212-114)/215,0.018);W.harHead.add(W.harEyes);
   W.harArm=S(TX.harArm,215,40,10);W.harArm.position.set((178-120)/215,(470-90)/215,0.01);W.har.add(W.harArm);
   W.harSolid={x:0,z:0,hx:0.32,hz:0.28};BOXES.push(W.harSolid);
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
@@ -1508,33 +1600,69 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
   buildCab();}
 
 /* ---------- rig ---------- */
-const RIG={};
+const RIG={},MOTION=globalThis.ArchivistMotion,RIG_PPU=220;
 // an arm is two paper pieces pinned together: the upper arm swings at the shoulder, the forearm at the elbow
 function makeArm(grip){const g=new THREE.Group();g.up=S(TX.upperArm,220,45,8);g.add(g.up);g.el=new THREE.Group();g.el.position.y=-(112-8)/220;g.add(g.el);
   g.fa=S(grip?TX.forearmGrip:TX.forearm,220,48,6);g.el.add(g.fa);g.up.position.z=0.002;return g;}
-function buildRig(){const ppu=220;
+function makeSideLeg(thigh,shin,boot){
+  const g=new THREE.Group();
+  g.thigh=S(thigh,RIG_PPU,52,12);g.shin=S(shin,RIG_PPU,52,101);g.boot=S(boot,RIG_PPU,52,195);
+  g.thigh.position.z=0.004;g.shin.position.z=0.002;
+  g.add(g.boot,g.shin,g.thigh);
+  return g;
+}
+function poseSideLeg(leg,hipX,foot){
+  const knee=MOTION.knee(hipX,foot);
+  leg.thigh.position.x=hipX/RIG_PPU;
+  leg.thigh.rotation.z=Math.atan2(knee.x-hipX,knee.y);
+  leg.shin.position.x=knee.x/RIG_PPU;leg.shin.position.y=-knee.y/RIG_PPU;
+  leg.shin.rotation.z=Math.atan2(foot.x-knee.x,foot.y-knee.y);
+  leg.boot.position.x=foot.x/RIG_PPU;leg.boot.position.y=-foot.y/RIG_PPU;leg.boot.rotation.z=-foot.pitch;
+}
+function buildRig(){const ppu=RIG_PPU;
+  const thigh=T(126,250,drawTrouserPiece('thigh'),{border:5,cut:{b:92},seed:101+7919*72});
+  const shin=T(126,250,drawTrouserPiece('shin'),{border:5,cut:{t:107,b:179},seed:101+7919*73});
+  const boot=T(126,250,drawSideBoot,{border:5,cut:{t:189},seed:101});
   RIG.root=new THREE.Group();scene.add(RIG.root);RIG.body=new THREE.Group();RIG.root.add(RIG.body);RIG.hip=new THREE.Group();RIG.hip.position.y=0.99;RIG.body.add(RIG.hip);
   RIG.legF=S(TX.legSide,ppu,52,12);RIG.legN=S(TX.legSide,ppu,52,12);RIG.hip.add(RIG.legF);RIG.hip.add(RIG.legN);RIG.torso=new THREE.Group();RIG.hip.add(RIG.torso);
+  RIG.sideLeft=makeSideLeg(thigh,shin,boot);RIG.sideRight=makeSideLeg(thigh,shin,boot);RIG.hip.add(RIG.sideLeft,RIG.sideRight);
+  RIG.lining=S(T(320,470,drawLining,{seed:101+7919*71}),ppu,150,300);RIG.lining.position.z=-0.065;RIG.torso.add(RIG.lining);
   RIG.coat=S(TX.coatSide,ppu,150,300);RIG.torso.add(RIG.coat);RIG.neck=new THREE.Group();RIG.torso.add(RIG.neck);RIG.head=S(TX.headS,ppu,110,250);RIG.neck.add(RIG.head);
+  const throat=T(260,260,drawNeck([[101,254],[102,182],[131,181],[132,254]]),{border:0});
+  RIG.throat=S(throat,ppu,110,250);RIG.throat.position.z=-0.012;RIG.neck.add(RIG.throat);
+  RIG.farBrim=S(T(230,110,drawFarBrim,{border:4,seed:101+7919*71}),ppu,110,250);RIG.farBrim.position.z=-0.008;RIG.neck.add(RIG.farBrim);
   RIG.hat=new THREE.Group();RIG.neck.add(RIG.hat);RIG.hatS=S(TX.hat,ppu,90,204);RIG.hat.add(RIG.hatS);RIG.scarf=S(TX.scarf,ppu,206,18);RIG.torso.add(RIG.scarf);
   RIG.armF=makeArm(false);RIG.armN=makeArm(true);RIG.torso.add(RIG.armF);RIG.torso.add(RIG.armN);
-  RIG.caseH=S(TX.case,ppu,100,16);RIG.caseH.position.set(0,-(108-6)/ppu,0.02);RIG.armN.el.add(RIG.caseH);
+  RIG.caseH=S(TX.case,ppu,100,16);RIG.caseH.position.set(0,-(108-6)/ppu,-0.006);RIG.armN.el.add(RIG.caseH);
   RIG.shadow=plane(TX.blob,1.3,0.45,{alpha:true,order:-4});RIG.shadow.rotation.x=-Math.PI/2;scene.add(RIG.shadow);
-  RIG.parts=[RIG.legF,RIG.legN,RIG.coat,RIG.head,RIG.hatS,RIG.scarf,RIG.armF.up,RIG.armF.fa,RIG.armN.up,RIG.armN.fa,RIG.caseH];
-  RIG.far=[RIG.legF,RIG.armF.up,RIG.armF.fa];setBodyMode('side');}
-function setBodyMode(m){RIG.mode=m;
+  setBodyMode('side',1);}
+function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
+  const side=m==='side', leftNear=facing<0;
   const L={side:TX.legSide,back:TX.legBack,front:TX.legFront}[m];RIG.legN.mat.map=L;RIG.legF.mat.map=L;
   RIG.coat.mat.map={side:TX.coatSide,back:TX.coatBack,front:TX.coatFront}[m];RIG.head.mat.map={side:TX.headS,back:TX.headB,front:TX.headF}[m];
-  RIG.hatBaseX=m==='side'?0.045:0;RIG.scarf.visible=m!=='front';for(const a of [RIG.armN,RIG.armF])a.up.mat.map=m==='front'?TX.upperArmPlain:TX.upperArm;
-  if(m==='side'){RIG.legN.position.set(0.02,0,-0.012);RIG.legF.position.set(-0.03,0,-0.035);RIG.legN.scale.x=RIG.legF.scale.x=1;
-    RIG.armN.position.set(0.11,1.05,0.035);RIG.armF.position.set(-0.09,1.05,-0.05);RIG.neck.position.set(0.05,1.17,-0.006);RIG.scarf.position.set(-0.045,1.127,0.008);RIG.scarfBase=0;RIG.out={N:1,F:1};}
+  RIG.legN.visible=RIG.legF.visible=!side;RIG.sideLeft.visible=RIG.sideRight.visible=side;
+  RIG.lining.visible=RIG.farBrim.visible=RIG.throat.visible=side;
+  RIG.coat.scale.x=side?1.09:1;RIG.head.position.z=side?0.012:0;
+  RIG.hat.position.set(side?10/RIG_PPU:0,side?166/RIG_PPU:0.855,side?0.022:0.004);
+  RIG.caseH.scale.x=side?facing:1;RIG.scarf.visible=m!=='front';
+  for(const a of [RIG.armN,RIG.armF])a.up.mat.map=m==='front'?TX.upperArmPlain:TX.upperArm;
+  if(side){
+    // armN holds the case in the anatomical left hand in every view.
+    RIG.armN.position.set(leftNear?0.11:-0.09,1.05,leftNear?0.035:-0.05);
+    RIG.armF.position.set(leftNear?-0.09:0.11,1.05,leftNear?-0.05:0.035);
+    RIG.sideLeft.position.z=leftNear?-0.019:-0.044;RIG.sideRight.position.z=leftNear?-0.044:-0.019;
+    RIG.neck.position.set(0.05,1.17,0);RIG.scarf.position.set(-0.045,1.127,0.008);RIG.scarfBase=0;RIG.out={N:1,F:1};}
   else{const s=m==='front'?1:-1;// the case hand is the Archivist's left: screen right from the front, screen left from behind
     RIG.legN.position.set(s*0.11,0,-0.012);RIG.legF.position.set(-s*0.11,0,-0.014);RIG.legN.scale.x=s;RIG.legF.scale.x=-s;
     RIG.armN.position.set(s*0.33,1.04,0.02);RIG.armF.position.set(-s*0.33,1.04,0.02);RIG.neck.position.set(0,1.08,-0.006);RIG.scarf.position.set(0.04,1.12,0.008);RIG.scarfBase=Math.PI/2-0.05;RIG.out={N:s,F:-s};}
-  RIG.farTint=m==='side'?0.68:0.95;}
+  const farArm=leftNear?RIG.armF:RIG.armN;
+  for(const arm of [RIG.armN,RIG.armF])for(const part of [arm.up,arm.fa])part.mat.color.setScalar(side&&arm===farArm?0.7:1);
+  for(const leg of [RIG.sideLeft,RIG.sideRight])for(const part of [leg.thigh,leg.shin,leg.boot])part.mat.color.setScalar(leg===(leftNear?RIG.sideLeft:RIG.sideRight)?1:0.73);
+  RIG.caseH.mat.color.setScalar(side&&!leftNear?0.7:1);RIG.legF.mat.color.setScalar(0.95);
+}
 
 /* ---------- player ---------- */
-const ME={x:-6.8,z:2.6,view:{mode:'side',facing:1},flip:null,dist:0,amp:0,target:[],pending:null,stuck:0,idle:0};
+const ME={x:-6.8,z:2.6,view:{mode:'side',facing:1},flip:null,dist:0,amp:0,pace:0,stride:0,gait:MOTION.walk,target:[],pending:null,stuck:0,idle:0};
 const RAD=0.42;
 function blocked(x,z){if(x<AREA.x0+RAD||x>AREA.x1-RAD||z<-5+RAD+0.1||z>4.6)return true;
   for(const wx of AREA.parts)if(Math.abs(x-wx)<RAD+0.12&&!(z>-2+RAD*0.85&&z<1-RAD*0.85))return true;
@@ -1573,6 +1701,7 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||d
     if((k==='e'||k==='enter'||k===' ')&&!(document.activeElement&&document.activeElement.closest('.dlg-choices,.dlg-nav'))){e.preventDefault();dlgNext();}return;}
   if(CUT.on)return;
   if(cardOpen){if(k==='escape'||k==='e'||k==='enter'||k===' '){e.preventDefault();closeCard();}return;}
+  if(k==='shift'){keys.shift=true;return;}
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;ME.target=[];ME.pending=null;e.preventDefault();}
   if((k==='e'||k==='enter'||k===' ')&&near&&document.activeElement&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('.cat'))return;e.preventDefault();interact(near);}});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -2227,18 +2356,23 @@ vp.addEventListener('pointercancel',()=>{drag.on=false;});
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
   TM+=dt;
-  let ix=0,iz=0;
+  let ix=0,iz=0,manual=false;
   // in the opening you can't steer, but you still walk where the scene sends you (ME.target)
-  if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);}
+  if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
     if(!ix&&!iz&&ME.target.length){const[tx,tz]=ME.target[0];const dx=tx-ME.x,dz=tz-ME.z,d=Math.hypot(dx,dz);
       if(d<0.12){ME.target.shift();if(!ME.target.length&&ME.pending){const p=ME.pending;ME.pending=null;interact(p);}}else{ix=dx/d;iz=dz/d;}}}
+  ME.pace=lerp(ME.pace,manual&&keys.shift?1:0,1-Math.exp(-12*dt));
+  ME.gait=MOTION.gait(ME.pace);
+  const speed=manual?lerp(3.1,4.7,ME.pace):3.1;
   const len=Math.hypot(ix,iz);let moved=0;
-  if(len>0){ix/=len;iz/=len;const sp=3.1*dt;const ox=ME.x,oz=ME.z;
+  if(len>0){ix/=len;iz/=len;const sp=speed*dt;const ox=ME.x,oz=ME.z;
     if(!blocked(ME.x+ix*sp,ME.z))ME.x+=ix*sp;if(!blocked(ME.x,ME.z+iz*sp))ME.z+=iz*sp;moved=Math.hypot(ME.x-ox,ME.z-oz);ME.dist+=moved;
     if(ME.target.length){if(moved<sp*0.25){ME.stuck+=dt;if(ME.stuck>0.35){const p=ME.pending;ME.target=[];ME.pending=null;if(p&&Math.hypot(p.at[0]-ME.x,p.at[1]-ME.z)<2.4)interact(p);}}else ME.stuck=0;}
     if(!ME.flip&&moved>sp*0.35){const want=wantView(ME.x-ox,ME.z-oz);if(want.mode!==ME.view.mode||want.facing!==ME.view.facing)ME.flip={from:ME.view,to:want,u:0};}}
-  const stride=Math.floor(ME.dist/0.55);
-  if(moved && stride!==Math.floor((ME.dist-moved)/0.55) && !ME.sink && !CUT.hideMe){
+  const previousStep=Math.floor(ME.stride*2);
+  ME.stride+=moved/(speed*ME.gait.duration);
+  const stride=Math.floor(ME.stride*2);
+  if(stride!==previousStep && !ME.sink && !CUT.hideMe){
     const floor=['street','basement','square','carleton'].includes(AREA.id)?'stone':'wood';
     MuseumAudio.play(floor+'_'+(stride%2*2+(Math.random()<0.5?0:1)),0.20,0.92+Math.random()*0.1);// left foot 0|1, right 2|3
   }
@@ -2249,16 +2383,23 @@ function step(dt){
   near=null;let best=2.0;for(const e of EXHIBITS.concat(THINGS)){if(e.area!==AREA.id||e.off)continue;const d=Math.hypot(e.at[0]-ME.x,e.at[1]-ME.z);if(d<best){best=d;near=e;}}
 }
 function pose(){
-  const a=ME.amp,ph=ME.dist/0.55*Math.PI,sw=Math.sin(ph)*a;
-  const s={y:0,sy:1+0.012*Math.sin(TM*2.4),lean:0,legN:0,legF:0,liftN:0,liftF:0,n1:0.05,n2:0.06,f1:-0.06,f2:0.32,head:Math.sin(TM*0.7)*0.025*(1-a),scarf:Math.sin(TM*3.1)*0.06,waddle:0,fsN:1,fsF:1};
-  let mode=ME.view.mode,rot=base(ME.view);
-  if(ME.flip){const u=ME.flip.u;mode=u<0.5?ME.flip.from.mode:ME.flip.to.mode;rot=u<0.5?base(ME.flip.from)+u*Math.PI:base(ME.flip.to)+(u-1)*Math.PI;}
-  if(mode!==RIG.mode)setBodyMode(mode);
-  if(mode==='side'){
-    s.legN=0.45*sw;s.legF=-s.legN;s.y+=0.06*a*(1-Math.abs(Math.sin(ph)));s.lean=0.04*a+Math.sin(ph*2)*0.02*a;s.scarf+=0.12*sw-0.18*a;
-    // the case arm stays long and heavy; the free arm swings from the shoulder and bends more on the forward swing
-    s.n1=0.05-0.07*sw;s.n2=0.05+0.03*a;s.f1=lerp(-0.06,0,a)+0.45*sw;s.f2=lerp(0.32,0.16,a)+0.42*Math.max(0,Math.sin(ph))*a;
+  const a=ME.amp,phase=MOTION.cycle(ME.stride),ph=phase*TAU,sw=Math.cos(ph)*a;
+  const s={y:0,sy:1+0.012*Math.sin(TM*2.4),lean:0,liftN:0,liftF:0,n1:0.05,n2:0.06,f1:-0.06,f2:0.32,head:Math.sin(TM*0.7)*0.025*(1-a),scarf:Math.sin(TM*3.1)*0.06,waddle:0,fsN:1,fsF:1};
+  let view=ME.view,rot=base(view);
+  if(ME.flip){const u=ME.flip.u;view=u<0.5?ME.flip.from:ME.flip.to;rot=base(view)+(u<0.5?u:u-1)*Math.PI;}
+  const {mode,facing}=view,side=mode==='side';
+  if(mode!==RIG.mode||facing!==RIG.facing)setBodyMode(mode,facing);
+  if(side){
+    const spec=ME.gait,ground=203+spec.rise*Math.cos(ph*2)*a;
+    const leftX=facing<0?4:-7,rightX=facing<0?-7:4;
+    poseSideLeg(RIG.sideLeft,leftX,MOTION.footPose(phase,spec,ground,a,leftX));
+    poseSideLeg(RIG.sideRight,rightX,MOTION.footPose(phase+0.5,spec,ground,a,rightX));
+    RIG.hip.position.y=ground/RIG_PPU;
+    s.lean=spec.lean*a;s.scarf+=-0.16*sw-0.12*a;
+    s.n1=0.05-0.072*sw;s.n2=lerp(0.06,0.09+spec.lean,a);
+    s.f1=spec.armSwing*sw-0.06;s.f2=lerp(0.32,spec.elbow,a)+0.23*Math.max(0,sw);
   }else{
+    RIG.hip.position.y=0.99;
     s.liftN=Math.max(0,Math.sin(ph))*0.12*a;s.liftF=Math.max(0,-Math.sin(ph))*0.12*a;s.waddle=Math.sin(ph)*0.035*a;s.y+=0.04*a*Math.abs(Math.cos(ph));
     // seen from the front or back, a swinging arm shows as a slight sway and a shortening as it comes toward us
     s.n1=0.06+0.03*sw;s.f1=0.08-0.04*sw;s.n2=0.04;s.f2=0.14+0.08*Math.abs(sw);s.fsN=1-0.06*Math.max(0,-sw);s.fsF=1-0.12*Math.max(0,sw);
@@ -2266,15 +2407,15 @@ function pose(){
   // seated on the train, the whole figure sinks behind the seat end (ME.sink) and rocks with the coach
   RIG.root.position.set(ME.x,s.y-(ME.sink||0),ME.z);RIG.root.rotation.y=rot;RIG.root.rotation.z=s.waddle+(CUT.train?Math.sin(TM*1.7)*0.012:0);
   RIG.root.visible=!CUT.hideMe&&!TITLE.on;RIG.shadow.visible=!CUT.hideMe&&!ME.sink&&!TITLE.on;
-  RIG.body.scale.set(0.82/Math.sqrt(s.sy),0.82*s.sy,0.82);RIG.torso.rotation.z=-s.lean;
-  if(RIG.mode==='side'){RIG.legN.rotation.z=s.legN;RIG.legF.rotation.z=s.legF;RIG.legN.position.y=0;RIG.legF.position.y=0;}else{RIG.legN.rotation.z=0;RIG.legF.rotation.z=0;RIG.legN.position.y=s.liftN;RIG.legF.position.y=s.liftF;}
-  const o=RIG.out,side=RIG.mode==='side';
+  // The yaw mirrors x. Reflect the local depth as well so the intended paper order survives the turn.
+  RIG.body.scale.set(0.82/Math.sqrt(s.sy),0.82*s.sy,side?0.82*facing:0.82);RIG.torso.rotation.z=-s.lean;
+  if(!side){RIG.legN.position.y=s.liftN;RIG.legF.position.y=s.liftF;}
+  const o=RIG.out;
   RIG.armN.rotation.z=side?s.n1:o.N*s.n1;RIG.armN.el.rotation.z=side?s.n2:-o.N*s.n2;RIG.armN.scale.y=s.fsN;
   RIG.armF.rotation.z=side?s.f1:o.F*s.f1;RIG.armF.el.rotation.z=side?s.f2:-o.F*s.f2;RIG.armF.scale.y=s.fsF;
   RIG.neck.rotation.z=s.head+s.lean*0.6;RIG.neck.rotation.y=0;
-  RIG.hat.position.set(RIG.hatBaseX,0.855,0.004);RIG.scarf.rotation.z=RIG.scarfBase+s.scarf;
+  RIG.scarf.rotation.z=RIG.scarfBase+s.scarf;
   RIG.caseH.rotation.z=s.lean-RIG.armN.rotation.z-RIG.armN.el.rotation.z+Math.sin(TM*2.1)*0.03;
-  for(const p of RIG.parts)p.mat.color.setScalar(RIG.far.includes(p)?RIG.farTint:1);
   RIG.shadow.position.set(ME.x+0.05,0.015,ME.z+0.05);
 }
 function world(){
@@ -2427,7 +2568,7 @@ function loadSaveFile(slot,entry,raw){
     G=entry.game;activeSlot=slot;activeRaw=raw;saveError='';
     seen.clear();renderCat();
     const [area,x,z]=START[G.stage]||(G.stage==='arrive'?['street',183.5,-3.4]:['museum',-6.8,2.6]);
-    enterArea(area);Object.assign(ME,{x,z,view:{mode:G.stage==='arrive'?'side':'front',facing:1},flip:null,dist:0,amp:0});
+    enterArea(area);Object.assign(ME,{x,z,view:{mode:G.stage==='arrive'?'side':'front',facing:1},flip:null,dist:0,amp:0,pace:0,stride:0,gait:MOTION.walk});
     placeHarrow();placeCast();applyTime();renderObj();snapCamera();
   }
   startPlay();

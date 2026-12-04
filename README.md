@@ -46,6 +46,7 @@ Choose one of three files on the start menu. Each file autosaves its own story a
 ## Controls (interior)
 
 - WASD or arrow keys to walk, E (or Enter/Space) to examine
+- Hold Shift while moving with the keyboard to speed-walk
 - Tap or click the floor to walk there; tap an exhibit to walk to it and examine it
 - Drag to peek around the room
 - Esc or the Pause button to pause
