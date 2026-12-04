@@ -8,15 +8,24 @@ window.ArchivistSaves = (() => {
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
   // stages that no longer exist, and where such a save picks up now
-  const STAGE_NOW = { case1: 'p2ask' }; // 2026-12-04: case 1 became patrons 2 and 3
+  // 2026-12-04: case 1 became patrons 2 and 3; later that day day 2 was cut to one patron (Tom), so a save anywhere in
+  // Mr. Fiske's visit goes on to filing Tom's papers. Captain Rowe moved to the start of chapter 3, so his stages are
+  // real again: a save in them from BEFORE chapter 2 is finished (`beforeChapter3`) is an old day-2 save, and goes on
+  // to filing too. Rowe's visit comes back in chapter 3.
+  const visit = p => ['ask', 'fetch', 'desk', 'answer'].map(k => p + k);
+  const STAGE_NOW = Object.fromEntries(['case1', ...visit('p2')].map(st => [st, 'file1']));
+  const C4_TASKS = 7; // case c4 (chapter 2) in js/desk/cases.js
+  const beforeChapter3 = desk => !(record(desk?.c4) && desk.c4.task >= C4_TASKS);
+  const stageNow = game => STAGE_NOW[game.stage] ||
+    (visit('p3').includes(game.stage) && beforeChapter3(game.desk) ? 'file1' : game.stage);
 
   function validate(game) {
-    const stage = record(game) && (STAGE_NOW[game.stage] || game.stage);
+    const stage = record(game) && stageNow(game);
     if (!record(game) || game.v !== 1 || typeof stage !== 'string' || !Object.hasOwn(window.STORY.stages, stage))
       throw new Error('This file is not a save from The Bottom Shelf.');
 
     const { have = [], carrying = [], opening, readPaper } = game;
-    const desk = migratePatrons(migrateDesk(game.desk ?? {}), game.stage);
+    const desk = migrateOnePatron(migratePatrons(migrateDesk(game.desk ?? {}), game.stage), stage);
     const activities = window.Activities;
     const validIds = (ids, data) => Array.isArray(ids) && ids.every(id =>
       typeof id === 'string' && (data ? Object.hasOwn(data, id) : /^[\w-]+$/.test(id)));
@@ -37,7 +46,8 @@ window.ArchivistSaves = (() => {
         [opening, readPaper].some(flag => flag !== undefined && typeof flag !== 'boolean'))
       throw new Error('This save file has progress the game can’t read.');
 
-    return { ...newGame(), stage, have, carrying, desk, opening, readPaper };
+    // a save moved on past a visit that is gone holds no boxes for it
+    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper };
   }
 
   // 2026-12-04 (docs/PATRONS.md): Champlain's cider stamp moved out of case 1 into Tom's visit (p1). In a save made
@@ -70,8 +80,9 @@ window.ArchivistSaves = (() => {
       out.p3 = { ...base, task: 3, results: { 0: r[0] || { proof: null, grade: 'gold' }, ...(r[2] ? { 1: r[2] } : {}) } };
     }
     const c2 = out.c2;
-    const old2 = record(c2) && record(c2.results) && (Object.hasOwn(c2.results, '3') || c2.task === 4 ||
-      String(keyOf(c2.results[2]?.proof)).startsWith('parkman'));
+    // (case 2 as it is now opens readq, Parkman stamp: its task 1 proof is Parkman's, the old one's was the compare)
+    const old2 = record(c2) && record(c2.results) && !String(keyOf(c2.results[1]?.proof)).startsWith('parkman') &&
+      (Object.hasOwn(c2.results, '3') || c2.task === 4 || String(keyOf(c2.results[2]?.proof)).startsWith('parkman'));
     if (old2) {
       const r = c2.results, results = {};
       for (const [k, v] of Object.entries(r)) { const i = Number(k); if (i < 2) results[i] = v; else if (i > 2) results[i - 1] = v; }
@@ -81,6 +92,31 @@ window.ArchivistSaves = (() => {
     return out;
   }
   const keyOf = (proof) => (Array.isArray(proof) ? proof[0] : proof);
+
+  // 2026-12-04, last: one patron a day. Mr. Fiske's visit (p2: readq, Parkman stamp, "where did Parkman get his facts?")
+  // folded into Miss Lyle's case 2, right after its readq; Captain Rowe's (p3) moved to chapter 3, so a save that has
+  // not reached his visit yet (its stage, already moved on, comes before p3ask) drops what was done with him on day 2. Case 2 grows from
+  // (readq, compare, Ganong) to (readq, stamp, question, compare, Ganong): p2's answers move in at 1 and 2 (or, where p2
+  // was never finished, stand-ins showing the proof, so a case 2 under way keeps its place); p2 and p3 go.
+  function migrateOnePatron(desk, stage) {
+    const order = Object.keys(window.STORY.stages);
+    const oldRowe = record(desk) && desk.p3 && order.indexOf(stage) < order.indexOf('p3ask');
+    if (!record(desk) || !(desk.p2 || oldRowe)) return desk;
+    const out = { ...desk }, p2 = record(out.p2) && record(out.p2.results) ? out.p2 : null;
+    delete out.p2; if (oldRowe) delete out.p3;
+    const done = p2 && p2.task >= 3;
+    const fiske = [1, 2].map((i, n) => (done && p2.results[i]) ||
+      { proof: n ? 'parkman#showed all of this in plans' : 'parkman@when', grade: 'gold', shown: true });
+    const c2 = out.c2;
+    if (record(c2) && record(c2.results) && Number.isInteger(c2.task) && c2.task > 0) {
+      const results = {};
+      for (const [k, v] of Object.entries(c2.results)) { const i = Number(k); results[i === 0 ? 0 : i + 2] = v; }
+      out.c2 = { ...c2, task: c2.task + 2, results: { ...results, 1: fiske[0], 2: fiske[1] } };
+    } else if (done && !record(c2)) {
+      out.c2 = { task: 3, results: { 0: p2.results[0] || { proof: null, grade: 'gold' }, 1: fiske[0], 2: fiske[1] }, marked: p2.marked || {} };
+    }
+    return out;
+  }
 
   function storedFile(slot) {
     const stored = localStorage.getItem(slotKey(slot));

@@ -1943,7 +1943,7 @@ function persist(){
 }
 const STAGE=()=>window.STORY.stages[G.stage]||{};
 const busy=()=>!!(cardOpen||DLG.open||FADE.on||document.body.dataset.overlay||CUT.on);
-function setStage(s){G.stage=s;persist();placeHarrow();placeCast();applyTime();renderObj();}
+function setStage(s){G.stage=s;persist();placeHarrow();placeCast(AREA.id==='office');applyTime();renderObj();}
 const ACT=()=>window.Activities;
 function boxName(id){const b=ACT()?.BOXES[id];return b?`${b.maker.split(',')[0]} ${b.year}`:id;}
 function renderObj(){
@@ -2569,13 +2569,36 @@ function artApi(){return{
 const PATRON_IDS=['tom','fiske','rowe'];
 const BY_DESK=[87.4,-1.0],waitsFor=n=>Object.fromEntries(['ask','fetch','desk','answer'].map(k=>['p'+n+k,BY_DESK]));
 const CAST_AT={gage:{towork:[326.4,-0.6],comet:[310.6,0.6]},hanlon:[402.4,-1.7],
-  patrons:{tom:waitsFor(1),fiske:waitsFor(2),rowe:waitsFor(3)},
+  // one patron a day (user, 2026-12-04): Tom on day 2, Captain Rowe at the start of chapter 3; Mr. Fiske is out of the story
+  patrons:{tom:waitsFor(1),fiske:{},rowe:waitsFor(3)},
   folk:{towork:[[321.6,-1.5],[306.2,-1.9],[308.15,-2.28]],comet:[[314.6,-0.4],[309.4,-1.6],[323.6,-1.0],[327.8,0.0],[305.2,0.2],[319.6,1.8]]}};
-function placeCast(){if(!W.gage)return;const st=G.stage;
+// Patrons come up the gallery stairs and walk to your desk, and walk back down when they are done (user, 2026-12-04:
+// nobody pops in or out). Only while you are in the offices (`live`, from setStage); a load or a stage set from
+// elsewhere just puts them in place. A newcomer waits until the one leaving has gone down the stairs.
+const PATRON_DOOR=[72.5,-3.7],PATRON_WAY=-0.6;
+function patronShow(p,on){p.g.visible=on;p.shadow.visible=on;}
+function placePatron(p,xz,live,at){const t=thing(p.id),w=p.walk;
+  if(w&&live&&(w.out?!xz:!!xz))return;// already walking the right way
+  p.walk=null;p.g.scale.x=Math.abs(p.g.scale.x);
+  if(live&&xz&&!p.g.visible){at(p,xz,'office');if(t)t.off=true;Object.assign(p.solid,{x:-1e4});patronShow(p,false);
+    p.g.position.set(PATRON_DOOR[0],0,PATRON_DOOR[1]);p.walk={path:[[PATRON_DOOR[0],PATRON_WAY],[xz[0]-0.8,PATRON_WAY],xz],v:2.2,wait:0.8};return;}
+  if(live&&!xz&&p.g.visible){const q=p.g.position;if(t)t.off=true;p.solid.x=-1e4;
+    p.walk={path:[[q.x-0.8,PATRON_WAY],[PATRON_DOOR[0],PATRON_WAY],PATRON_DOOR],v:p.id==='tom'?3.2:2.2,out:true,wait:0};return;}
+  at(p,xz,'office');}
+function patronsTick(dt){const all=Object.values(W.patrons||{});for(const p of all){const w=p.walk;if(!w)continue;
+  if(w.wait>0){if(all.some(q=>q.walk?.out))continue;w.wait-=dt;if(w.wait>0)continue;w.wait=0;patronShow(p,true);if(AREA.id==='office')MuseumAudio.play('creak',0.25);}
+  const q=p.g.position,[tx,tz]=w.path[0],dx=tx-q.x,dz=tz-q.z,d=Math.hypot(dx,dz),s=w.v*dt;
+  if(Math.abs(dx)>0.02)p.g.scale.x=Math.abs(p.g.scale.x)*(dx<0?-1:1);
+  if(d<=s){q.x=tx;q.z=tz;w.path.shift();}else{q.x+=dx/d*s;q.z+=dz/d*s;}
+  p.shadow.position.set(q.x+0.05,0.015,q.z+0.05);
+  if(!w.path.length){p.walk=null;p.g.scale.x=Math.abs(p.g.scale.x);const t=thing(p.id);
+    if(w.out){patronShow(p,false);if(AREA.id==='office')MuseumAudio.play('creak',0.25);}
+    else{if(t)t.off=false;Object.assign(p.solid,{x:q.x,z:q.z});GRID=null;}}}}
+function placeCast(live){if(!W.gage)return;const st=G.stage;
   const at=(p,xz,area)=>{const on=!!xz,t=thing(p.id);p.g.visible=on;p.shadow.visible=on;if(t)t.off=!on;if(!on){p.solid.x=-1e4;return;}
     p.g.position.set(xz[0],0,xz[1]);p.shadow.position.set(xz[0]+0.05,0.015,xz[1]+0.05);Object.assign(p.solid,{x:xz[0],z:xz[1]});if(t){t.at=[xz[0]+(p.id==='hanlon'?1.5:0),xz[1]+1.2];t.area=area;}};
   if(!W.gage.inTrain&&!W.gage.walk)at(W.gage,CAST_AT.gage[st],'square');
-  at(W.hanlon,CAST_AT.hanlon,'lodgings');for(const[id,p] of Object.entries(W.patrons||{}))at(p,CAST_AT.patrons[id][st],'office');
+  at(W.hanlon,CAST_AT.hanlon,'lodgings');for(const[id,p] of Object.entries(W.patrons||{}))placePatron(p,CAST_AT.patrons[id][st],live,at);
   W.folk.forEach((f,i)=>{at(f,(CAST_AT.folk[st]||[])[i],'square');f.headS.mat.map=st==='comet'?f.upTex:f.headTex;});
   const reader=W.benchReader,seated=st==='towork';
   reader.body.mat.map=seated?TX.seatedReader:reader.bodyTex;
@@ -2789,7 +2812,7 @@ function interactionDistance(e){
 /* ---------- frame ---------- */
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
-  TM+=dt;harrowTick(dt);
+  TM+=dt;harrowTick(dt);patronsTick(dt);
   let ix=0,iz=0,manual=false;
   // in the opening you can't steer, but you still walk where the scene sends you (ME.target)
   if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
@@ -2865,7 +2888,7 @@ function world(){
   for(const g of W.gas)g.mat.opacity=(0.55+0.06*Math.sin(TM*9+g.position.x)*Math.sin(TM*3.7))*(g.dayK??1);
   // the townspeople breathe and sway; whoever is talking gestures (Gage waves his pills about)
   for(const p of [W.gage,W.hanlon,...Object.values(W.patrons||{}),...W.folk,...W.nickelPatrons]){if(!p.g.visible)continue;const tk=DLG.open&&DLG.who===p.id?1:0;p.talk=lerp(p.talk,tk,0.08);
-    p.head.rotation.z=0.03*Math.sin(TM*0.8+p.seed)+p.talk*0.04*Math.sin(TM*3.1);p.g.position.y=0.008*Math.sin(TM*1.6+p.seed);
+    p.head.rotation.z=0.03*Math.sin(TM*0.8+p.seed)+p.talk*0.04*Math.sin(TM*3.1);p.g.position.y=p.walk&&!(p.walk.wait>0)?0.04*Math.abs(Math.sin(TM*6+p.seed)):0.008*Math.sin(TM*1.6+p.seed);
     if(p.arm)p.arm.rotation.z=0.08+0.03*Math.sin(TM*1.2+p.seed)+p.talk*(0.36+0.18*Math.sin(TM*2.8));}
   {const g=W.gage;if(g.walk){const x=g.g.position.x+g.walk.v*(1/60);g.g.position.x=x;g.shadow.position.x=x+0.05;g.g.position.y=0.04*Math.abs(Math.sin(TM*6));if(x>=g.walk.to){g.walk=null;g.g.visible=false;g.shadow.visible=false;}}}
   cardsTick(1/60);
@@ -3016,7 +3039,7 @@ function fileObjective(game){
 function chapterOf(game){
   const order=Object.keys(window.STORY.stages),i=order.indexOf(game.stage);
   if(game.stage==='free')return['The end, for now','The museum is yours'];
-  if(i>=order.indexOf('fetch5'))return['Chapter 3','The ruins that drew a border'];
+  if(i>=order.indexOf('p3ask'))return['Chapter 3','The ruins that drew a border'];
   if(i>=order.indexOf('fetch4'))return['Chapter 2','Two accounts'];
   return['Chapter 1','The new archivist'];
 }
@@ -3185,7 +3208,7 @@ async function boot(){
   applyTime();
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
-  window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
+  window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk,patrons:W.patrons}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
     night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)

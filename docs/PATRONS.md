@@ -243,6 +243,24 @@ without scrolling; `desk.fits()` passes fresh / wrong + both hints / solved at 1
   report; notebook pages for both; `desk.fits()` for every p2/p3 task fresh and solved at 1366 × 650; save
   migrations tested in node.
 
+## One patron a day (user, 2026-12-04, last)
+
+- **The rule now**: at most one patron in person on any day, unless the story really needs more. Supersedes the
+  six-patron day 2 in the table above (patrons 2–6 there are no longer the plan for one day; spread them out, or
+  fold their lessons into letters and Mr. Harrow's work).
+- Day 2 is **Tom only**: Tom → file his papers (`file1`) → Mr. Harrow → Miss Lyle's letter (case 2) → case 3.
+- **Mr. Fiske is gone**: his two tasks (Parkman stamped SECONDARY, "where did Parkman get his facts?") moved into
+  case 2 right after its readq, so case 2 is readq, stamp, question, compare, question. Case 3's "Parkman was
+  SECONDARY, now PRIMARY" still has its setup.
+- **Captain Rowe opens chapter 3** (user, 2026-12-04): after Mr. Harrow's chapter 2 report (`report4`), Rowe comes
+  up the stairs to your desk (`p3ask → p3fetch → p3desk → p3answer`), then Mr. Harrow calls you to his office
+  (`letter5`, `LETTER5` in story.js) for Miss Lyle's letter (case 5). He is still the first box the student picks,
+  and his map question sets up chapter 3's map. Chapter 2's Mr. Mott is a letter, so that day has one patron too.
+- **Patrons walk in and out** through the gallery stairs door on the landing (world.js `placePatron`), one at a time.
+- Saves: every `p2*` stage (and the old `case1`) goes on to `file1`. A save in a `p3*` stage before chapter 2 is
+  finished (`beforeChapter3`) is an old day-2 save and goes to `file1` too. `migrateOnePatron()` in saves.js moves a
+  finished p2 into case 2, drops p2, and drops p3 progress from saves that haven't reached `p3ask` yet. Tested in node.
+
 ## Decisions for the user (the original list)
 
 1. **Wrong answers**: one in-character push-back and a retry (proposed), or the patron leaves with the wrong answer?

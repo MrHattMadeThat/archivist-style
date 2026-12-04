@@ -532,6 +532,14 @@ Read `README.md` first. This file is for agents working in the repo.
 - **Patrons 2 and 3** (2026-12-04): Mr. Fiske (`p2`, Parkman) and Captain Rowe (`p3`, the map) replaced case 1. A
   case with `pick` lets the student choose the box (stacks.js `choose`; never name it `pick` there, the shelf already
   uses `pick` for the paper in your hands). Old saves: `STAGE_NOW` + `migratePatrons()` in saves.js.
+- **Patrons walk in and out** (user, 2026-12-04: the next one used to pop in as the last one vanished). In world.js,
+  `placePatron()` / `patronsTick()`: when the stage changes while you are in the offices (`setStage` passes
+  `placeCast(live)`), a finished patron walks to the gallery stairs door (`PATRON_DOOR`) and disappears there; the
+  next comes up those stairs only once the first is gone, and can't be talked to (THING `off`) until they reach your
+  desk. Loads and stage changes elsewhere just place them. Test hook: `museum.cast().patrons`.
+- **One patron a day** (user, 2026-12-04, last): day 2 is Tom only. Mr. Fiske's tasks moved into case 2; Captain
+  Rowe opens chapter 3 (`report4 → p3ask … p3answer → letter5 → fetch5`). `migrateOnePatron()` and `beforeChapter3`
+  in saves.js; see docs/PATRONS.md, "One patron a day".
 - **Eighth task type, `evidence`** (2026-12-04): click two lines that show something; `items[].say` is what the
   patron answers about each line, said after the answer card by `DO.reactions`. Tom (`p1`) uses it.
 

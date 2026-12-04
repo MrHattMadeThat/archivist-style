@@ -175,15 +175,14 @@ export const CASES = [
     remember: 'Champlain was there that winter, so for Tom’s question his pages are PRIMARY.',
   },
 
-  // ------------------------------------------------------------------ patron 2: Mr. Fiske of Boston (was case 1)
+  // ------------------------------------------------------------------ 2: a letter from a teacher
   {
-    id: 'p2', title: 'Mr. Fiske’s famous book', from: 'Mr. Fiske, a visitor from Boston',
-    patron: { who: 'fiske', name: 'Mr. Fiske' },
+    id: 'c2', title: 'A letter from a teacher', from: 'Miss Agnes Lyle, a schoolteacher in Saint John',
     rq: RQ1,
-    fetch: ['parkman'],
+    fetch: ['champlain', 'parkman', 'ganong'],
     intro: [
-      '“My Parkman tells the whole story of the French on St. Croix Island. A famous historian! As good as being there, I say.”',
-      'Read Mr. Fiske’s question. Sort Parkman’s paper FOR HIS QUESTION. Then find out where Parkman got his facts.',
+      '“Dear Sir or Madam, my class is studying the French on St. Croix Island. They have two questions, and they want PROOF, not guesses. Can you help?”',
+      'The same question Tom asked. First: is Parkman’s famous book as good as being there? Then, for each of her questions: pick the answer, then click the line that proves it.',
     ],
     tasks: [
       { type: 'readq' },
@@ -198,7 +197,7 @@ export const CASES = [
           'parkman#Of the seventy-nine': 'That is a fact about 1604, but anyone can repeat a fact. When was this written?',
         },
         right: 'Secondary. Parkman wrote in 1865, about 260 years later. He even tells you where he read it: Champlain’s book of 1613.',
-        wrong: 'This one is secondary for Mr. Fiske’s question. Parkman wrote it in 1865. He was not on the island in 1604.',
+        wrong: 'This one is secondary for Miss Lyle’s question. Parkman wrote it in 1865. He was not on the island in 1604.',
         mail: 'A public lecture in Saint John called Parkman “an eyewitness”. Somebody in the audience laughed.',
       },
       {
@@ -218,91 +217,6 @@ export const CASES = [
         },
         right: 'From Champlain. A secondary source is built from primary ones. Good historians tell you which ones.',
       },
-    ],
-    answer: {
-      fact: 2, ps: 'secondary',
-      ask: 'Mr. Fiske asks: “So my Parkman is as good as being there?”',
-      wrong: '“Splendid! Although… you just showed me Parkman read it all in Champlain. Was PARKMAN on the island?”',
-      right: '“Secondary. Hmph! So Champlain is the one who was there. I shall have to read the fellow myself.”',
-    },
-    remember: 'Parkman wrote in 1865 from Champlain’s book. For Mr. Fiske’s question he is SECONDARY: good, but not there.',
-  },
-
-  // ------------------------------------------------------------------ patron 3: Captain Rowe and the cemetery
-  // The first patron whose box the student chooses (pick): the slip says what kind of paper to look for, not which box.
-  //   pick   { slip (the request slip's words), why: { boxId: what you think when you take that wrong box }, none (any
-  //          other wrong box) }
-  {
-    id: 'p3', title: 'The captain’s question', from: 'Captain Rowe, who sells charts on Water Street',
-    patron: { who: 'rowe', name: 'Captain Rowe' },
-    rq: RQ_CEM,
-    fetch: ['champlain'],
-    pick: {
-      slip: 'Somebody who was on St. Croix Island in 1604–1605, and drew it',
-      none: 'Nothing in here was made on the island in 1604.',
-      why: {
-        parkman: 'Parkman wrote in 1865, in Boston. He was never on the island in 1604.',
-        lescarbot: 'Lescarbot came to Acadia in 1606. He missed that first winter.',
-        ganong: 'Ganong walked the island around 1900. That’s three hundred years too late.',
-        kilby: 'Kilby wrote in 1888, in Eastport. Far too late.',
-        stewart: 'The Great Fire of 1877? Wrong island, wrong century.',
-      },
-    },
-    intro: [
-      '“A fisherman swears the French buried their dead over on the mainland. I say it was on the island. Settle it, and I’ll owe you a chart.”',
-      'Read the Captain’s question. Is Champlain’s map a source you can trust for it? Then find where the cemetery was.',
-    ],
-    tasks: [
-      { type: 'readq' },
-      {
-        type: 'question', docs: ['ch-map'], guide: 'hint',
-        ask: 'This paper isn’t writing at all. It’s a map. Can a map be a primary source for the Captain’s question?',
-        options: ['Yes: Champlain drew the island he was living on.', 'No: only writing can be a source.', 'No: it was printed in 1613, after the winter.', 'Only if it has a date on it.'],
-        answer: 0,
-        look: LABEL_BY,
-        shows: 'Who drew it, and whether he was there.',
-        proof: ['ch-map@by'],
-        near: { 'ch-map@when': 'The date is the printing, not the drawing. Who drew it, and was he there?' },
-        right: 'Yes. A map can be a source too, and so can a drawing, a photograph or a building. Champlain drew the island he was living on.',
-        mail: 'Champlain’s map went into the drawer of modern maps. A surveyor spent a whole afternoon looking for it.',
-      },
-      {
-        type: 'question', docs: ['ch-map'], guide: 'show',
-        ask: 'The map’s letters name what is on the island, then what is on the shores. Where was the cemetery?',
-        options: ['On the island, marked E.', 'On the mainland, by the water mill.', 'On the little islet with the cannon.', 'The map doesn’t show it.'],
-        answer: 0,
-        prove: 'Find the cemetery in the map’s list of letters.',
-        look: 'Champlain’s map, the easy words, paragraph 2: the letters A to H.',
-        shows: 'The letter for the cemetery, in the list of things ON the island.',
-        proof: ['ch-map#E the cemetery'],
-        near: {
-          'ch-map#On the shores': 'That list is the shores across the water: the mill, the charcoal, the gardens. Find the cemetery.',
-          'ch-map#C a little islet': 'That is the little islet with a cannon. Find the cemetery.',
-          'ch-map#A the houses': 'Those are the houses. Keep reading the letters: which one is the cemetery?',
-        },
-        right: '“E the cemetery,” in the list of things on the island, between the cannon platform and the chapel.',
-      },
-    ],
-    answer: {
-      fact: 2, ps: 'primary',
-      ask: 'Captain Rowe asks: “And how far can I trust this old map?”',
-      wrong: '“Secondary? But the man drew it while he was living there, didn’t he?”',
-      right: '“Primary! Drawn by a man who was there. On the island it was, then. That fisherman owes me a shilling.”',
-    },
-    remember: 'A map can be a primary source. Champlain drew St. Croix Island while he lived on it.',
-  },
-
-  // ------------------------------------------------------------------ 2: a letter from a teacher
-  {
-    id: 'c2', title: 'A letter from a teacher', from: 'Miss Agnes Lyle, a schoolteacher in Saint John',
-    rq: RQ1,
-    fetch: ['champlain', 'parkman', 'ganong'],
-    intro: [
-      '“Dear Sir or Madam, my class is studying the French on St. Croix Island. They have two questions, and they want PROOF, not guesses. Can you help?”',
-      'The same question Tom asked. For each of her questions: pick the answer, then click the line that proves it.',
-    ],
-    tasks: [
-      { type: 'readq' },
       {
         type: 'compare', guide: 'show',
         ask: 'Why couldn’t the men get firewood and fresh water from the mainland? Champlain and Parkman both say. Find it in each.',
@@ -371,7 +285,7 @@ export const CASES = [
       },
       {
         type: 'question', docs: ['parkman'], guide: 'hint',
-        ask: 'In your first stack, Parkman was SECONDARY. Now the same book is PRIMARY. Why?',
+        ask: 'For Miss Lyle’s letter, Parkman was SECONDARY. Now the same book is PRIMARY. Why?',
         options: ['The research question changed.', 'Parkman’s book changed.', 'We found out Parkman was on the island.', 'Old books turn primary after 50 years.'],
         answer: 0,
         prove: 'Prove it. Your new question is about the 1860s. Click the line in Parkman’s label that fits it.',
@@ -499,6 +413,72 @@ export const CASES = [
   // ================================================================== CHAPTER 3: THE RUINS THAT DREW A BORDER
   // Evidence in action, a source inside a source, and judging significance: in 1797, a map printed in 1613 and a few
   // old bricks settled which river was the border between the United States and the British colonies.
+  // ------------------------------------------------------------------ Captain Rowe and the cemetery (opens chapter 3)
+  // One patron a day (user, 2026-12-04): Rowe moved from day 2 to the start of chapter 3, before Miss Lyle's letter.
+  // He is the first visit where the student chooses the box (pick): the slip says what kind of paper to look for, not
+  // which box. It is also the only "can a map be a source?" question, and it sets up chapter 3's map.
+  //   pick   { slip (the request slip's words), why: { boxId: what you think when you take that wrong box }, none (any
+  //          other wrong box) }
+  {
+    id: 'p3', title: 'The captain’s question', chapter: 3, from: 'Captain Rowe, who sells charts on Water Street',
+    patron: { who: 'rowe', name: 'Captain Rowe' },
+    rq: RQ_CEM,
+    fetch: ['champlain'],
+    pick: {
+      slip: 'Somebody who was on St. Croix Island in 1604–1605, and drew it',
+      none: 'Nothing in here was made on the island in 1604.',
+      why: {
+        parkman: 'Parkman wrote in 1865, in Boston. He was never on the island in 1604.',
+        lescarbot: 'Lescarbot came to Acadia in 1606. He missed that first winter.',
+        ganong: 'Ganong walked the island around 1900. That’s three hundred years too late.',
+        kilby: 'Kilby wrote in 1888, in Eastport. Far too late.',
+        stewart: 'The Great Fire of 1877? Wrong island, wrong century.',
+      },
+    },
+    intro: [
+      '“A fisherman swears the French buried their dead over on the mainland. I say it was on the island. Settle it, and I’ll owe you a chart.”',
+      'Read the Captain’s question. Is Champlain’s map a source you can trust for it? Then find where the cemetery was.',
+    ],
+    tasks: [
+      { type: 'readq' },
+      {
+        type: 'question', docs: ['ch-map'], guide: 'hint',
+        ask: 'This paper isn’t writing at all. It’s a map. Can a map be a primary source for the Captain’s question?',
+        options: ['Yes: Champlain drew the island he was living on.', 'No: only writing can be a source.', 'No: it was printed in 1613, after the winter.', 'Only if it has a date on it.'],
+        answer: 0,
+        look: LABEL_BY,
+        shows: 'Who drew it, and whether he was there.',
+        proof: ['ch-map@by'],
+        near: { 'ch-map@when': 'The date is the printing, not the drawing. Who drew it, and was he there?' },
+        right: 'Yes. A map can be a source too, and so can a drawing, a photograph or a building. Champlain drew the island he was living on.',
+        mail: 'Champlain’s map went into the drawer of modern maps. A surveyor spent a whole afternoon looking for it.',
+      },
+      {
+        type: 'question', docs: ['ch-map'], guide: 'show',
+        ask: 'The map’s letters name what is on the island, then what is on the shores. Where was the cemetery?',
+        options: ['On the island, marked E.', 'On the mainland, by the water mill.', 'On the little islet with the cannon.', 'The map doesn’t show it.'],
+        answer: 0,
+        prove: 'Find the cemetery in the map’s list of letters.',
+        look: 'Champlain’s map, the easy words, paragraph 2: the letters A to H.',
+        shows: 'The letter for the cemetery, in the list of things ON the island.',
+        proof: ['ch-map#E the cemetery'],
+        near: {
+          'ch-map#On the shores': 'That list is the shores across the water: the mill, the charcoal, the gardens. Find the cemetery.',
+          'ch-map#C a little islet': 'That is the little islet with a cannon. Find the cemetery.',
+          'ch-map#A the houses': 'Those are the houses. Keep reading the letters: which one is the cemetery?',
+        },
+        right: '“E the cemetery,” in the list of things on the island, between the cannon platform and the chapel.',
+      },
+    ],
+    answer: {
+      fact: 2, ps: 'primary',
+      ask: 'Captain Rowe asks: “And how far can I trust this old map?”',
+      wrong: '“Secondary? But the man drew it while he was living there, didn’t he?”',
+      right: '“Primary! Drawn by a man who was there. On the island it was, then. That fisherman owes me a shilling.”',
+    },
+    remember: 'A map can be a primary source. Champlain drew St. Croix Island while he lived on it.',
+  },
+
   {
     id: 'c5', title: 'The ruins that drew a border', chapter: 3, from: 'Miss Agnes Lyle, a schoolteacher in Saint John',
     rq: RQ_1797,
