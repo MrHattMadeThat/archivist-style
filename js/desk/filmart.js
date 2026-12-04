@@ -215,6 +215,76 @@ function telescope(ctx, x, y, rot = -0.5, s = 1) {
   ctx.restore();
 }
 
+// the Village Star's comet story, torn across the middle (centre x, y). half: 'top' (the Professor's: the scary
+// headline) or 'bottom' (the rest of the sentence, which Nell finds). s scale, rot, dx a sideways nudge
+const TEAR = (() => { const r = rnd(41), pts = []; for (let x = -252; x <= 252; x += 21) pts.push([x, 10 + (pts.length % 2 ? 7 : -6) + (r() - 0.5) * 6]); return pts; })();
+function torn(ctx, x, y, half, s = 1, rot = 0, dx = 0) {
+  ctx.save(); ctx.translate(x + dx, y); ctx.rotate(rot); ctx.scale(s, s);
+  const shape = half === 'top' ? [[-250, -200], [250, -200], ...TEAR.slice().reverse()] : [...TEAR, [250, 200], [-250, 200]];
+  cut(ctx, polyP(shape), '#f1ead8', { margin: 4 / Math.max(s, 0.3), cel: false });
+  ctx.save(); ctx.clip(polyP(shape));
+  words(ctx, 'THE VILLAGE STAR', 0, -156, 32, { caps: true });
+  stroke(ctx, [[-230, -140], [230, -140]], 1.5); stroke(ctx, [[-230, -134], [230, -134]], 1);
+  words(ctx, 'POISON GAS IN THE', 0, -94, 36, { caps: true, c: K.red });
+  words(ctx, 'COMET’S TAIL?', 0, -56, 36, { caps: true, c: K.red });
+  words(ctx, 'The gas could harm us, says M. Flammarion,', 0, -16, 20);
+  words(ctx, 'but he thinks it very unlikely.', 0, 38, 22);
+  words(ctx, 'Other astronomers agree: the gas', 0, 78, 20);
+  words(ctx, 'is far too thin to hurt anyone.', 0, 104, 20);
+  stroke(ctx, [[-230, 126], [230, 126]], 1);
+  comet(ctx, 120, 162, 0.5);
+  for (let i = 0; i < 3; i++) scribble(ctx, -224, -40, 146 + i * 14, 1, 70 + i);
+  ctx.restore(); ctx.restore();
+}
+// a fish (nose at x, y, facing right), len pixels long
+function fish(ctx, x, y, len, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const k = len / 100; ctx.scale(k, k);
+  cut(ctx, P2((p) => { p.moveTo(0, 0); p.quadraticCurveTo(-40, -26, -78, -4); p.lineTo(-100, -20); p.lineTo(-96, 0); p.lineTo(-100, 20); p.lineTo(-78, 4); p.quadraticCurveTo(-40, 26, 0, 0); p.closePath(); }), '#8a9a92', { margin: 2 / k, line: 1.3 / Math.sqrt(k) });
+  cut(ctx, circP(-14, -4, 3.2), K.ink, { margin: 0, line: 0, shadow: false });
+  stroke(ctx, [[-28, -12], [-24, 0], [-28, 12]], 1.2 / Math.sqrt(k), K.ink, 0.7);
+  ctx.restore();
+}
+// a rubber stamp's mark, landing (u 0..1) at (x, y)
+function stampMark(ctx, text, x, y, u, rot = -0.12, c = K.red) {
+  if (u <= 0) return;
+  const k = lerp(1.7, 1, ease(Math.min(1, u * 1.4)));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.globalAlpha *= Math.min(1, u * 2.2);
+  ctx.font = '28px "IM Fell English SC", Georgia, serif'; const w = ctx.measureText(text).width + 30;
+  ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.strokeRect(-w / 2, -24, w, 44); ctx.lineWidth = 1.5; ctx.strokeRect(-w / 2 + 5, -19, w - 10, 34);
+  words(ctx, text, 0, 8, 26, { caps: true, c });
+  ctx.restore();
+}
+// the rubber stamp coming down at time t0 onto (x, y): the mark stays
+function stampDown(ctx, text, x, y, t, t0) {
+  const down = ease(seg(t, t0, t0 + 0.35)), up = ease(seg(t, t0 + 0.6, t0 + 1.1));
+  if (t > t0 + 0.32) stampMark(ctx, text, x, y, 1, -0.08);
+  const hy = y - 140 * (1 - down) - 220 * up - 10;
+  if (up < 1 && t > t0 - 0.6) {
+    ctx.save(); ctx.globalAlpha *= 1 - up;
+    cut(ctx, rectP(x - 60, hy - 14, 120, 18), K.woodD, { margin: 1.5 });
+    cut(ctx, rectP(x - 10, hy - 74, 20, 62), K.wood, { margin: 1.5 });
+    cut(ctx, circP(x, hy - 84, 18), K.wood, { margin: 1.5 });
+    ctx.restore();
+  }
+}
+// a little book (centre x, y): diary or printed book
+function bookFlat(ctx, x, y, w, h, c, title = '', rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  cut(ctx, rectP(-w / 2, -h / 2, w, h), c, { margin: 2 });
+  cut(ctx, rectP(-w / 2 + 3, h / 2 - 6, w - 6, 4), '#efe6cf', { margin: 0, line: 0.8, shadow: false, cel: false });
+  if (title) words(ctx, title, 0, 4, Math.min(14, w / title.length * 1.6), { caps: true, c: K.brass });
+  ctx.restore();
+}
+// the wharf at Saint John: sky, the far shore, the harbour, planks and pilings
+function wharf(ctx, t) {
+  S.lay(ctx, window.museum?.art?.tex('skyDay'), 0, 0, FW, 330);
+  cut(ctx, P2((p) => { p.moveTo(-10, 300); for (let x = -10; x <= 650; x += 16) p.lineTo(x, 280 - Math.abs(Math.sin(x * 0.05)) * 18 - Math.sin(x * 0.011) * 12); p.lineTo(650, 300); p.closePath(); }), '#4a5a48', { margin: 0, line: 1.2, shadow: false });
+  sea(ctx, 296, t);
+  for (const px of [40, 150, 260, 350]) cut(ctx, rectP(px, 380, 18, 110), '#3e2a1a', { margin: 1.5 });
+  cut(ctx, rectP(-10, 360, 390, 26), '#6e4a2c', { margin: 2.5 });
+  for (let x = 0; x < 380; x += 36) stroke(ctx, [[x, 362], [x, 384]], 1, K.ink, 0.5);
+}
+
 export const FILM_SCENES = {
   // ======================= The Misfiled Love Letter
   loveWrite: {
@@ -278,6 +348,27 @@ export const FILM_SCENES = {
       const puff = seg(t, 3.7, 4.6);
       if (puff > 0 && puff < 1) for (let k = 0; k < 5; k++) { const a = -0.5 + k * 0.6; stroke(ctx, [[dx + Math.cos(a) * (20 + puff * 20), dy + 30 + Math.sin(a) * 12], [dx + Math.cos(a) * (30 + puff * 34), dy + 30 + Math.sin(a) * 18]], 2, '#f3ead2', 1 - puff); }
       if (t > 4) for (let k = 0; k < 2; k++) { const u = ((t - 4) * 0.6 + k * 0.5) % 1; words(ctx, '♪', 236 + u * 30, 250 - u * 70, 26, { a: 1 - u, c: '#f3ead2' }); }
+    },
+  },
+  loveIndex: {
+    len: 5, still: 4.8, tint: 'amber', say: 'D. Dear. One letter. Filed by Dudley.',
+    draw(ctx, t) {
+      cached(ctx, 'table', tabletop);
+      // looking down into drawer D: the guide card, and Dudley's index card going in
+      cut(ctx, rectP(130, 60, 380, 380), '#4e321e', { margin: 3 });
+      cut(ctx, rectP(146, 76, 348, 348), '#241509', { margin: 0, line: 1.4, shadow: false });
+      for (let k = 0; k < 5; k++) cut(ctx, rectP(160, 300 - k * 4 + k * 22, 320, 70), '#e6dfcc', { margin: 0, line: 0.8, shadow: false, cel: false });
+      cut(ctx, rectP(160, 120, 320, 170), '#d9c9a1', { margin: 1, line: 1.2, cel: false });
+      cut(ctx, rectP(370, 96, 70, 30), '#d9c9a1', { margin: 1, line: 1.2, cel: false });
+      words(ctx, 'D', 405, 120, 26, { caps: true });
+      const u = ease(seg(t, 0.2, 1.2));
+      ctx.save(); ctx.translate(320, lerp(470, 220, u)); ctx.rotate(lerp(0.2, -0.03, u));
+      cut(ctx, rectP(-150, -70, 300, 140), K.sheet, { margin: 3, cel: false });
+      stroke(ctx, [[-140, -36], [140, -36]], 1.2, K.red, 0.6);
+      writeIn(ctx, 'DEAR', -130, -46, 30, seg(t, 1.3, 2.1), { align: 'left' });
+      writeIn(ctx, 'One letter.', -130, 4, 24, seg(t, 2.2, 3.0), { align: 'left' });
+      writeIn(ctx, 'Filed by Dudley', -130, 46, 22, seg(t, 3.1, 4.1), { align: 'left' });
+      ctx.restore();
     },
   },
   loveYears: {
@@ -360,6 +451,22 @@ export const FILM_SCENES = {
     },
   },
 
+  loveWalk: {
+    len: 6.5, still: 5, tint: 'sepia', stage: true,
+    draw(ctx, t) {
+      // the same street the sleepy postman walked in 1870: Rose and Edwin, arm in arm at last
+      S.backdrop(ctx, 'union-day', OUT);
+      sign(ctx, 'CITY HALL', 352, 236, 210, 17);
+      const o = { face: 1, s: 0.98 };
+      S.person(ctx, 'postmanOld', 560, 440, { ...o, face: -1, tilt: 0.18 }); // forty years on, still asleep on his feet
+      zzz(ctx, 548, 250, t);
+      const x = lerp(60, 330, seg(t, 0, 6.5)), w = { walking: true, walk: t * 6 };
+      S.person(ctx, 'roseOld', x, 446, { face: 1, ...w, arm: -0.5 });
+      S.person(ctx, 'edwinOld', x + 46, 446, { face: 1, ...w, walk: t * 6 + 1, arm: 0.4 });
+      for (let k = 0; k < 3; k++) { const u = ((t * 0.35 + k / 3) % 1); heart(ctx, x + 24 + Math.sin(u * 6 + k) * 10, 230 - u * 120, 0.9, 1 - u); }
+    },
+  },
+
   // ======================= The Comet Pill Swindle
   cometVillage: {
     len: 5, still: 4, tint: 'blue', stage: true,
@@ -416,46 +523,35 @@ export const FILM_SCENES = {
     },
   },
   gadgeFlusters: {
-    len: 5, still: 2.4, tint: 'sepia', stage: true,
+    len: 6, still: 5.6, tint: 'sepia', stage: true,
     draw(ctx, t) {
       S.backdrop(ctx, 'square-day');
-      // a fingerpost like the town's: Paris one way, Peoria the other
-      cut(ctx, rectP(176, 200, 10, 256), '#36210f', { margin: 2 });
-      for (const [y, txt, d] of [[214, 'PARIS', -1], [256, 'PEORIA', 1]]) {
-        cut(ctx, polyP(d > 0 ? [[181, y], [292, y], [308, y + 15], [292, y + 30], [181, y + 30]] : [[181, y], [70, y], [54, y + 15], [70, y + 30], [181, y + 30]]), '#e6dcc3', { margin: 2, line: 1.4 });
-        words(ctx, txt, 181 + d * 62, y + 22, 16, { caps: true });
-      }
-      const side = Math.sin(t * 2.4) > 0 ? 1 : -1;
-      S.person(ctx, 'gadge', 400, 452, { face: side, arm: -1.6 });
-      sweat(ctx, 400 - side * 18, 196, t * 0.7);
-      for (let k = 0; k < 10; k++) {
-        const u = (t * 0.5 + k / 10) % 1, x = 400 + (k - 5) * 9 + u * 20 * (k % 2 ? 1 : -1), y = 300 + u * u * 120;
-        cut(ctx, circP(x, Math.min(y, 450), 3.5), '#efe6cf', { margin: 0, line: 0.8, shadow: false });
-      }
-      S.person(ctx, 'nell', 540, 456, { face: -1, arm: 0.05 });
+      cart(ctx, 130, 452);
+      // the Professor waves the half he kept: the scary half
+      const wave = Math.sin(t * 5) * 0.12, o = { face: 1, arm: -2.3 + wave };
+      S.person(ctx, 'gadge', 300, 452, o);
+      const [hx, hy] = S.handOf('gadge', 300, 452, o);
+      torn(ctx, hx + 20, hy - 46, 'top', 0.34, -0.08 + wave * 0.5);
+      sweat(ctx, 284, 196, t * 0.7);
+      // the other half, on the ground, until Nell picks it up
+      const w = walkTo(t, 0.6, 2.6, 680, 540), stoop = seg(t, 2.8, 3.4) * (1 - seg(t, 3.8, 4.4));
+      const no = { face: -1, ...w, walk: t * 8, arm: lerp(0.05, -0.6, stoop) + (t > 4.4 ? -1.9 : 0), tilt: stoop * 0.25 };
+      S.person(ctx, 'nell', w.x, 458, no);
+      if (t < 3.6) torn(ctx, 500, 452, 'bottom', 0.17, 0.12);
+      else { const [nx, ny] = S.handOf('nell', w.x, 458, no); torn(ctx, nx - 10, ny - 34, 'bottom', 0.17, -0.05); }
+      bigMark(ctx, '!', w.x, 150, seg(t, 4.6, 5.0));
     },
   },
   paperInsert: {
-    len: 5.5, still: 5, tint: 'sepia', say: 'Comet’s tail harmless. Far too thin to hurt anyone, says the astronomer.',
+    len: 7, still: 6.6, tint: 'sepia', say: 'Poison gas in the comet’s tail? The gas could harm us, says Monsieur Flammarion, the famous astronomer. But he thinks it very unlikely. Other astronomers agree: the gas is far too thin to hurt anyone.',
     draw(ctx, t) {
       cached(ctx, 'table', tabletop);
-      const u = ease(seg(t, 0, 1.2));
-      ctx.save(); ctx.translate(320, 240 + (1 - u) * 60); ctx.rotate(lerp(0.25, -0.02, u)); ctx.scale(lerp(0.7, 1, u), lerp(0.7, 1, u));
-      cut(ctx, rectP(-250, -200, 500, 400), '#f1ead8', { margin: 4, cel: false });
-      words(ctx, 'THE VILLAGE STAR', 0, -152, 34, { caps: true });
-      stroke(ctx, [[-230, -138], [230, -138]], 1.5); stroke(ctx, [[-230, -132], [230, -132]], 1);
-      words(ctx, 'COMET’S TAIL HARMLESS', 0, -88, 36, { caps: true });
-      words(ctx, 'Far too thin to hurt anyone,', 0, -50, 22); words(ctx, 'says the astronomer.', 0, -24, 22);
-      // an engraving of the astronomer at his telescope
-      cut(ctx, rectP(-224, 10, 170, 150), '#e6dcc3', { margin: 1.5, line: 1.2, cel: false });
-      ctx.save(); ctx.beginPath(); ctx.rect(-224, 10, 170, 150); ctx.clip();
-      ctx.filter = 'grayscale(1) contrast(1.3)';
-      S.person(ctx, 'astronomer', -170, 200, { s: 0.82, face: 1, arm: -2.0 });
-      ctx.filter = 'none';
-      telescope(ctx, -150, 92, -0.6, 0.55);
-      ctx.restore();
-      for (let i = 0; i < 12; i++) scribble(ctx, -36, 224 - (i % 4 === 3 ? 60 : 0), 24 + i * 12, 1, 90 + i);
-      ctx.restore();
+      const u = ease(seg(t, 0.2, 1.8));
+      torn(ctx, 320, 240 - lerp(150, 0, u), 'top', 1, lerp(-0.12, -0.02, u), lerp(-40, 0, u));
+      torn(ctx, 320, 240 + lerp(170, 0, u), 'bottom', 1, lerp(0.1, -0.02, u), lerp(60, 0, u));
+      // the part the Professor left out, underlined in red
+      const r = seg(t, 2.6, 3.6);
+      if (r > 0) { ctx.save(); ctx.translate(320, 240); ctx.rotate(-0.02); stroke(ctx, [[-170, 44], [lerp(-170, 170, r), 44]], 3.5, K.red); ctx.restore(); }
     },
   },
   gadgeChase: {
@@ -487,6 +583,16 @@ export const FILM_SCENES = {
       ctx.fillStyle = `rgba(4,6,14,${0.35 * seg(t, 0.8, 4.2)})`; ctx.fillRect(0, 0, FW, FH); // the town goes to bed
       zzz(ctx, 150, 250, t * 0.7, '#f3ead2', seg(t, 2, 3));
       zzz(ctx, 470, 240, t * 0.7 + 0.4, '#f3ead2', seg(t, 2.4, 3.4));
+    },
+  },
+  cometTonight: {
+    len: 5.5, still: 5, tint: 'blue', stage: true,
+    draw(ctx, t) {
+      // King Square this very week: the real comet, and you, looking up at it
+      S.backdrop(ctx, 'square-night');
+      cometSky(ctx, lerp(470, 500, t / 6), 86, 1.25, ease(seg(t, 0, 1.5)));
+      S.archivist(ctx, 300, 462, { face: 1, arm: 0.08, tilt: -0.08 });
+      S.person(ctx, 'nell', 400, 458, { face: -1, up: true, arm: -2.5 });
     },
   },
 
@@ -543,6 +649,27 @@ export const FILM_SCENES = {
       }
     },
   },
+  mapTavern: {
+    len: 6, still: 4.6, tint: 'sepia', stage: true,
+    draw(ctx, t) {
+      // the flashback: a tavern, years ago. The sailor's tale grows as he tells it
+      S.backdrop(ctx, 'lodge-kitchen');
+      ctx.fillStyle = 'rgba(20,12,6,.35)'; ctx.fillRect(0, 0, FW, FH);
+      const big = ease(seg(t, 0.8, 4.2)), so = { face: 1, arm: lerp(-1.2, -2.7, big) + Math.sin(t * 4) * 0.08 };
+      S.person(ctx, 'sailor', 200, 456, so);
+      const lean = seg(t, 0.5, 3) * 0.12;
+      S.person(ctx, 'bluster', 450, 456, { face: -1, arm: 0.05, tilt: -lean, bob: Math.max(0, Math.sin(t * 4)) * 2 });
+      ctx.save(); ctx.globalAlpha = ease(seg(t, 0.4, 1.0)); balloon(ctx, 240, 110, 300, 130, 230, 230);
+      // the serpent: humps that get longer, and longer
+      const n = 2 + Math.floor(big * 5);
+      for (let k = 0; k < n; k++) cut(ctx, P2((p) => { const x0 = 120 + k * 34; p.moveTo(x0, 130); p.quadraticCurveTo(x0 + 15, 80, x0 + 30, 130); p.closePath(); }), '#5e7a5a', { margin: 1, line: 1.2, shadow: false });
+      cut(ctx, circP(130 + n * 34, 104, 12), '#5e7a5a', { margin: 1, line: 1.2 });
+      ctx.restore();
+      // the edges of a memory: a soft wavering frame
+      const g = ctx.createRadialGradient(FW / 2, FH / 2, FH * 0.3, FW / 2, FH / 2, FW * 0.6 + Math.sin(t * 2) * 6);
+      g.addColorStop(0, 'rgba(240,230,205,0)'); g.addColorStop(1, 'rgba(240,230,205,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
+    },
+  },
   mapThird: {
     len: 6.5, still: 6, tint: 'sepia', stage: true,
     draw(ctx, t) {
@@ -561,6 +688,27 @@ export const FILM_SCENES = {
       const look = seg(t, 3.4, 6), mx = look < 0.5 ? 290 : lerp(290, 470, ease((look - 0.5) * 2));
       S.archivist(ctx, 390, 466, { face: 1, arm: -2.2 });
       if (look > 0) { const my = 244; stroke(ctx, [[mx + 18, my + 18], [mx + 40, my + 46]], 6, K.woodD); ctx.save(); ctx.fillStyle = 'rgba(220,236,240,.35)'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, TAU); ctx.fill(); ctx.strokeStyle = K.brass; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }
+    },
+  },
+  mapTrace: {
+    len: 6.5, still: 6.2, tint: 'sepia',
+    draw(ctx, t) {
+      // close up: somebody lays thin paper over Bluster's map and traces it, mistakes and all
+      cached(ctx, 'table', tabletop);
+      const slide = ease(seg(t, 4.8, 5.8)), S1 = 2.4;
+      mapSheet(ctx, lerp(320, 190, slide), 240, 'round', { s: lerp(S1, 1.6, slide), ring: seg(t, 5.8, 6.4) });
+      const over = ease(seg(t, 0.2, 1.0));
+      ctx.save(); ctx.translate(lerp(320, 450, slide), lerp(240 - (1 - over) * 300, 240, over)); ctx.rotate(0.03); ctx.scale(lerp(S1, 1.6, slide), lerp(S1, 1.6, slide));
+      ctx.fillStyle = slide > 0.5 ? '#f3ead4' : 'rgba(250,246,232,.62)'; ctx.fillRect(-70, -52, 140, 104);
+      ctx.strokeStyle = K.ink; ctx.lineWidth = 0.8; ctx.strokeRect(-70, -52, 140, 104);
+      const tr = seg(t, 1.2, 3.4), a0 = -Math.PI / 2;
+      ctx.strokeStyle = K.ink; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(-6, -2, 34, 28, 0, a0, a0 + TAU * tr); ctx.stroke();
+      if (t > 3.4) for (let k = 0; k < 3; k++) stroke(ctx, [[36 + k * 9, 22], [40 + k * 9, 15], [44 + k * 9, 22]], 1.2, K.ink);
+      writeIn(ctx, 'ILAND', -32, 42, 14, seg(t, 3.6, 4.6), { align: 'left' });
+      if (slide > 0.9) { ctx.save(); ctx.strokeStyle = K.red; ctx.lineWidth = 3 / 1.6; ctx.beginPath(); ctx.ellipse(-6, 37, 34, 13, 0, -Math.PI / 2, -Math.PI / 2 + TAU * clamp01(seg(t, 6.0, 6.5))); ctx.stroke(); ctx.restore(); }
+      ctx.restore();
+      if (t < 4.7) { const a = a0 + TAU * tr, qx = lerp(320, 320, slide) + Math.cos(a) * 34 * S1 - 6 * S1, qy = 240 - 2 * S1 + Math.sin(a) * 28 * S1; quill(ctx, t < 3.6 ? qx : 260 + seg(t, 3.6, 4.6) * 80, t < 3.6 ? qy : 340, -0.9, 1.2); }
+      words(ctx, 'COPY', 450, 360, 22, { caps: true, c: K.red, a: seg(t, 5.8, 6.2) });
     },
   },
   mapDig: {
@@ -603,6 +751,128 @@ export const FILM_SCENES = {
       mapSheet(ctx, lerp(170, 540, into), lerp(170, 390, into), 'round', { s: lerp(0.8, 0.4, into), rot: into * 0.4 });
       mapSheet(ctx, lerp(330, 540, into), lerp(150, 385, into), 'long', { s: lerp(0.8, 0.4, into), rot: -into * 0.3 });
       S.archivist(ctx, 90, 466, { face: 1, arm: -2.3 + Math.sin(t * 2) * 0.1, s: 0.95 });
+    },
+  },
+
+  // ======================= The Fish That Grew
+  fishCatch: {
+    len: 6, still: 5.5, tint: 'sepia', stage: true,
+    draw(ctx, t) {
+      wharf(ctx, t);
+      const bite = seg(t, 2.6, 3.0), up = ease(seg(t, 3.0, 4.2));
+      const o = { face: 1, arm: lerp(-1.1, -2.2, up) + (bite > 0 && bite < 1 ? Math.sin(t * 30) * 0.06 : 0) };
+      S.person(ctx, 'eli', 300, 364, o);
+      const [hx, hy] = S.handOf('eli', 300, 364, o), tip = [hx + lerp(160, 120, up), hy - lerp(60, 140, up)];
+      stroke(ctx, [[hx, hy], tip], 3, K.woodD);
+      const end = [lerp(tip[0] + 10, tip[0], up), lerp(330, tip[1] + 60, up)];
+      stroke(ctx, [tip, end], 1, K.ink, 0.8);
+      if (t < 2.6) zzz(ctx, 330, 190, t * 0.8, K.ink, 0.8);
+      if (up > 0) fish(ctx, end[0] + 4, end[1] + 22, 36, Math.PI / 2 + Math.sin(t * 9) * 0.3);
+      bigMark(ctx, '!', 250, 140, seg(t, 4.2, 4.6));
+    },
+  },
+  fishDiary: {
+    len: 6, still: 5.8, tint: 'sepia', say: 'June the third, 1880. Caught one fish. It was small. Ate it for supper. E. Lunt.',
+    draw(ctx, t) {
+      cached(ctx, 'table', tabletop);
+      cut(ctx, rectP(90, 60, 460, 360), '#5a2f2a', { margin: 3 });
+      cut(ctx, rectP(104, 70, 214, 340), K.sheet, { margin: 0, line: 1.2, shadow: false, cel: false });
+      cut(ctx, rectP(322, 70, 214, 340), K.sheet, { margin: 0, line: 1.2, shadow: false, cel: false });
+      for (let y = 120; y < 400; y += 30) { stroke(ctx, [[112, y], [310, y]], 0.8, '#9fb4c4', 0.6); stroke(ctx, [[330, y], [528, y]], 0.8, '#9fb4c4', 0.6); }
+      writeIn(ctx, 'June 3rd, 1880', 116, 110, 22, seg(t, 0.2, 0.9), { align: 'left' });
+      writeIn(ctx, 'Caught one fish.', 116, 170, 22, seg(t, 1.0, 1.9), { align: 'left' });
+      writeIn(ctx, 'It was small.', 116, 230, 22, seg(t, 2.0, 2.8), { align: 'left' });
+      writeIn(ctx, 'Ate it for supper.', 116, 290, 22, seg(t, 2.9, 3.8), { align: 'left' });
+      writeIn(ctx, '— E. Lunt', 180, 370, 22, seg(t, 3.9, 4.5), { align: 'left' });
+      const d = seg(t, 4.6, 5.4);
+      if (d > 0) { ctx.save(); ctx.globalAlpha = d; fish(ctx, 470, 220, 70); stroke(ctx, [[400, 260], [470, 260]], 1.4); stroke(ctx, [[400, 254], [400, 266]], 1.4); stroke(ctx, [[470, 254], [470, 266]], 1.4); words(ctx, 'this long', 435, 290, 16); ctx.restore(); }
+    },
+  },
+  fishTell: {
+    len: 6, still: 5.6, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'lodge-kitchen');
+      const grow = ease(seg(t, 0.6, 5.4)), o = { face: 1, arm: lerp(-1.0, -1.7, grow) + Math.sin(t * 3) * 0.06 };
+      S.person(ctx, 'eliOld', 200, 456, o);
+      [[400, 2, 0], [500, 4, 1]].forEach(([x, f, i]) => S.person(ctx, 'folk:' + f, x, 456, { face: -1, arm: 0.05, tilt: Math.sin(t * 2 + i) * 0.03 }));
+      S.person(ctx, 'boy', 330, 458, { face: -1, arm: 0.05, up: grow > 0.6 });
+      balloon(ctx, 330, 120, 420, 150, 230, 230);
+      const len = lerp(50, 520, grow);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, FW, FH); ctx.clip(); fish(ctx, 330 + len / 2, 128, len); ctx.restore();
+    },
+  },
+  fishGrow: {
+    len: 6.5, still: 6.3, tint: 'sepia', say: 'Local man’s monster fish. Wonders of the Bay of Fundy: a fish as long as a rowboat.',
+    draw(ctx, t) {
+      cached(ctx, 'table', tabletop);
+      const a = ease(seg(t, 0.2, 1.2)), b = ease(seg(t, 2.6, 3.6));
+      ctx.save(); ctx.translate(lerp(-200, 180, a), 230); ctx.rotate(-0.05);
+      cut(ctx, rectP(-140, -170, 280, 330), '#f1ead8', { margin: 3, cel: false });
+      words(ctx, 'THE EVENING NEWS · 1895', 0, -140, 14, { caps: true });
+      words(ctx, 'LOCAL MAN’S', 0, -100, 26, { caps: true }); words(ctx, 'MONSTER FISH!', 0, -70, 26, { caps: true, c: K.red });
+      fish(ctx, 110, 10, 200);
+      S.person(ctx, 'eliOld', -100, 120, { s: 0.45, face: 1, arm: -1.4 });
+      for (let i = 0; i < 2; i++) scribble(ctx, -120, 120, 140 + i * 12, 1, 30 + i);
+      ctx.restore();
+      if (b > 0) {
+        ctx.save(); ctx.translate(lerp(840, 450, b), 240); ctx.rotate(0.04);
+        cut(ctx, rectP(-150, -150, 300, 300), '#efe2c2', { margin: 3, cel: false });
+        stroke(ctx, [[0, -146], [0, 146]], 2, K.ink, 0.6);
+        words(ctx, 'WONDERS OF THE', -75, -110, 13, { caps: true }); words(ctx, 'BAY OF FUNDY', -75, -90, 16, { caps: true });
+        words(ctx, '1910', -75, -62, 14, { caps: true });
+        for (let i = 0; i < 6; i++) scribble(ctx, -136, -14, -30 + i * 16, 1, 50 + i);
+        cut(ctx, P2((p) => { p.moveTo(10, 70); p.lineTo(140, 70); p.lineTo(126, 96); p.lineTo(24, 96); p.closePath(); }), K.woodD, { margin: 1.5, line: 1.2 }); // a rowboat
+        fish(ctx, 146, 50, 140, 0.03);
+        words(ctx, 'As long as a rowboat!', 75, 130, 14, { c: K.red });
+        ctx.restore();
+      }
+    },
+  },
+  fishStampP: {
+    len: 5.5, still: 5.2, tint: 'amber', say: 'Eli Lunt’s diary, 1880. Made at the time, by Eli, who was there.',
+    draw(ctx, t) {
+      // close up on the archivist's desk: the diary, its index card, and the stamp
+      cached(ctx, 'table', tabletop);
+      bookFlat(ctx, 190, 250, 150, 200, '#5a2f2a', '', -0.06);
+      words(ctx, 'DIARY', 190, 250, 22, { caps: true, c: K.brass });
+      ctx.save(); ctx.translate(440, 220); ctx.rotate(0.03);
+      cut(ctx, rectP(-150, -100, 300, 200), K.sheet, { margin: 3, cel: false });
+      stroke(ctx, [[-140, -62], [140, -62]], 1.2, K.red, 0.6);
+      words(ctx, 'Eli Lunt’s diary, 1880', -134, -72, 22, { align: 'left' });
+      writeIn(ctx, 'made at the time', -134, -20, 22, seg(t, 0.4, 1.4), { align: 'left' });
+      writeIn(ctx, 'by Eli, who was there', -134, 16, 22, seg(t, 1.4, 2.4), { align: 'left' });
+      ctx.restore();
+      stampDown(ctx, 'PRIMARY', 440, 300, t, 2.6);
+    },
+  },
+  fishStampS: {
+    len: 5.5, still: 5.2, tint: 'amber', say: 'The newspaper, 1895, and the book, 1910. Made later, by people who only heard about it.',
+    draw(ctx, t) {
+      cached(ctx, 'table', tabletop);
+      ctx.save(); ctx.translate(180, 150); ctx.rotate(-0.06); cut(ctx, rectP(-110, -70, 220, 140), '#f1ead8', { margin: 2.5, cel: false });
+      words(ctx, 'MONSTER FISH!', 0, -36, 22, { caps: true }); fish(ctx, 80, 20, 140); ctx.restore();
+      bookFlat(ctx, 460, 150, 180, 120, '#3f5a6e', 'WONDERS', 0.05);
+      for (const [x, y, r, who, when] of [[180, 330, -0.03, 'a newspaper man, 1895', 'made later'], [460, 330, 0.03, 'a book, 1910', 'made later']]) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+        cut(ctx, rectP(-130, -70, 260, 140), K.sheet, { margin: 3, cel: false });
+        words(ctx, who, 0, -34, 18); words(ctx, when, 0, -4, 18, { c: K.ink });
+        ctx.restore();
+      }
+      stampDown(ctx, 'SECONDARY', 180, 370, t, 1.2);
+      stampDown(ctx, 'SECONDARY', 460, 370, t, 2.8);
+    },
+  },
+  fishEnd: {
+    len: 6, still: 5.5, tint: 'amber', stage: true, say: 'Well… it FELT that big.',
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-mine');
+      S.archivist(ctx, 520, 462, { face: -1, arm: 0.08 });
+      const o = { face: 1, arm: -1.5 + Math.sin(t * 2) * 0.05, tilt: -0.06 };
+      S.person(ctx, 'eliOld', 230, 456, o);
+      S.person(ctx, 'boy', 380, 458, { face: -1, arm: 0.05, bob: Math.max(0, Math.sin(t * 9)) * (t > 3 ? 4 : 0) });
+      const a = ease(seg(t, 0.6, 1.2)); ctx.save(); ctx.globalAlpha = a; balloon(ctx, 170, 120, 180, 90, 220, 220); fish(ctx, 200, 124, 50); ctx.restore();
+      const b = ease(seg(t, 2.2, 2.8)); if (b > 0) { ctx.save(); ctx.globalAlpha = b; balloon(ctx, 150, 120, 250, 100, 220, 220); words(ctx, '“Well… it FELT', 150, 112, 22); words(ctx, 'that big.”', 150, 140, 22); ctx.restore(); }
+      if (t > 3) for (let k = 0; k < 2; k++) { const u = ((t - 3) * 0.7 + k * 0.5) % 1; words(ctx, 'HA!', 390 + k * 30 + u * 20, 230 - u * 60, 24, { caps: true, a: 1 - u, c: '#f3ead2' }); }
     },
   },
 
@@ -658,18 +928,27 @@ export const FILM_SCENES = {
       for (let k = 0; k < 5; k++) { const u = (t * 0.4 + k / 5) % 1; cut(ctx, ellP(420 + k * 30, 80 + u * 220, 7, 4.5), '#c9a26a', { margin: 0, line: 1, shadow: false }); }
     },
   },
-  songRoot: {
+  songHall: {
     len: 8, still: 3, tint: 'none', slide: true,
     draw(ctx, t) {
-      glass(ctx, 101, ['rgba(63,107,139,.3)', 'rgba(209,161,75,.25)']);
-      floorAt(ctx, 305, 'rgba(138,95,58,.4)');
-      [90, 200, 320, 440, 550].forEach((x, i) => {
-        const jump = Math.max(0, Math.sin(t * 3 + i * 1.3)) * 10, id = 'folk:' + [0, 1, 2, 3, 4][i];
-        const o = { s: 1.05, face: i % 2 ? -1 : 1, arm: -2.8, up: true };
-        S.person(ctx, id, x, 322 - jump, o);
-        const [hx, hy] = S.handOf(id, x, 322 - jump, o);
-        if (i % 2 === 0) cut(ctx, ellP(hx, hy - 10, 14, 4), '#d9c48a', { margin: 1, line: 1 }); // a straw boater, waved
+      // the Nickel itself: the audience, lit by the screen, singing along
+      ctx.fillStyle = '#2a1812'; ctx.fillRect(0, 0, FW, FH);
+      pool(ctx, 320, 120, 420, 0.42);
+      for (const x of [70, 570]) { cut(ctx, rectP(x - 6, 40, 12, 40), K.brass, { margin: 1, line: 1 }); pool(ctx, x, 60, 90, 0.4); }
+      const rows = [{ y: 300, s: 0.92, back: 250, ids: ['folk:0', 'folk:3', 'boy', 'folk:1', 'folk:4', 'folk:2'], x0: 60, dx: 104 },
+        { y: 430, s: 1.2, back: 318, ids: ['folk:2', 'nell', 'folk:4', 'folk:0', 'folk:1'], x0: 40, dx: 140 }];
+      rows.forEach((r, ri) => {
+        r.ids.forEach((id, i) => {
+          const x = r.x0 + i * r.dx + (ri ? 30 : 0), sway = Math.sin(t * 2.2 + i * 0.9) * 0.05, wave = (i + ri) % 3 === 0;
+          const o = { s: r.s, face: i % 2 ? -1 : 1, up: true, tilt: sway, arm: wave ? -2.7 + Math.sin(t * 3 + i) * 0.2 : 0.05, bob: Math.max(0, Math.sin(t * 3 + i)) * 2 };
+          S.person(ctx, id, x, r.y, o);
+          if (wave) { const [hx, hy] = S.handOf(id, x, r.y, o); cut(ctx, ellP(hx, hy - 8, 13 * r.s, 4 * r.s), '#d9c48a', { margin: 1, line: 1 }); }
+        });
+        cut(ctx, rectP(-10, r.back, FW + 20, 26), '#7a2a2e', { margin: 2 }); // the seat backs, red plush
+        for (let x = 30; x < FW; x += 90) cut(ctx, rectP(x, r.back + 6, 4, 14), K.brass, { margin: 0, line: 0.6, shadow: false });
+        ctx.fillStyle = '#20120e'; ctx.fillRect(0, r.back + 26, FW, ri ? FH : r.y + 40 - r.back);
       });
+      for (let k = 0; k < 5; k++) { const u = (t * 0.4 + k / 5) % 1; words(ctx, k % 2 ? '♪' : '♫', 80 + k * 120 + Math.sin(u * 6) * 10, 230 - u * 180, 28, { a: 1 - u, c: '#f3ead2' }); }
     },
   },
   songStrikes: {

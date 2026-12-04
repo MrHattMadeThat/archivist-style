@@ -1,10 +1,10 @@
 // The Nickel picture theatre, open over the world (plan: docs/BOOKS_AND_PICTURES.md, section 2; words: films.js;
 // pictures: filmart.js). A screen in a dark hall: stage curtains round it, the audience's heads at the bottom, the
 // beam from the booth. First a mourning card for King Edward, then the bill for tonight: pick a film, or play the
-// whole programme (two films, the illustrated song, the third film).
+// whole programme (two films, the illustrated song, two more films).
 //
 // openFilms(root, { filmId, onClose }). With no filmId it opens on the bill; with one ('letter', 'pills', 'map',
-// 'song', or 'programme') it plays that, and leaving closes everything. Space plays and pauses, → skips to the next
+// 'fish', 'song', or 'programme') it plays that, and leaving closes everything. Space plays and pauses, → skips to the next
 // card, ← goes back one, Esc goes back to the bill (on the bill, Esc leaves). Title cards are read aloud in the
 // narrator's voice unless voices are off in Options. The flicker is gentle (never more than ~2 changes a second)
 // and can be switched off in Options ("Old-film flicker", localStorage archivist:flicker); reduced motion turns it
@@ -180,7 +180,7 @@ export function openFilms(root, { filmId, onClose } = {}) {
   head.append(el('p', 'bill-house', THEATRE.name.toUpperCase()), el('p', 'bill-where', THEATRE.where), el('p', 'bill-week', `${THEATRE.week} · To-night’s Programme`));
   const items = el('ol', 'bill-items');
   const tiles = BILL.map((id) => {
-    const it = programmeItem(id), li = el('li', ''), b = button('bill-item', '');
+    const it = programmeItem(id), li = el('li', id === 'song' ? 'wide' : ''), b = button('bill-item', '');
     b.append(el('span', 'bill-title', it.title), el('span', 'bill-kind', it.kind));
     if (it.skill) b.append(el('span', 'bill-skill', it.skill));
     b.onclick = () => play(id);

@@ -63,6 +63,9 @@
 .bill-week{font-style:italic;font-size:clamp(13px,2.2vh,18px);border-top:1.5px solid #1d1a16;border-bottom:1.5px solid #1d1a16;padding:1px 0;margin-top:3px!important}
 .bill-items{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(4px,1.2vh,10px)}
 .bill-items li{display:flex}
+.bill-items li.wide{grid-column:1/-1}
+.bill-items li.wide .bill-item{flex-direction:row;flex-wrap:wrap;column-gap:14px;align-items:baseline}
+.bill-items li.wide .bill-title{font-size:clamp(15px,2.8vh,22px)}
 .bill-item{width:100%;justify-content:center;background:transparent;border:1.5px dashed rgba(29,26,22,.35);color:inherit;padding:clamp(2px,.8vh,7px) 10px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .bill-item:hover{background:rgba(209,161,75,.18);border-style:solid}
 .bill-title{font-size:clamp(17px,3.5vh,28px)}

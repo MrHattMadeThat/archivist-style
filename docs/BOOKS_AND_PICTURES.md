@@ -263,3 +263,40 @@ The films' first look (book puppets) did not match the game, so every scene is n
 - **Verified 2026-12-04**: contact sheets of all 27 scenes, every scene at 10 times with no errors; the real viewer
   playing each film (sepia, amber, blue tints) and the song; backdrops not fetched at game start, fetched when the
   theatre opens. Not checked: reduced motion, and on Pages (only the local preview).
+
+## Built (2026-12-04, later): the content pass, and a fourth reel
+
+The user asked for "final changes" to the films' content, animation and dialogue, and approved all eight:
+
+1. **The Map That Lied resolves by reasoning.** The archivist decides first ("Plumb was THERE. Bluster only heard
+   tales."), and the dig only confirms it.
+2. **The Comet Pill Swindle is now historically true.** In 1910 Camille Flammarion wrote that the cyanogen in Halley's
+   tail could harm life, but he thought it unlikely. Other astronomers said the gas was far too thin, and comet pills
+   really were sold (Science History Institute, "The Comet Panic of 1910 Revisited"; The Conversation, "Halley's
+   Comet, Covid-19, and the history of 'miracle' anti-comet remedies"). Gadge tore the newspaper in half and only
+   told the scary half. Nell finds the other half (gadgeFlusters), and the insert joins them (paperInsert).
+   The lesson: "What did they REALLY say?" The Paris/Peoria fingerpost is gone.
+3. **This very week.** A card says it all really happened, and that Earth passes close to the real tail this
+   week. Then comes `cometTonight` (the Archivist and Nell under the comet in King Square). The card says "passes
+   close", not "passes through", because later calculations suggest Earth may have missed the tail.
+4. **The love letter's epilogue.** `loveWalk` shows Rose and Edwin arm in arm on the 1870 street, with the postman
+   still asleep on his feet. The card before it says the archivist filed a copy under P.
+5. **No two plain cards in a row.** The Map film got `mapTavern` (the sailor's serpent tale, as a flashback) and
+   `mapTrace` (a close-up of someone tracing Bluster's map, ILAND and all, labelled COPY). The rule is checked with
+   a one-line script over `FILMS`. A shouted `big` card straight after a card is the house style and is allowed.
+6. **Insert shots.** `loveIndex` (Dudley's index card in drawer D: "DEAR, One letter, Filed by Dudley").
+7. **The fourth reel: The Fish That Grew** (`fish`, primary vs secondary). Eli Lunt catches one small fish in 1880
+   and writes it in his diary that night. Thirty years of retelling, a newspaper (1895) and a book (1910) make it
+   the size of a rowboat. The archivist stamps the diary PRIMARY and the paper and book SECONDARY ("made later").
+   Grandpa Eli: "Well... it FELT that big." Scenes: fishCatch, fishDiary, fishTell, fishGrow, fishStampP,
+   fishStampS, fishEnd. New CAST: eli, eliOld, boy, sailor, postmanOld.
+8. **The audience sings.** "Root, root, root" is now `songHall`: the Nickel's own crowd in red plush seats,
+   waving boaters, with notes rising. The old ball-park `songRoot` slide is gone.
+
+- **The bill** is now Love Letter, Comet Pills, the song, the Map, the Fish. The song is a full-width one-line
+  row (`li.wide`), so five items fit at 1366 x 650 without scrolling.
+- Each film now runs about 2:10 to 2:20.
+- **Verified in the preview**: a contact sheet of every new scene at its still and up close; the whole programme
+  (87 shots) drawn at the start, middle and end of each shot with no errors (7 ms at most); every scene's `still`
+  inside its length (reduced motion); the bill at 1024 x 768 and 1366 x 650. Not heard: the narrator reading the
+  new cards.

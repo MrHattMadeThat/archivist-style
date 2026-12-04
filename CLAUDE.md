@@ -268,6 +268,12 @@ Read `README.md` first. This file is for agents working in the repo.
     unchanged. A frame takes up to ~26 ms at 1280 × 960 in the preview.
   - The intertitles were rewritten the same day (funnier, each film +2 cards, "The moral:" closers; The Map That Lied
     now says why a copied map is not a second witness); lovePost's sign is CITY HALL (Saint John was a city from 1785).
+  - **Content pass + fourth reel (2026-12-04, later, user approved all eight)**: the Pill film follows the real 1910
+    scare (Flammarion said the tail's gas COULD harm us but thought it unlikely; Gadge tore the paper and kept the
+    scary half), the Map film resolves by reasoning before the dig, new inserts and flashbacks so no two plain
+    cards play back to back, a love-letter epilogue, the song's "root, root, root" shows the Nickel's own audience,
+    and a fourth reel, **The Fish That Grew** (primary vs secondary). Bill order: letter, pills, song, map, fish.
+    Details: docs/BOOKS_AND_PICTURES.md, "the content pass, and a fourth reel".
 - Verified 2026-12-02 in the preview: the views (frame()), the whole walk square → Carleton St → lobby → usher → box
   office → screen, both cards, and the real loop (rAF shim, arrow keys move you in both areas), no errors.
 
