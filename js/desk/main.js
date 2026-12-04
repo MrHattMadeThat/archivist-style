@@ -8,10 +8,13 @@ import { openShelf } from './stacks.js';
 import { openPaper } from './paper.js';
 import { openBook } from './book.js';
 import { openFilms } from './film.js';
+import { BOOKS } from './books.js';
+import { BILL, programmeItem } from './films.js';
 import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js';
 import { CASES } from './cases.js';
 import { papersOf } from './tasks.js';
 import { SAMPLE_COACH, SHELF_COACH } from './tutorial.js';
+import { el, button } from './dom.js';
 
 const root = () => document.getElementById('overlays');
 
@@ -20,9 +23,9 @@ window.Activities = {
   caseById: (id) => CASES.find((c) => c.id === id),
   docsOf: (c) => [...new Set(c.tasks.flatMap(papersOf))],
   // face: an image URL of Mr. Harrow's head, for the coaching bubble
-  desk({ caseId, save, persist, onLeave, onComplete, face }) {
+  desk({ caseId, save, persist, onLeave, onComplete, face, leaveNote }) {
     const C = this.caseById(caseId);
-    openDesk(root(), { theCase: C, sources: SOURCES, save, persist, onLeave, onComplete, face, coach: C.coach ? SAMPLE_COACH : null });
+    openDesk(root(), { theCase: C, sources: SOURCES, save, persist, onLeave, onComplete, face, leaveNote, coach: C.coach ? SAMPLE_COACH : null });
   },
   // tutor: true runs Mr. Harrow's filing lesson on this shelf
   // the morning paper (The Standard, 18 May 1910): onClose(read) when it is folded up
@@ -33,5 +36,52 @@ window.Activities = {
   // onClose() when you leave
   films(opts) { openFilms(root(), opts || {}); },
   shelf(opts) { openShelf(root(), { ...opts, sources: SOURCES, coach: opts.tutor ? SHELF_COACH : null, locked: opts.tutor }); },
+  catalogue({ face }) {
+    const title = document.getElementById('title');
+    const catalogue = document.getElementById('archive-catalogue');
+    const index = document.getElementById('archive-index');
+
+    const section = (label, entries, open) => {
+      const group = el('section');
+      group.append(el('h3', null, label));
+      for (const { id, title: name } of entries) {
+        const entry = button('archive-entry', name);
+        entry.onclick = () => {
+          catalogue.close();
+          title.inert = true;
+          open(id, () => {
+            title.inert = false;
+            catalogue.showModal();
+            entry.focus();
+          });
+        };
+        group.append(entry);
+      }
+      return group;
+    };
+
+    index.replaceChildren(
+      section('Question sets', CASES, (caseId, back) => this.desk({
+        caseId, face, save: {}, persist() {}, onLeave: back, onComplete: back, leaveNote: 'preview only',
+      })),
+      section('Picture books', BOOKS, (bookId, onClose) => this.books({ bookId, onClose })),
+      section('The Nickel', [...BILL.map(programmeItem), { id: 'programme', title: 'The whole programme' }],
+        (filmId, onClose) => this.films({ filmId, onClose })),
+    );
+    catalogue.showModal();
+  },
 };
+const catalogue = document.getElementById('archive-catalogue');
+const keyhole = document.getElementById('title-keyhole');
+function closeCatalogue() {
+  catalogue.close();
+  keyhole.focus({ preventScroll: true });
+}
+document.getElementById('archive-back').onclick = closeCatalogue;
+catalogue.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeCatalogue();
+});
+catalogue.addEventListener('keydown', (event) => event.stopPropagation());
+keyhole.disabled = false;
 window.dispatchEvent(new Event('activities-ready'));

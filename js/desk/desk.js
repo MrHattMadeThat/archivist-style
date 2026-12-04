@@ -38,7 +38,7 @@ const KIND = { readq: 'Read the question', stamp: 'Sort a paper', question: 'Ans
 const WORD = { readq: 'Question', stamp: 'Sort', question: 'Ask', compare: 'Compare', sort: 'Sort lines', order: 'Order', catalogue: 'Label' };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function openDesk(root, { theCase: C, sources, save, persist, onLeave, onComplete, coach, face }) {
+export function openDesk(root, { theCase: C, sources, save, persist, onLeave, onComplete, coach, face, leaveNote = 'your place is saved' }) {
   const docs = prepareAll(sources);
   if (!save.results) Object.assign(save, { task: 0, results: {}, marked: {}, introSeen: false });
 
@@ -67,7 +67,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
   const progress = el('ol', 'progress');
   progress.setAttribute('aria-label', 'The tasks in this case');
   const leave = button('leave');
-  leave.append('Leave the desk', el('small', null, 'your place is saved'));
+  leave.append('Leave the desk', el('small', null, leaveNote));
   leave.onclick = () => close(false);
   top.append(caseBox, progress, leave);
   const slipWrap = el('div', 'rqwrap');
@@ -651,6 +651,7 @@ export function openDesk(root, { theCase: C, sources, save, persist, onLeave, on
   document.body.dataset.overlay = 'desk';
   function onKey(e) {
     if (e.key !== 'Escape' || !modal.hidden) return;
+    e.preventDefault();
     if (drawer) { drawer = false; refresh(); return; }
     close(false);
   }

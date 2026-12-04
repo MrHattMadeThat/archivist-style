@@ -2584,6 +2584,7 @@ function setupMenus(){
   const opts=$('options');let optFrom=null;
   const openOptions=e=>{optFrom=e.currentTarget;opts.showModal();opts.querySelector('input')?.focus();};
   $('title-options').onclick=openOptions;$('pause-options').onclick=openOptions;
+  $('title-keyhole').onclick=()=>ACT()?.catalogue({face:faceURL('harrow')});
   opts.addEventListener('close',()=>{optFrom?.focus();(pauseMenu.open?pauseMenu:titleScreen).pointHand?.();});
   titleScreen.addEventListener('keydown',e=>{
     const v=titleScreen.dataset.view;
