@@ -25,24 +25,64 @@ const FELL_SC = '"IM Fell English SC", Georgia, serif';
 
 // ---------- the paper-cut toolkit
 const P2 = (f) => { const p = new Path2D(); f(p); return p; };
-const rectP = (x, y, w, h) => P2((p) => p.rect(x, y, w, h));
-const polyP = (pts) => P2((p) => { p.moveTo(...pts[0]); for (const q of pts.slice(1)) p.lineTo(...q); p.closePath(); });
-const circP = (x, y, r) => P2((p) => p.arc(x, y, r, 0, TAU));
-const ellP = (x, y, rx, ry) => P2((p) => p.ellipse(x, y, rx, ry, 0, 0, TAU));
+// the simple shapes remember their box (bb), so the game look hatches only there
+const boxed = (p, x0, y0, x1, y1) => { p.bb = [x0, y0, x1, y1]; return p; };
+const rectP = (x, y, w, h) => boxed(P2((p) => p.rect(x, y, w, h)), Math.min(x, x + w), Math.min(y, y + h), Math.max(x, x + w), Math.max(y, y + h));
+const polyP = (pts) => { const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]); return boxed(P2((p) => { p.moveTo(...pts[0]); for (const q of pts.slice(1)) p.lineTo(...q); p.closePath(); }), Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); };
+const circP = (x, y, r) => boxed(P2((p) => p.arc(x, y, r, 0, TAU)), x - r, y - r, x + r, y + r);
+const ellP = (x, y, rx, ry) => boxed(P2((p) => p.ellipse(x, y, rx, ry, 0, 0, TAU)), x - rx, y - ry, x + rx, y + ry);
+
+// The look. 'book' (Miss Lyle's books): flat colour. 'game' (the Nickel's films): the world's character style from
+// js/world.js, so the films look like the game: a hard shadow crescent on the side away from the light (light from
+// the upper right), hatched inside, a thin warm rim on the lit edge, a heavier ink line, and the game's paper margin
+// with a darker cut edge. Only solid-colour pieces that cast a shadow get the crescent (not windows, labels or specks).
+let LOOK = 'book';
+export function setLook(look) { const was = LOOK; LOOK = look; return was; }
+const GAME = { ink: '#0c0d12', paper: '#e6dfcc', edge: '#9c9483', glow: '#ffb34b', lx: 0.86, ly: -0.5 };
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const darker = (h, k) => `rgb(${hexRGB(h).map((v) => Math.round(v * (1 - k) + 12 * k)).join(',')})`;
+function moved(p, dx, dy) { const q = new Path2D(); q.addPath(p); q.addPath(p, new DOMMatrix([1, 0, 0, 1, dx, dy])); return q; }
+function celOn(ctx, p, fill, o) {
+  const s = o.cel ?? 9, r = 2.6, sh = moved(p, GAME.lx * s, GAME.ly * s);
+  ctx.save(); ctx.clip(p);
+  ctx.fillStyle = darker(fill, 0.46); ctx.fill(sh, 'evenodd');
+  // the hatching, in screen space so every piece's hatching runs the same way. (Plain strokes: a pattern fill
+  // with a transform was four times slower on a software canvas.)
+  const m = ctx.getTransform(); ctx.save(); ctx.clip(sh, 'evenodd'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const W = ctx.canvas.width, H = ctx.canvas.height, step = Math.max(4, W / 160);
+  let x0 = 0, y0 = 0, x1 = W, y1 = H; // the piece's box on screen, if it knows it; else the whole canvas
+  if (p.bb) {
+    const [a, b, c, d] = p.bb, xs = [], ys = [];
+    for (const [px, py] of [[a, b], [c, b], [a, d], [c, d]]) { const q = m.transformPoint({ x: px, y: py }); xs.push(q.x); ys.push(q.y); }
+    x0 = Math.max(0, Math.min(...xs) - 2); x1 = Math.min(W, Math.max(...xs) + 2); y0 = Math.max(0, Math.min(...ys) - 2); y1 = Math.min(H, Math.max(...ys) + 2);
+  }
+  ctx.strokeStyle = 'rgba(12,13,18,.4)'; ctx.lineWidth = Math.max(1.2, W / 500); ctx.beginPath();
+  // lines k + 0.55 y, on the same screen grid for every piece, only across the box
+  const k0 = Math.floor((x0 - y1 * 0.55) / step) * step;
+  for (let k = k0; k < x1 - y0 * 0.55; k += step) { ctx.moveTo(k + y0 * 0.55, y0); ctx.lineTo(k + y1 * 0.55, y1); }
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,179,75,.42)'; ctx.fill(moved(p, -GAME.lx * r, -GAME.ly * r), 'evenodd');
+  ctx.restore();
+}
 
 // a piece of cut paper: shadow, pale margin, colour, ink line
 function cut(ctx, p, fill, o = {}) {
-  const m = o.margin ?? 3.5, lw = o.line ?? 1.8;
+  const game = LOOK === 'game';
+  const m = o.margin ?? 3.5, lw = (o.line ?? 1.8) * (game ? 1.45 : 1);
   ctx.save();
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (o.shadow !== false) {
     ctx.save(); ctx.translate(2.5, 3.5);
-    ctx.fillStyle = K.shadow; ctx.strokeStyle = K.shadow; ctx.lineWidth = m * 2;
+    ctx.fillStyle = game ? 'rgba(10,8,6,.42)' : K.shadow; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = m * 2;
     ctx.fill(p); ctx.stroke(p); ctx.restore();
   }
-  if (m) { ctx.strokeStyle = K.margin; ctx.lineWidth = m * 2; ctx.stroke(p); }
+  if (m) {
+    if (game) { ctx.strokeStyle = GAME.edge; ctx.lineWidth = m * 2 + 1.6; ctx.stroke(p); }
+    ctx.strokeStyle = game ? GAME.paper : K.margin; ctx.lineWidth = m * 2; ctx.stroke(p);
+  }
   ctx.fillStyle = fill; ctx.fill(p);
-  if (lw) { ctx.strokeStyle = K.ink; ctx.lineWidth = lw; ctx.stroke(p); }
+  if (game && o.shadow !== false && o.cel !== false && fill !== K.skin && typeof fill === 'string' && fill[0] === '#' && fill.length === 7) celOn(ctx, p, fill, o);
+  if (lw) { ctx.strokeStyle = game ? GAME.ink : K.ink; ctx.lineWidth = lw; ctx.stroke(p); }
   ctx.restore();
 }
 function pin(ctx, x, y) {

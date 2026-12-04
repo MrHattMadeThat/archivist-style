@@ -248,6 +248,23 @@ Read `README.md` first. This file is for agents working in the repo.
   Music via `MuseumAudio.music(name)` (`nickel_piano`, `nickel_agitato`). Test hooks `window.film`. Details: "Built" in
   `docs/BOOKS_AND_PICTURES.md`. Films run ~1:45 each (longer than the 60–90 s plan). Not yet heard: the piano, the
   narrator.
+- **Films built from the game's own art (2026-12-04, user)**: the user rejected a first restyle (book puppets with
+  cel shading) as "not the in-game characters and backdrops". Now every film scene is made of the game itself:
+  - **Sets** are renders of the game's places in `img/films/*.jpg` (1280 × 960): square-day, square-night, office-mine,
+    office-curator, union-day, sydney-day, burial-day, lodge-room, lodge-kitchen. How to remake one:
+    docs/BOOKS_AND_PICTURES.md, "The films in the game's style". Street pictures are cropped (`{ zoom: 1.2, ay: 0 }`)
+    to hide the cut edge of the world at the bottom. They are fetched only when the theatre opens (`warmSets()`),
+    not at game start (main.js imports film.js at boot).
+  - **People** come from world.js's own painters through `window.museum.art` (`artApi()`, added near "where the
+    townspeople stand"): `art.person(spec, id)` gives body/head/arm canvases; `js/desk/filmstage.js` keeps the films'
+    CAST (gadge, nell, edwin/edwinOld, rose/roseOld, dudley, postman, bluster, plumb, astronomer, vendor, batter,
+    umpire) and borrows the town's folk ('folk:N'). `drawPersonHead` gained `hat: 'top'` for Gadge.
+  - **The Archivist** is the game's own front rig (`art.archivist()`), posed by `S.archivist(ctx, x, y, o)`.
+  - Props (the A–XYZ drawers, Gadge's cart with the game's `wheelF`, maps, signs) are cut with bookart.js's tools in
+    the game look (`setLook('game')`); the lantern slides keep painted glass but use game people. Miss Lyle's books are
+    unchanged. A frame takes up to ~26 ms at 1280 × 960 in the preview.
+  - The intertitles were rewritten the same day (funnier, each film +2 cards, "The moral:" closers; The Map That Lied
+    now says why a copied map is not a second witness); lovePost's sign is CITY HALL (Saint John was a city from 1785).
 - Verified 2026-12-02 in the preview: the views (frame()), the whole walk square → Carleton St → lobby → usher → box
   office → screen, both cards, and the real loop (rAF shim, arrow keys move you in both areas), no errors.
 

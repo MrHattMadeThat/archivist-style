@@ -11,7 +11,7 @@
 // off and shows each scene as one still picture.
 import { el, button } from './dom.js';
 import { FILMS, SONG, BILL, THEATRE, programmeItem } from './films.js';
-import { FILM_SCENES, FW, FH } from './filmart.js';
+import { FILM_SCENES, FW, FH, warmSets } from './filmart.js';
 
 // the viewer's styles (index.html's <head> is left alone): loaded once, when the activities load
 if (!document.querySelector('link[data-films-css]')) {
@@ -146,6 +146,7 @@ function drawSlideWords(ctx, shot) {
 }
 
 export function openFilms(root, { filmId, onClose } = {}) {
+  warmSets(); // the films' backdrops (img/films), fetched now so they are ready by the first scene
   const direct = !!filmId;
   let list = [], at = 0, shotT = 0, playing = true, raf = 0, last = 0, item = null, mode = 'bill', onEnd = null;
   const flicker = () => flickerOn() && !still.matches;

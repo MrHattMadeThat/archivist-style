@@ -696,6 +696,8 @@ function drawPersonHead(o){return ctx=>{const sk=o.skin||P.skin,hc=o.hairC||mix(
   const hat=o.hatC||P.hat;
   if(o.hat==='bowler'){const cr=path([[cx-34,66],[cx-30,32],[cx-16,18],[cx+16,18],[cx+30,32],[cx+34,66]],{jit:0.5});cel(ctx,cr,hat,{s:5,hatch:false,ra:0.45});line(ctx,[[cx-33,58],[cx+33,58]],5,mix(hat,P.ink,0.5));ink(ctx,cr,3);
     const br=path([[cx-54,70],[cx-46,62],[cx+46,62],[cx+54,70],[cx+46,76],[cx-46,76]],{jit:0.5});fill(ctx,br,hat);ink(ctx,br,2.6);}
+  if(o.hat==='top'){const cr=path([[cx-32,68],[cx-30,-2],[cx-24,-8],[cx+24,-8],[cx+30,-2],[cx+32,68]],{smooth:false,jit:0.5});cel(ctx,cr,hat,{s:5,hatch:false,ra:0.45});line(ctx,[[cx-31,52],[cx+31,52]],9,o.band||'#7a2f3a');ink(ctx,cr,3);// a top hat (the films' Professor Gadge)
+    const br=path([[cx-56,72],[cx-46,62],[cx+46,62],[cx+56,72],[cx+46,78],[cx-46,78]],{jit:0.5});fill(ctx,br,hat);ink(ctx,br,2.6);}
   if(o.hat==='cap'){const cr=path([[cx-fw-4,82],[cx-fw+2,52],[cx,40],[cx+fw+10,52],[cx+fw+12,78]],{jit:0.6});cel(ctx,cr,hat,{s:5,ra:0.35});flecks(ctx,cr,[40,36,120,50],40);ink(ctx,cr,3);
     const pk=path([[cx-fw,80],[cx+fw+20,74],[cx+fw+26,86],[cx-fw+4,90]],{jit:0.5});fill(ctx,pk,mix(hat,P.ink,0.3));ink(ctx,pk,2.4);}
   if(o.hat==='wide'){const br=path(ell(cx,58,fw+50,16,20,0.03,-0.08));cel(ctx,br,hat,{s:4,hatch:false,ra:0.4});ink(ctx,br,3);
@@ -2167,6 +2169,29 @@ function makePerson(sp,id){
   const shadow=plane(TX.blob,1.1,0.4,{alpha:true,order:-4});shadow.rotation.x=-Math.PI/2;scene.add(shadow);
   const sol={x:-1e4,z:0,hx:0.3,hz:0.26};BOXES.push(sol);g.visible=false;shadow.visible=false;
   return{g,head:hg,headS:h,headTex:th,upTex:tu,arm,shadow,solid:sol,id,seed:rr(0,TAU),talk:0};}
+// The game's drawings as plain 2D canvases, for the Nickel's films (js/desk/filmart.js): the same people, drawn by the
+// same code, and any built texture by name. Made on first use and kept.
+const ART={};
+function artCanvas(key,w,h,fn,o={}){if(ART[key])return ART[key];const c=cv(w,h);
+  compose({c,fn,border:o.border??6,grain:o.grain!==false,seed:o.seed??[...key].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)>>>0,cut:o.cut});return ART[key]=c;}
+function artApi(){return{
+  // a townsperson from a description (the same o as makePerson): body 240 x 480 (boots at 474), head 200 x 220 pinned at
+  // its (100, 212) to the body's (120, 92) and scaled 1.12, arm 96 x 220 pinned at its (40, 10) to the body's (176, 92)
+  person:(sp,id)=>({body:artCanvas(id+':b',240,480,drawPerson(sp.body)),head:artCanvas(id+':h',200,220,drawPersonHead(sp.head),{cut:{b:192}}),
+    up:artCanvas(id+':u',200,220,drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192}}),
+    arm:sp.arm?artCanvas(id+':a',96,220,drawPersonArm(sp.arm),{border:4}):null,scale:sp.scale||1}),
+  cast:{gage:GAGE,hanlon:HANLON,folk:FOLK},
+  harrow:()=>({body:TX.harBody.image,head:TX.harHead.image,arm:TX.harArm.image,eyes:TX.harEyes.image,
+    neck:artCanvas('harNeck',200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0})}),
+  // the Archivist from the front: legs 126 x 250 pinned at (52, 12), coat 320 x 470 at (150, 300) on the hip, head
+  // 260 x 260 at (110, 250) on the neck, hat 190 x 220 at (90, 204), upper arm 90 x 126 at (45, 8), forearm 100 x 140
+  // at (48, 6) hung 104 px below the shoulder (pixels at 220 a unit; see setBodyMode('front'))
+  archivist:()=>({leg:TX.legFront.image,coat:TX.coatFront.image,head:TX.headF.image,hat:TX.hat.image,up:TX.upperArmPlain.image,fore:TX.forearm.image,grip:TX.forearmGrip.image,case:TX.case.image,
+    neck:artCanvas('meNeck',260,260,drawNeck([[101,254],[102,182],[131,181],[132,254]]),{border:0})}),
+  tex:name=>TX[name]?.image||null,
+  wall:(area,i=0)=>AREAS[area]?.rooms?.[i]?.wallTex?.image||null,
+  neighbour:v=>artCanvas('nb'+v,1000,1300,drawNeighbour(v),{border:6}),
+  draw:(key,w,h,name,o)=>({drawSky,drawSkyDay,drawSkyline,drawRoad,drawWalk,drawCurb,drawLampPost,drawElm,drawFloor,drawStoneFloor,drawMoon,drawComet}[name]?artCanvas(key,w,h,{drawSky,drawSkyDay,drawSkyline,drawRoad,drawWalk,drawCurb,drawLampPost,drawElm,drawFloor,drawStoneFloor,drawMoon,drawComet}[name],o):null)};}
 // where the townspeople stand, by stage. The folk: the newsboy first, then the passers-by.
 const CAST_AT={gage:{towork:[326.4,-0.6],comet:[310.6,0.6]},hanlon:[402.4,-1.7],
   tom:{p1ask:[87.4,-1.0],p1fetch:[87.4,-1.0],p1desk:[87.4,-1.0],p1answer:[87.4,-1.0]},// patron 1 waits by your desk
@@ -2766,6 +2791,7 @@ async function boot(){
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
     night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
+  window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)
   requestAnimationFrame(frame);
 }
 boot();

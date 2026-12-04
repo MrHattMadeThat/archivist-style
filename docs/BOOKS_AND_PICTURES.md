@@ -228,3 +228,38 @@ Invented: Miss Lyle's books, the films, the theatre's staff, the crowd.
   then out) never reaches the world; the Options switch fits at 640 × 700 and 1366 × 650; no console errors.
   **Not yet heard**: the two piano cues and the narrator on the cards. Not tested with reduced motion switched on.
 - Not yet: *The Forged Will*, *The Mummy Who Wanted His Label Back*; remembering which films were seen.
+
+## Built (2026-12-04): the films in the game's style
+
+The films' first look (book puppets) did not match the game, so every scene is now built from the game's own art.
+
+- **Files**: `js/desk/filmstage.js` (sets, cast, the Archivist), `js/desk/filmart.js` (the scenes and props),
+  `img/films/*.jpg` (the sets). world.js exposes its painters as `window.museum.art` (`artApi()`).
+- **Remaking a set** (in the preview, with the game loaded): start a small receiver that writes POSTed
+  `{ name, data }` JPEGs into `img/films/`, then:
+  `museum.title.on = false; museum.stage(st); museum.go(x, 1.5, area); museum.cut.hideMe = true; museum.tick(20);`
+  `const url = museum.frame(1280, 960, [camX, camY, camZ, lookX, lookY, lookZ]);` and POST it as JPEG (quality 0.85).
+  Rooms use the default camera at their x; streets use a camera from the road. Remove what shouldn't be in a film
+  first: Mrs. Hanlon (`museum.cast().hanlon.g.visible = false`, and her `.shadow`); the title comet (walk up from
+  `museum.cab()` with `.parent` and hide every object whose texture image is 900 × 300); Mr. Harrow (use a stage
+  where he is away, e.g. sampleFile).
+
+  | set | where | camera / stage |
+  |---|---|---|
+  | square-day | King Square | stage fetch4, [318, 2.4, 10.5, 318, 2.1, -3] |
+  | square-night | King Square | stage arrive |
+  | office-mine | your office, x 85 | |
+  | office-curator | the Curator's office, x 65 | stage sampleFile (Harrow away) |
+  | union-day | Union St, the museum | [196, 3.4, 21, 196, 4.2, -4], comet hidden |
+  | sydney-day | Sydney St, the boarding house | [342, 3.6, 15, 342, 3, -4] |
+  | burial-day | the Old Burial Ground, x 360 | |
+  | lodge-room / lodge-kitchen | the lodgings, x 415 / 405 | Mrs. Hanlon hidden in the kitchen |
+
+- **Placing people**: feet at y 440–460 on the 640 × 480 frame. `S.person(ctx, id, x, y, { s, face, arm, up, tilt,
+  walking, walk, bob })`, `S.handOf(...)` for something held; `S.archivist(ctx, x, y, { arm, arm2, bend, walking })`
+  and `S.archivistHand`. A scene with `stage: true` skips the old edge shading (the renders have their own light).
+- **Not real**: the PARIS/PEORIA fingerpost, the R. ABBOTT and CITY HALL boards (the museum's board repainted for 1870),
+  the ducks. The island in The Map That Lied is painted, not a render.
+- **Verified 2026-12-04**: contact sheets of all 27 scenes, every scene at 10 times with no errors; the real viewer
+  playing each film (sepia, amber, blue tints) and the song; backdrops not fetched at game start, fetched when the
+  theatre opens. Not checked: reduced motion, and on Pages (only the local preview).
