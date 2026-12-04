@@ -892,6 +892,33 @@ function drawNeighbour(v){return(ctx,W,H)=>{
   for(let i=0;i<3;i++)for(const top of [380,640]){const cx=200+i*(W-400)/2;for(const s of [-1,1]){const sh=box(cx+s*72-17,top-6,34,182,1);fill(ctx,sh,mix(trim,P.ink,0.35));ink(ctx,sh,2);}}
   const dr=box(W/2-60,H-230,120,230,1);fill(ctx,dr,mix(P.wood,P.ink,0.25));ink(ctx,dr,3);const hood=box(W/2-80,H-250,160,22,1);fill(ctx,hood,trim);ink(ctx,hood,2.5);
   for(const x of [56,W-56])line(ctx,[[x,300],[x,H]],8,trim);}}
+// Rear elevations along Sydney Street. Each profile has its own roof and window spacing.
+function drawRearHouse(style){return(ctx,W,H)=>{
+  const mansard=style==='mansard', cottage=style==='cottage';
+  const eaves=mansard?220:cottage?385:170;
+  const bays=mansard?[140,320,500]:cottage?[165,450]:[120,235,485];
+  const siding=mix(mansard?'#806953':cottage?'#718076':'#785c5c',P.skyBot,0.42);
+  const slate=mix(P.ink,P.skyBot,0.4);
+  const chimneyX=cottage?447:96;
+  const chimney=box(chimneyX,eaves-160,36,150,1);fill(ctx,chimney,P.woodDark);ink(ctx,chimney,3);
+  const cap=box(chimneyX-5,eaves-172,46,14,1);fill(ctx,cap,P.woodDark);ink(ctx,cap,2);
+  const wall=box(28,eaves,W-56,H-eaves,1);fill(ctx,wall,siding);
+  for(let y=eaves+12;y<H;y+=16)line(ctx,[[28,y],[W-28,y]],2,P.ink,0.26);
+  shade(ctx,wall,0,H,0,eaves,0.35);ink(ctx,wall,3);
+  const ridge=mansard?[[55,78],[W-59,78]]:cottage?[[160,245],[430,245]]:[[44,114],[W-43,114]];
+  const roof=path([[16,eaves],...ridge,[W-16,eaves]],{smooth:false});fill(ctx,roof,slate);ink(ctx,roof,4);
+  if(mansard)for(const x of [205,430]){
+    const dormer=path([[x-42,198],[x-42,134],[x,110],[x+42,134],[x+42,198]],{smooth:false});
+    fill(ctx,dormer,siding);ink(ctx,dormer,3);stWin(ctx,x,140,48,54,{plain:true});
+  }
+  if(cottage)for(const [x,edge] of [[160,16],[430,W-16]])line(ctx,[[x,245],[edge,eaves]],3,P.ink);
+  line(ctx,[[15,eaves],[W-15,eaves]],8,mix(siding,P.paper,0.22));
+  for(const x of bays){
+    if(!cottage)stWin(ctx,x,eaves+44,68,113,{plain:true});
+    if(x!==bays[0])stWin(ctx,x,H-160,78,106,{plain:true,lit:x===bays[2]&&mansard});
+  }
+  const door=box(bays[0]-35,H-170,70,170,1);fill(ctx,door,P.woodDark);ink(ctx,door,3);
+};}
 function drawPole(ctx,W,H){const wood=mix('#4a3b2c',P.skyBot,0.3),cx=W/2;
   const post=path([[cx-16,H],[cx-10,40],[cx+10,40],[cx+16,H]],{smooth:false,jit:0.8});fill(ctx,post,wood);hatch(ctx,post,{ang:1.5,gap:14,a:0.22});line(ctx,[[cx+5,H-20],[cx+4,60]],2,P.paper,0.12);ink(ctx,post,3);
   for(const[y,n] of [[110,4],[200,2]]){const arm=box(cx-n*21-14,y,n*42+28,14,1);fill(ctx,arm,wood);ink(ctx,arm,2.5);
@@ -2227,10 +2254,11 @@ function buildSquare(a){
   const sky=plane(TX.sky,320,130,{fog:false,order:-20});sky.position.set(336,45,-75);scene.add(sky);W.skies.push(sky);
   const moon=S(TX.moon,34,100,100,{fog:false});moon.position.set(350,27,-70);scene.add(moon);W.moons.push(moon);
   const sk=S(TX.skyline,38,1024,700);sk.position.set(336,0,-34);scene.add(sk);
-  // Gabled houses peep out in pairs on either side of the bandstand's open ironwork.
-  const neighbours=[[293,0,-19],[301.5,1,-22],[305,1,-16.5],
-    [322,2,-19],[330.5,1,-22.5],[348.5,1,-21],[357,1,-18.5],[367,0,-22]];
-  for(const [x,v,z] of neighbours)put(TX.nbr[v],90,0,TX.nbr[v].userData.h,x,0,z);
+  const rearHouse=style=>T(640,640,drawRearHouse(style),{border:4,seed:1430});
+  const mansard=rearHouse('mansard'),cottage=rearHouse('cottage'),tenement=rearHouse('tenement');
+  const neighbours=[[293,TX.nbr[0],90,-19],[301.5,cottage,65,-22],[305,TX.nbr[1],90,-16.5],
+    [322,TX.nbr[2],90,-19],[331,mansard,58,-20],[348,cottage,60,-18],[357,tenement,61,-19],[367,TX.nbr[0],90,-22]];
+  for(const [x,texture,ppu,z] of neighbours)put(texture,ppu,0,texture.userData.h,x,0,z);
   // the ground: the square (x 300..335), then Sydney Street and the burial ground's side (x 335..372), and the grass
   // of the burial ground behind its railing
   const g1=plane(TX.sqGround,35,10,{order:-10});g1.rotation.x=-Math.PI/2;g1.position.set(317.5,0,0);scene.add(g1);
