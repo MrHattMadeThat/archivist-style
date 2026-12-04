@@ -672,7 +672,25 @@ function newsBag(ctx){line(ctx,[[170,80],[78,250]],7,mix('#5a4a32',P.ink,0.2));
   const bg=path([[40,230],[112,230],[116,302],[36,302]],{jit:0.8});cel(ctx,bg,'#6a5838',{s:5,hatch:false,ra:0.3});ink(ctx,bg,3);
   for(let k=0;k<3;k++){const pp=box(46+k*18,212+k*2,30,26,1);fill(ctx,pp,mix(P.paper,P.stone,0.15-k*0.03));ink(ctx,pp,1.6);}
   txt(ctx,'STANDARD',76,272,13,{font:FT,c:P.paper,maxW:70});}
+function readSheet(ctx,o,handbill){
+  for(const mirror of [false,true]){
+    const sleeve=[[67,91],[53,110],[42,193],[46,224],[63,230],[94,204],[89,184],[69,195],[80,123]];
+    const arm=path(mirror?flipX(sleeve,240):sleeve,{jit:0.6});cel(ctx,arm,o.coat,{s:6});ink(ctx,arm,3);}
+  const left=handbill?81:42,right=handbill?163:198,bottom=handbill?202:216;
+  const sheet=path([[left,139],[117,148],[right,134],[right-6,bottom-8],[119,bottom],[left+6,bottom-5]],{smooth:false,jit:0.7});
+  fill(ctx,sheet,mix(P.paper,P.stone,0.15));ink(ctx,sheet,2.8);
+  if(handbill){txt(ctx,'NICKEL',122,164,17,{font:FD,c:P.rug,maxW:64});txt(ctx,'5¢',120,191,24,{font:FD,c:P.ink});}
+  else{line(ctx,[[117,149],[119,bottom]],1.5,P.ink,0.35);txt(ctx,'STANDARD',79,162,13,{font:FT,c:P.ink,maxW:62});
+    for(const x of [54,83,127,157])for(let row=0;row<5;row++){const y=171+row*6;line(ctx,[[x,y],[x+22,y-1]],1.7,P.ink,0.55);}}
+  for(const x of [left+5,right-5]){const hand=path(ell(x,198,8,11,10,0.04));cel(ctx,hand,P.skin,{s:2,hatch:false});ink(ctx,hand,2);}}
+function drawBenchReader(o){return ctx=>{
+  // Bent knees and shoes below the bench seat; the coat bunches over the lap.
+  for(const side of [-1,1]){const x=120+side*47;
+    const leg=path([[x-18,332],[x+16,332],[x+16,363],[x+8,448],[x-14,448],[x-20,362]],{jit:0.7});cel(ctx,leg,o.trou,{s:6});ink(ctx,leg,3);
+    const boot=path([[x-14,443],[x+9,443],[x+12,457],[x+side*10+16,469],[x+side*10-17,473],[x-17,464]],{jit:0.6});cel(ctx,boot,P.boot,{s:4});ink(ctx,boot,3);}
+  ctx.translate(0,118);personTorso(ctx,{...o,hem:223});readSheet(ctx,o,false);};}
 function drawPerson(o){return ctx=>{personLegs(ctx,o);personTorso(ctx,o);if(o.apron)personApron(ctx,o.apron);
+  if(o.handbill){readSheet(ctx,o,true);return;}
   const h=hangingArm(ctx,o,0);if(o.both)hangingArm(ctx,o,1);if(o.hold)holdItem(ctx,o.hold,h);if(o.bag)newsBag(ctx);}}
 function drawPersonHead(o){return ctx=>{const sk=o.skin||P.skin,hc=o.hairC||mix('#4a3326',P.ink,0.2),fw=o.fw||46,cx=100;
   const nk=path([[82,214],[84,166],[116,166],[118,214]],{smooth:false,jit:0.6});cel(ctx,nk,sk,{s:4,hatch:false});ink(ctx,nk,2.6);
@@ -984,11 +1002,21 @@ function drawBHDoor(ctx,W,H){// 200 x 330: the boarding house door: panels, a li
   const d=box(24,76,W-48,H-88,1);fill(ctx,d,mix('#2a3a4a',P.skyBot,0.2));shade(ctx,d,24,0,W-24,0,0.3);for(const[y,h] of [[96,90],[200,110]])for(const x of [36,cx+6]){const pn=box(x,y,58,h,1);fill(ctx,pn,mix('#2a3a4a',P.ink,0.2));ink(ctx,pn,2);}ink(ctx,d,3);
   dot(ctx,W-44,200,6,P.brass);const kn=path(ell(cx,160,10,12,10,0.04));ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=4;ctx.stroke(kn);ctx.restore();}
 function drawGraves(v){return(ctx,W,H)=>{// 480 x 260: a few old slate and sandstone stones, leaning, with lichen
-  const slate=mix('#4a4e58',P.skyBot,0.35),sand=mix('#7a6e5a',P.skyBot,0.35);let x=20;R=mulberry(77+v*13);
-  for(let i=0;i<3+v%2;i++){const w=rr(70,110),h=rr(120,200),c=R()<0.5?slate:sand,lean=rr(-0.12,0.12);ctx.save();ctx.translate(x+w/2,H-10);ctx.rotate(lean);
+  const slate=mix('#4a4e58',P.skyBot,0.35),sand=mix('#7a6e5a',P.skyBot,0.35);
+  const count=3+v%2,spacing=W/count,grass=GRASS();R=mulberry(77+v*13);
+  for(let i=0;i<count;i++){
+    const cx=(i+0.5)*spacing+rr(-4,4),w=rr(66,Math.min(104,spacing-44)),h=rr(120,200);
+    const foot=H-rr(8,16),c=R()<0.5?slate:sand,lean=rr(-0.08,0.08);
+    ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);
     const st=path([[-w/2,0],[-w/2,-h+w*0.3],[-w*0.3,-h+6],[0,-h],[w*0.3,-h+6],[w/2,-h+w*0.3],[w/2,0]],{jit:1});cel(ctx,st,c,{s:7,ha:0.25,ra:0.25});mottle(ctx,st,'#8a9a6a',0.25,6,10,[-w/2,-h,w,h]);
-    for(let k=0;k<4;k++)line(ctx,[[-w*0.3,-h+40+k*16],[w*0.3,-h+40+k*16]],2,P.ink,0.35);ink(ctx,st,3);ctx.restore();x+=w+rr(14,40);}
-  const gr=path([[0,H],[0,H-18],[W,H-14],[W,H]],{smooth:false});fill(ctx,gr,GRASS());}}
+    for(let k=0;k<4;k++)line(ctx,[[-w*0.3,-h+40+k*16],[w*0.3,-h+40+k*16]],2,P.ink,0.35);ink(ctx,st,3);ctx.restore();
+    // A torn fringe at each foot lets the actual grass show through between stones.
+    const turf=[[cx-w/2-6,H]];
+    for(let x=cx-w/2-4;x<=cx+w/2+4;x+=6){
+      turf.push([x-2,foot-rr(3,14)],[x+3,foot-2]);
+    }
+    turf.push([cx+w/2+6,H]);fill(ctx,path(turf,{smooth:false}),grass);
+  }}}
 function drawRailing(ctx,W,H){// 512 x 120, repeats: a low iron railing with spear tops
   const iron=mix(P.boot,P.skyBot,0.2);line(ctx,[[0,30],[W,30]],6,iron);line(ctx,[[0,H-14],[W,H-14]],6,iron);
   for(let x=10;x<W;x+=26){line(ctx,[[x,18],[x,H-6]],4,iron);const t=path([[x-6,22],[x,4],[x+6,22]],{smooth:false});fill(ctx,t,iron);}}
@@ -1589,6 +1617,13 @@ function build(){
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
   buildLodgings();buildNickel();
   W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.filter(f=>!PATRON_IDS.includes(f.id)).map(f=>makePerson(f,f.id));W.patrons=Object.fromEntries(PATRON_IDS.map(id=>[id,makePerson(FOLK.find(f=>f.id===id),id)]));
+  W.benchReader=W.folk.find(f=>f.id==='folk2');
+  TX.seatedReader=T(240,480,drawBenchReader(FOLK.find(f=>f.id==='folk2').body),{seed:1535});
+  W.nickelPatrons=[
+    makePerson({body:{lower:'trousers',trou:'#403b34',coat:'#60483c',hem:298,tie:'#82644b',handbill:true},
+      head:{hair:'grey',hat:'bowler',hatC:'#47372e',specs:true}},'billreader'),
+    makePerson({scale:0.94,body:{lower:'skirt',skirt:'#38384a',coat:'#494558',hem:362,both:true},
+      head:{hair:'bun',hat:'bonnet',hatC:'#66546a',fw:44}},'billcompanion')];
   buildTitle();
   TX.cardFx=T(64,44,drawCardFx,{border:2,grain:false});W.cards=[];for(let i=0;i<22;i++){const c=S(TX.cardFx,300,32,22);c.visible=false;scene.add(c);W.cards.push(c);}
   /* the stacks, in the basement */
@@ -1607,6 +1642,27 @@ function build(){
 
 /* Union Street, outside No. 72 (x 170..230). The museum's front is the "back wall" at z = -5: the sidewalk runs in
    front of it (z -5..-2.6), then the curb and the road. The open lot to the right of the museum is fenced. */
+// The morning delivery at the shop: the carrier leans over two parcels at the sill.
+function drawUnionDelivery(ctx){
+  const uniform={lower:'trousers',trou:'#42434a',coat:'#5a665d',hem:306};
+  ctx.save();ctx.translate(12,149);
+  personLegs(ctx,uniform);
+  ctx.translate(120,300);ctx.rotate(0.25);ctx.translate(-120,-300);
+  ctx.save();ctx.translate(120,92);ctx.scale(1.12,1.12);ctx.translate(-100,-212);
+  drawPersonHead({hair:'slick',hat:'cap',hatC:'#3c4944'})(ctx);ctx.restore();
+  personTorso(ctx,uniform);hangingArm(ctx,uniform,0);hangingArm(ctx,uniform,1);ctx.restore();
+  function parcel(x,y,w,h){
+    const front=box(x,y,w,h,1);cel(ctx,front,'#a78a62',{s:5,ha:0.16});ink(ctx,front,3);
+    const side=path([[x+w,y],[x+w+16,y-10],[x+w+16,y+h-10],[x+w,y+h]],{smooth:false});
+    fill(ctx,side,'#76654f');ink(ctx,side,2);
+    const lid=path([[x,y],[x+16,y-10],[x+w+16,y-10],[x+w,y]],{smooth:false});
+    fill(ctx,lid,'#baa481');ink(ctx,lid,2);
+    line(ctx,[[x+w*.42+16,y-10],[x+w*.42,y],[x+w*.42,y+h]],3,P.paper);
+    line(ctx,[[x,y+h*.46],[x+w,y+h*.46],[x+w+16,y+h*.46-10]],2.5,P.paper);
+  }
+  parcel(180,548,140,73);parcel(193,499,101,49);
+  line(ctx,[[199,497],[199,453],[206,450],[246,496]],2.5,P.woodLight);
+}
 function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museum's left edge
   TX.facade72=T(1100,1300,drawFacade72,{border:7,seed:1206});TX.frontDoor=T(260,420,drawFrontDoor,{border:5,seed:1207});
   TX.nbr=[0,1,2].map(v=>T(v?1000:1050,v?900:1000,drawNeighbour(v),{border:7,seed:1210+v}));
@@ -1619,7 +1675,7 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
   const road=plane(TX.road,w,7.6,{order:-10});road.rotation.x=-Math.PI/2;road.position.set(cx,0,1.2);scene.add(road);
   const walk=plane(TX.walk,w,2.4,{order:-10});walk.rotation.x=-Math.PI/2;walk.position.set(cx,0.004,-3.8);scene.add(walk);
   const curb=plane(TX.curb,w,0.24,{order:-9});curb.rotation.x=-Math.PI/2;curb.position.set(cx,0.008,-2.6);scene.add(curb);
-  const lot=plane(TX.road,16,12,{order:-11});lot.rotation.x=-Math.PI/2;lot.position.set(211,-0.01,-11);scene.add(lot);
+  const lot=plane(TX.road,23,18,{order:-11});lot.rotation.x=-Math.PI/2;lot.position.set(212,-0.01,-14);scene.add(lot);
   const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
   // the buildings: the museum, its side wall over the lot, the neighbours
   put(TX.facade72,80,0,1300,F,0,-4.99);
@@ -1627,6 +1683,12 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
   put(TX.frontDoor,80,130,420,F+550/80,0,-4.96,thing('to-museum'));
   put(TX.nbr[0],80,0,1000,F-1050/80,0,-5.0);put(TX.nbr[1],80,0,900,F-1050/80-1000/80,0,-5.02);put(TX.nbr[2],80,0,900,218,0,-5.02);
   put(TX.fence,80,0,150,F+1100/80,0,-4.75);put(TX.shed,80,250,360,212,0,-13);
+  // The backs of the next block appear over the fence. Both share a clapboard facade.
+  put(TX.nbr[1],95,500,900,208,0,-18);
+  put(TX.nbr[1],108,500,900,217,0,-21);
+  const delivery=T(352,640,drawUnionDelivery,{border:4,seed:1225});
+  W.unionDelivery=put(delivery,230,126,622,185.3,0,-4.82);
+  W.unionDelivery.visible=false;
   // telegraph poles at the curb, as in the photo, and their wires (sagging between the poles)
   const POLES=[188.4,206.2],PZ=-2.4,TOP=14;// at the road edge of the curb, so the sidewalk is clear
   for(const x of POLES){put(TX.pole,100,100,1400,x,0,PZ);solid(x,PZ,0.14,0.14);}
@@ -2158,20 +2220,23 @@ function buildSquare(a){
   TX.grassG=T(256,256,(ctx,W,H)=>{ctx.fillStyle=GRASS();ctx.fillRect(0,0,W,H);for(let i=0;i<500;i++){ctx.strokeStyle=R()<0.5?hexA(P.ink,0.3):hexA('#9ab07a',0.1);ctx.lineWidth=1.4;const x=rr(0,W),y=rr(0,H);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-2,2),y-rr(4,9));ctx.stroke();}},{border:0,grain:false,repeat:[6,3],seed:1409});
   TX.elm=T(600,760,drawElm,{border:6,seed:1402});TX.elm2=T(600,760,drawElm,{border:6,seed:1403});TX.lampPost=T(120,460,drawLampPost,{border:4,seed:1404});TX.parkBench=T(300,150,drawParkBench,{border:4,seed:1405});
   TX.bandstand=T(1000,1000,drawBandstand,{border:7,seed:1406});TX.boarding=T(900,1150,drawBoardingHouse,{border:7,seed:1407});TX.bhDoor=T(200,330,drawBHDoor,{border:5,seed:1408});
-  TX.graves=[0,1,2,3].map(v=>T(480,260,drawGraves(v),{border:5,seed:1410+v}));TX.railing=T(512,120,drawRailing,{border:0,grain:false,repeat:[22/4.5,1]});
+  TX.graves=[0,1,2,3].map(v=>T(480,260,drawGraves(v),{border:4,cut:{b:230},seed:1410+v}));TX.railing=T(512,120,drawRailing,{border:0,grain:false,repeat:[22/4.5,1]});
   TX.postSquare=T(300,430,drawFingerpost([['UNION ST.',1],['MUSEUM',1]]),{border:5,seed:1415});TX.postMarket=T(300,430,drawFingerpost([['CHARLOTTE ST.',-1],['MARKET',-1]]),{border:5,seed:1416});
   TX.postStreet=T(300,430,drawFingerpost([['KING SQUARE',-1],['SYDNEY ST.',-1]]),{border:5,seed:1417});TX.skyDay=T(512,1024,drawSkyDay,{border:0,grain:false});
   // the sky, the moon and the town beyond the square
   const sky=plane(TX.sky,320,130,{fog:false,order:-20});sky.position.set(336,45,-75);scene.add(sky);W.skies.push(sky);
   const moon=S(TX.moon,34,100,100,{fog:false});moon.position.set(350,27,-70);scene.add(moon);W.moons.push(moon);
   const sk=S(TX.skyline,38,1024,700);sk.position.set(336,0,-34);scene.add(sk);
-  for(const[x,v] of [[296,0],[311,1],[325,2],[352,1],[365,0]])put(TX.nbr[v],80,0,v?900:1000,x,0,-17);
+  // Gabled houses peep out in pairs on either side of the bandstand's open ironwork.
+  const neighbours=[[293,0,-19],[301.5,1,-22],[305,1,-16.5],
+    [322,2,-19],[330.5,1,-22.5],[348.5,1,-21],[357,1,-18.5],[367,0,-22]];
+  for(const [x,v,z] of neighbours)put(TX.nbr[v],90,0,TX.nbr[v].userData.h,x,0,z);
   // the ground: the square (x 300..335), then Sydney Street and the burial ground's side (x 335..372), and the grass
   // of the burial ground behind its railing
   const g1=plane(TX.sqGround,35,10,{order:-10});g1.rotation.x=-Math.PI/2;g1.position.set(317.5,0,0);scene.add(g1);
   const g2=plane(TX.sideGround,37,10,{order:-10});g2.rotation.x=-Math.PI/2;g2.position.set(353.5,0,0);scene.add(g2);
   const g3=plane(TX.grassG,23,13,{order:-9});g3.rotation.x=-Math.PI/2;g3.position.set(360.5,0.006,-9.2);scene.add(g3);
-  const g4=plane(TX.grassG,40,14,{order:-11});g4.rotation.x=-Math.PI/2;g4.position.set(317.5,-0.01,-12);scene.add(g4);
+  const g4=plane(TX.grassG,87,20,{order:-11});g4.rotation.x=-Math.PI/2;g4.position.set(336,-0.01,-15);scene.add(g4);
   const cut=plane(TX.cut,72.4,0.7,{});cut.position.set(336,-0.35,5);scene.add(cut);
   // the square: elms behind, the bandstand in the middle, gas lamps along the cross path, benches
   for(const[x,z,t] of [[301.5,-8,TX.elm],[309,-9.5,TX.elm2],[326,-9,TX.elm],[333.5,-7.5,TX.elm2],[356,-8.5,TX.elm2],[368,-10.5,TX.elm]])put(t,70,300,760,x,0,z);
@@ -2216,7 +2281,7 @@ function makePerson(sp,id){
   let arm=null;if(ta){arm=S(ta,215,40,10);arm.position.set((176-120)/215,(470-92)/215,0.01);g.add(arm);}
   const shadow=plane(TX.blob,1.1,0.4,{alpha:true,order:-4});shadow.rotation.x=-Math.PI/2;scene.add(shadow);
   const sol={x:-1e4,z:0,hx:0.3,hz:0.26};BOXES.push(sol);g.visible=false;shadow.visible=false;
-  return{g,head:hg,headS:h,headTex:th,upTex:tu,arm,shadow,solid:sol,id,seed:rr(0,TAU),talk:0};}
+  return{g,body:b,bodyTex:tb,head:hg,headS:h,headTex:th,upTex:tu,arm,shadow,solid:sol,id,seed:rr(0,TAU),talk:0};}
 // The game's drawings as plain 2D canvases, for the Nickel's films (js/desk/filmart.js): the same people, drawn by the
 // same code, and any built texture by name. Made on first use and kept.
 const ART={};
@@ -2246,18 +2311,26 @@ const PATRON_IDS=['tom','fiske','rowe'];
 const BY_DESK=[87.4,-1.0],waitsFor=n=>Object.fromEntries(['ask','fetch','desk','answer'].map(k=>['p'+n+k,BY_DESK]));
 const CAST_AT={gage:{towork:[326.4,-0.6],comet:[310.6,0.6]},hanlon:[402.4,-1.7],
   patrons:{tom:waitsFor(1),fiske:waitsFor(2),rowe:waitsFor(3)},
-  folk:{towork:[[321.6,-1.5],[306.2,-1.9],[332.2,-1.2]],comet:[[314.6,-0.4],[309.4,-1.6],[323.6,-1.0],[327.8,0.0],[305.2,0.2],[319.6,1.8]]}};
+  folk:{towork:[[321.6,-1.5],[306.2,-1.9],[308.15,-2.28]],comet:[[314.6,-0.4],[309.4,-1.6],[323.6,-1.0],[327.8,0.0],[305.2,0.2],[319.6,1.8]]}};
 function placeCast(){if(!W.gage)return;const st=G.stage;
   const at=(p,xz,area)=>{const on=!!xz,t=thing(p.id);p.g.visible=on;p.shadow.visible=on;if(t)t.off=!on;if(!on){p.solid.x=-1e4;return;}
     p.g.position.set(xz[0],0,xz[1]);p.shadow.position.set(xz[0]+0.05,0.015,xz[1]+0.05);Object.assign(p.solid,{x:xz[0],z:xz[1]});if(t){t.at=[xz[0]+(p.id==='hanlon'?1.5:0),xz[1]+1.2];t.area=area;}};
   if(!W.gage.inTrain&&!W.gage.walk)at(W.gage,CAST_AT.gage[st],'square');
   at(W.hanlon,CAST_AT.hanlon,'lodgings');for(const[id,p] of Object.entries(W.patrons||{}))at(p,CAST_AT.patrons[id][st],'office');
   W.folk.forEach((f,i)=>{at(f,(CAST_AT.folk[st]||[])[i],'square');f.headS.mat.map=st==='comet'?f.upTex:f.headTex;});
+  const reader=W.benchReader,seated=st==='towork';
+  reader.body.mat.map=seated?TX.seatedReader:reader.bodyTex;
+  reader.head.position.y=(470-92-(seated?118:0))/215;
+  // The pair share a bill by the right wing. On comet night the gathering is in the square.
+  at(W.nickelPatrons[0],st!=='comet'&&[613.5,-3.95],'carleton');
+  at(W.nickelPatrons[1],st!=='comet'&&[614.35,-4.1],'carleton');
+  W.nickelPatrons[1].g.rotation.z=0.08;
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
   GRID=null;}
 // night or a foggy day: the stage says which. Outdoors, the sky, the moon, the fog and the gas lamps follow it.
 const isNight=()=>TITLE.on||(CUT.on&&!G.opening)||!!(window.STORY.stages[G.stage]||{}).night;
 function applyTime(){const night=isNight();
+  if(W.unionDelivery)W.unionDelivery.visible=!night&&G.stage==='towork';
   for(const s of W.skies||[])s.material.map=night?TX.sky:TX.skyDay;for(const m of W.moons||[])m.visible=night&&!TITLE.on;// on the title, the comet is the only bright thing in the sky
   for(const g of W.gas)if(g.outdoor)g.dayK=night?1:0.25;
   const f=(!night&&AREA.fogDay)||AREA.fog||[16,42,P.fog];scene.fog.near=f[0];scene.fog.far=f[1];scene.fog.color.copy(col(f[2]));}
@@ -2521,7 +2594,7 @@ function world(){
   W.harEyes.position.x=clamp(hx*0.01,-0.02,0.02);W.harEyes.scale.y=((TM+1.3)%4.1)<0.13?0.15:1;}
   for(const g of W.gas)g.mat.opacity=(0.55+0.06*Math.sin(TM*9+g.position.x)*Math.sin(TM*3.7))*(g.dayK??1);
   // the townspeople breathe and sway; whoever is talking gestures (Gage waves his pills about)
-  for(const p of [W.gage,W.hanlon,...Object.values(W.patrons||{}),...W.folk]){if(!p.g.visible)continue;const tk=DLG.open&&DLG.who===p.id?1:0;p.talk=lerp(p.talk,tk,0.08);
+  for(const p of [W.gage,W.hanlon,...Object.values(W.patrons||{}),...W.folk,...W.nickelPatrons]){if(!p.g.visible)continue;const tk=DLG.open&&DLG.who===p.id?1:0;p.talk=lerp(p.talk,tk,0.08);
     p.head.rotation.z=0.03*Math.sin(TM*0.8+p.seed)+p.talk*0.04*Math.sin(TM*3.1);p.g.position.y=0.008*Math.sin(TM*1.6+p.seed);
     if(p.arm)p.arm.rotation.z=0.08+0.03*Math.sin(TM*1.2+p.seed)+p.talk*(0.36+0.18*Math.sin(TM*2.8));}
   {const g=W.gage;if(g.walk){const x=g.g.position.x+g.walk.v*(1/60);g.g.position.x=x;g.shadow.position.x=x+0.05;g.g.position.y=0.04*Math.abs(Math.sin(TM*6));if(x>=g.walk.to){g.walk=null;g.g.visible=false;g.shadow.visible=false;}}}
