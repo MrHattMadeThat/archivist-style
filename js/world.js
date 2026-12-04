@@ -738,6 +738,13 @@ function drawBigDesk(ctx,W,H){
   const iw=box(206,38,40,20,1);fill(ctx,iw,P.brass);ink(ctx,iw,1.8);dot(ctx,216,36,6,P.ink);dot(ctx,236,36,6,P.ink);line(ctx,[[230,36],[250,6]],2.4,P.paper);
   const tray=box(W-120,36,80,22,1);fill(ctx,tray,P.woodDark);ink(ctx,tray,2);for(let k=0;k<3;k++){const l=box(W-114+k*3,30-k*4,66,8,0.5);fill(ctx,l,P.paper);ink(ctx,l,1.2);}
   const pl=box(W/2-50,124,100,24,1);fill(ctx,pl,mix(P.brass,P.paper,0.2));txt(ctx,'CURATOR',W/2,141,14,{maxW:88});ink(ctx,pl,1.6);}
+// Mr. Harrow's diary, lying on his desk: a closed book seen a little from above, page edges, a ribbon hanging over
+function drawDiary(ctx,W,H){
+  const pages=path([[8,H-18],[W-10,H-20],[W-6,H-8],[10,H-6]],{smooth:false,jit:0.6});fill(ctx,pages,P.paper);ink(ctx,pages,2);
+  for(let k=1;k<4;k++)line(ctx,[[12,H-18+k*3],[W-9,H-20+k*3]],0.8,mix(P.paper,P.ink,0.4));
+  const cover=path([[4,H-20],[18,10],[W-4,8],[W-12,H-22]],{smooth:false,jit:0.6});fill(ctx,cover,P.felt);shade(ctx,cover,0,8,0,H-20,0.35);ink(ctx,cover,2.6);
+  const lbl=box(W/2-14,H/2-10,28,12,0.4);fill(ctx,lbl,mix(P.paper,P.brass,0.3));ink(ctx,lbl,1.2);
+  line(ctx,[[W-26,H-21],[W-24,H-4],[W-28,H+0]],3,P.glowDim);}
 function drawMyDesk(ctx,W,H){
   const front=box(14,104,W-28,H-110,1.5);fill(ctx,front,P.wood);shade(ctx,front,0,104,0,H,0.4);ink(ctx,front,3);
   for(let i=0;i<3;i++){const d=box(W-150,124+i*58,120,48,1);fill(ctx,d,mix(P.wood,P.woodLight,0.15));ink(ctx,d,2);dot(ctx,W-90,148+i*58,4,P.brass);}
@@ -1380,6 +1387,7 @@ const THINGS=[
   ...Object.entries(DOORS).map(([id,d])=>({id,kind:'door',area:d.from,at:d.at,labelY:d.labelY??4.6,verb:d.verb||'Go through: '+d.name,door:d})),
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
+  {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
   {id:'books',kind:'books',area:'museum',at:[-9.0,-3.4],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
@@ -1473,7 +1481,7 @@ function build(){
   TX.caribou=T(520,460,drawCaribou,{border:7});TX.moose=T(240,220,drawMoose);TX.mothTable=T(180,250,drawMothTable,{border:5});
   TX.bench=T(300,120,drawBench,{border:5});TX.stand=T(90,180,drawStand,{border:4});TX.rug=T(640,400,drawRug,{border:0});TX.clock=T(120,300,drawClock,{border:5});TX.pend=T(40,110,drawPendulum,{border:3});
   TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,(ctx,w,h)=>drawHarHead(ctx,w,h,true),{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
-  TX.bigDesk=T(440,300,drawBigDesk);TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
+  TX.bigDesk=T(440,300,drawBigDesk);TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
   TX.shelves={};for(const[id,n] of [['a-f','A – F'],['g-o','G – O'],['p-z','P – Z']])TX.shelves[id]=T(300,560,drawShelfUnit(n),{seed:900+id.charCodeAt(0)});
   TX.sconce=T(140,210,drawSconce,{border:4});TX.glow=T(256,256,drawGlow,{border:0,grain:false});TX.moth=T(120,90,drawMoth,{border:4});TX.blob=T(128,64,drawBlob,{border:0,grain:false});
 
@@ -1538,6 +1546,7 @@ function build(){
   /* the offices upstairs */
   put(TX.bookcase,100,130,520,61.7,0,-4.6);solid(61.7,-4.6,1.3,0.4);
   put(TX.bigDesk,160,220,300,65.2,0,-3.0,thing('harrow'));solid(65.2,-3.2,1.45,0.6);
+  put(TX.diary,160,46,46,64.25,1.46,-2.94,thing('hdiary'));// on the desk top, left of his papers
   put(TX.stand,100,45,180,69.2,0,-4.5);solid(69.2,-4.5,0.4,0.3);
   const rug2=plane(TX.rug,5.4,3.4,{order:-9});rug2.rotation.x=-Math.PI/2;rug2.position.set(65.4,0.012,0.6);scene.add(rug2);
   put(TX.letters,110,110,200,75,1.0,-4.94);put(TX.bench,110,150,120,75,0,-4.55);solid(75,-4.6,1.4,0.35);
@@ -1773,6 +1782,10 @@ function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&
 function stopWalking(){ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
 
 /* Mr. Harrow stands in his office, or beside your desk while you work through your first stack */
+// Mr. Harrow walking (DO.followMe): along W.harWalk.path at w.v units a second (from step), with a little bob in his step
+function harrowTick(dt){const w=W.harWalk;if(!w)return;const p=W.har.position,[tx,tz]=w.path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),st=w.v*dt;
+  if(d<=st){p.x=tx;p.z=tz;w.path.shift();if(!w.path.length){W.harWalk=null;p.y=0;return;}}else{p.x+=dx/d*st;p.z+=dz/d*st;}
+  p.y=0.035*Math.abs(Math.sin(TM*5.5));}
 const HARROW_AT={home:[67.6,-2.7],desk:[86.6,-2.3],stacks:[129.3,-2.5],square:[320.6,-0.6]};
 function placeHarrow(){if(!W.har)return;const where=STAGE().harrow||'home',[x,z]=HARROW_AT[where];W.har.position.set(x,0,z);const h=thing('harrow');h.at=[x,z+1.25];h.area=where==='stacks'?'basement':where==='square'?'square':'office';Object.assign(W.harSolid,{x,z});GRID=null;}
 // a speaker's face as an image, for the coaching bubbles inside the desk and the stacks
@@ -1785,7 +1798,7 @@ function say(lines,end){if(!lines||!lines.length){end&&end();return;}stopWalking
 function showLine(){const L=DLG.lines[DLG.i];if(!L)return endDlg();
   if(L.do){MuseumAudio.stopVoice();ui.dlg.hidden=true;return DO[L.do](L,()=>{DLG.i++;showLine();});}renderLine(L);}
 function card(L){
-  if(L.card==='duties')return`<div class="dlg-card"><div class="rq-tag">Your job, in four parts</div><ol><li><b>Read</b> the letter. Find the <b>research question</b>.</li><li><b>Fetch</b> the papers from the stacks, in the basement.</li><li>At your desk, <b>sort</b> the papers and find <b>proof</b>.</li><li><b>File</b> every paper back in its box.</li></ol></div>`;
+  if(L.card==='duties')return`<div class="dlg-card"><div class="rq-tag">Your job, in four parts</div><ol><li><b>Ask</b>: what does the visitor want to know? That is the <b>research question</b>.</li><li><b>Fetch</b> the right box from the stacks, in the basement.</li><li>At your desk: <b>primary or secondary</b>? Find the <b>proof</b>.</li><li><b>Answer</b> the visitor. Then <b>file</b> every paper back in its box.</li></ol></div>`;
   if(L.card==='rule')return`<div class="dlg-card rule"><div class="p"><b>PRIMARY</b><p>Made by someone who was there, at the time.</p></div><div class="s"><b>SECONDARY</b><p>Made later, by someone who learned about it from other sources.</p></div></div>`;
   if(L.card==='note'&&L.note)return`<div class="dlg-card note"><div class="rq-tag">${esc(L.note.tag)}</div>${L.note.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
   if(L.card==='rq'){const c=ACT()?.caseById(L.case);return c?`<div class="dlg-card rq"><div class="rq-tag">Your research question</div><p>${esc(c.rq.text)}</p></div>`:'';}
@@ -1821,6 +1834,10 @@ function endDlg(){MuseumAudio.stopVoice();DLG.open=false;DLG.who=null;ui.dlg.hid
 const DO={
   stage:(L,next)=>{setStage(L.stage);next();},
   // the Curator walks you to your office: a fade, and you are both there
+  // "Follow me!": he walks across the landing to your desk, and you follow him (no fade; harrowTick moves him).
+  // placeHarrow (from setStage) puts him at the desk; he starts back where he stood, and walks round the walls.
+  followMe:(L,next)=>{const p=W.har.position,from=[p.x,p.z];setStage(L.stage);const[tx,tz]=[p.x,p.z];p.set(from[0],0,from[1]);
+    W.harWalk={path:[[from[0],-0.4],[tx,-0.4],[tx,tz]],v:3.4};next();},
   toOffice:(L,next)=>fade(()=>{setStage(L.stage);enterArea('office');ME.x=84.6;ME.z=0.2;ME.view={mode:'front',facing:1};ME.flip=null;snapCamera();},next),
   harrowHome:(L,next)=>fade(()=>setStage(L.stage),next),
   // the Curator takes you down to the stacks
@@ -2338,6 +2355,7 @@ function finishOpening(){const skipped=CUT.skip;
 
 /* the desk and the shelves open the paper activities (js/desk/) over the museum */
 function useDesk(){const st=STAGE();
+  if(W.harWalk&&st.harrow==='desk')return say(window.STORY.waitHarrow);
   if(!st.case||!ACT()){const ev=window.STORY.deskEvent?.(G.stage);return say(ev||[{who:'you',text:window.STORY.deskIdle(G.stage)}]);}
   stopWalking();const cid=st.case,save=G.desk[cid]||(G.desk[cid]={});
   ACT().desk({caseId:cid,save,persist,face:faceURL('harrow'),onLeave:()=>vp.focus({preventScroll:true}),
@@ -2403,7 +2421,7 @@ vp.addEventListener('pointercancel',()=>{drag.on=false;});
 /* ---------- frame ---------- */
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
-  TM+=dt;
+  TM+=dt;harrowTick(dt);
   let ix=0,iz=0,manual=false;
   // in the opening you can't steer, but you still walk where the scene sends you (ME.target)
   if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
@@ -2799,7 +2817,7 @@ async function boot(){
   applyTime();
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
-  window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
+  window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
     night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)

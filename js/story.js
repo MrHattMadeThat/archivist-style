@@ -42,7 +42,8 @@
     arrive: { night: true, obj: (area) => (area === 'street' ? 'Go into the museum: the door under the lamp.' : 'Talk to the attendant at the front desk.'), goal: 'attendant' },
     upstairs: { night: true, obj: 'Go through the door marked CURATOR, behind the visitors’ book.', goal: 'harrow' },
     meet: { night: true, obj: (area) => (area === 'office' ? 'Talk to Mr. Harrow. His office is on the left.' : 'Go up to the offices: the door marked CURATOR.'), goal: 'harrow' },
-    sample: { night: true, obj: 'Sit at your desk. Mr. Harrow will show you how the job is done.', goal: 'mydesk', case: 'c0', harrow: 'desk', next: 'sampleFile' },
+    diary: { night: true, obj: (area) => (area === 'office' ? 'Pick up Mr. Harrow’s diary. It is on his desk.' : 'Go back up to Mr. Harrow’s office: the door marked CURATOR.'), goal: 'hdiary' },
+    sample: { night: true, obj: (area) => (area === 'office' ? 'Follow Mr. Harrow across the landing to your office. Sit at your desk.' : 'Go up to your office, across the landing from Mr. Harrow’s, and sit at your desk.'), goal: 'mydesk', case: 'c0', harrow: 'desk', next: 'sampleFile' },
     sampleFile: { night: true, obj: 'Put the fire book away in the stacks, on shelf P – Z.', goal: 'shelf', file: 'c0', harrow: 'stacks', next: 'drawer' },
     drawer: { night: true, obj: 'Before you go home: open your desk drawer. It sticks.', goal: 'mydesk' },
     home1: {
@@ -131,71 +132,97 @@
       N('The evening train is running through the dark toward Saint John, New Brunswick.'),
     ],
     train: [
-      N('You have never seen Saint John. Tomorrow you start a new job there. You are very, very prepared.'),
+      N('Tomorrow you start a new job: the archivist at the museum in Saint John. You will look after its old papers.'),
+      N('You like things labelled. Who made it? When? You write it all down, on little cards. Lots of little cards.'),
       { do: 'cards' },
-      Y('Oh no. Not again.'),
-      G('Whoa there, friend! It’s snowing paper!'),
-      G('“SANDWICH. Ham. MADE BY: me. WHEN: Tuesday morning.” You put a label on your sandwich?'),
-      Y('There was another sandwich. They might have been mixed up.'),
-      G('Ha! A careful sort. Careful folk are my best customers. Percy Gage, travelling in remedies.'),
-      G('You’ve heard? Tomorrow night the Earth goes right through the tail of Halley’s comet.'),
-      G('Poison gas, friend! It’s in all the papers. One of these little pills, and you’ll breathe easy all night.', {
+      Y('Oh no! My index cards! Not again!'),
+      G('Whoa there, friend! It’s snowing paper! Here, I’ve caught one.'),
+      G('It says: “SANDWICH. Ham. MADE BY: me. WHEN: Tuesday morning.” You put a label on your SANDWICH?'),
+      Y('Of course! Now I know who made it, and when. So I know it’s safe to eat.'),
+      G('Ha! A careful sort. I’m Percy Gage. I sell medicines, and I have just the thing for you.'),
+      G('Tomorrow night the Earth passes through the tail of Halley’s comet. And that tail is full of POISON GAS!'),
+      G('But swallow one of my comet pills, and you’ll breathe easy all night. Only a quarter a box!', {
         choices: [
-          { label: 'Buy a box of comet pills.', who: 'narrator', reply: 'You reach for your purse. Then you stop. Something about this is bothering you.' },
-          { label: '“Which papers? Who says it’s poison?”', ok: true, who: 'narrator', reply: 'Mr. Gage blinks. “Well… a scientist. A famous one. In Paris, I think. Or was it Portland?”' },
-          { label: 'Say nothing.', who: 'narrator', reply: '“Silence means yes, in my experience!” He holds out a box. You keep your hands firmly in your pockets.' },
+          { label: 'Buy a box of comet pills.', who: 'narrator', reply: 'You reach for your purse. Then you stop. How does he KNOW the tail is poison?' },
+          { label: 'Ask: “Who says it’s poison gas?”', ok: true, who: 'gage', reply: 'Who says? Why… a scientist! A very famous one.' },
+          { label: 'Say nothing.', who: 'gage', reply: 'Silence means yes, friend! Here, take a box. Only a quarter!' },
         ],
       }),
-      Y('A scientist. Which one? Where did he say it?'),
-      G('It was… in a newspaper.'),
-      Y('Which newspaper?'),
-      G('A… big one. You’ll be sorry tomorrow night, friend! Pills! Comet pills!'),
+      Y('Which scientist? What is his name?'),
+      G('His name? Er… it was in the newspaper.'),
+      Y('Which newspaper? I’d like to read it myself.'),
+      G('A… a big one! Suit yourself, friend. You’ll be sorry tomorrow night! Pills! Comet pills!'),
       { do: 'gageGo' },
-      Y('Hm. Now, where was I? Ah. The letter.', { card: 'note', note: TULL_LETTER }),
-      Y('“Left suddenly.” And what is on the bottom shelf?'),
+      Y('No name. No newspaper. No proof at all. I’ll keep my quarter, thank you.'),
+      Y('Now, my letter from the museum. I have read it ten times already.', { card: 'note', note: TULL_LETTER }),
+      Y('Why would an archivist leave “suddenly”? And what is on that bottom shelf?'),
       { who: 'conductor', text: 'Saint John! Union Depot! All out for Saint John!' },
     ],
     cab: [
-      C('Number 72 Union Street? The museum? At this hour?'),
-      Y('I am the new archivist.'),
-      C('Are you now. Then you’d best learn the fog. Hear that? That’s the foghorn out on Partridge Island.'),
-      C('First steam foghorn in the world, that. A Saint John man thought it up.'),
-      C('And mind the tides. Twice a day the harbour comes up higher than a house. Up at the falls, the river runs backwards.'),
-      Y('Backwards?'),
-      C('Backwards. The King’s dead, there’s a comet coming, and the river runs backwards. Strange week to start a job!'),
+      C('Number 72 Union Street? The museum? At this time of night?'),
+      Y('I’m the new archivist. I start tomorrow.'),
+      C('Welcome to Saint John, then! Hear that low HOOOO in the fog? That’s the foghorn on Partridge Island.'),
+      C('The first steam foghorn in the whole world. A Saint John man invented it.'),
+      C('And our tides! Twice a day the sea comes in higher than a house. It pushes the river backwards, up at the falls.'),
+      Y('The river runs BACKWARDS?'),
+      C('Twice a day! The King died this month, a comet is coming, and the river runs backwards. Strange week to start a job!'),
     ],
     // at the door, after the cab has gone and the title has shown
     door: [Y('Number 72 Union Street. The lamp is lit, so somebody is expecting me.')],
   };
 
   // ------------------------------------------------------------------ evening 1: meeting the Curator
+  // The meeting. Never more than three lines before the player does something: answers, reads, chooses.
+  // Order: what the job is, then a diary to read, then the two questions, THEN the rule names what they just worked out.
+  const HARROW_DIARY = {
+    tag: 'Mr. Harrow’s diary',
+    lines: [
+      'Tuesday, 17th May, 1910.',
+      'Rain all day. Chased a moth out of the bird room. Glued the stuffed owl’s foot back on.',
+      'The new archivist arrives on the evening train. I hope they are tidier than Mr. Tull.',
+    ],
+  };
   const MEET = [
-    H('Ah! You must be our new archivist. Come in, come in. I am Mr. Harrow, the Curator. Good journey?'),
-    Y('A man on the train tried to sell me comet pills.'),
-    H('Ha! Half of Saint John has bought them. Tomorrow night they will all stand in King Square, holding their breath.'),
-    H('Now. This Society keeps rocks, birds and fossils by the thousand. And PAPERS: books, letters and maps.'),
-    H('People write to us with questions about the past. The papers hold the answers. Your job has four parts.', { card: 'duties' }),
-    H('And the most important lesson in this office. Sources come in two kinds.', { card: 'rule' }),
-    H('But primary or secondary depends on the QUESTION you ask. Take my diary. I write in it every night.'),
-    H('Suppose someone asks: “What did Mr. Harrow do today?” For THAT question, is my diary primary or secondary?', {
+    H('Ah! You must be our new archivist. Come in! I am Mr. Harrow, the Curator. How was your journey?', {
       choices: [
-        { label: 'Primary', ok: true, reply: 'Right! I was there, and I wrote it the same day.' },
-        { label: 'Secondary', reply: 'Think again. Who wrote it, and were they there? I was! I wrote it that very night.' },
+        { label: '“A man tried to sell me comet pills.”', ok: true, reply: 'Ha! Half of Saint John has bought them. Tomorrow night they will all stand in King Square, holding their breath.' },
+        { label: '“My index cards fell all over the train.”', ok: true, reply: 'Index cards! Splendid. You will fit in here. We have more cards than anybody.' },
       ],
     }),
-    H('Now a new question: “What happened on St. Croix Island in 1604?” For THAT question, is my diary primary or secondary?', {
+    H('This museum keeps rocks, fossils and stuffed birds by the thousand. But YOU will look after the papers.'),
+    H('People bring us questions about the past. We find the answers in our papers. Here is your job.', { card: 'duties' }),
+    H('Now, the most important lesson in this office. My diary is on my desk. Go on, pick it up and read tonight’s page.'),
+    { do: 'stage', stage: 'diary' },
+  ];
+
+  // you pick up his diary from his desk (the thing 'hdiary'): the lesson goes on with the page in your hands
+  const DIARY = [
+    Y('Tonight’s page.', { card: 'note', note: HARROW_DIARY }),
+    H('Someone asks: “What happened at the museum today?” For THAT question, is my diary primary or secondary?', {
+      card: 'note', note: HARROW_DIARY,
       choices: [
-        { label: 'Secondary', ok: true, reply: 'Exactly. I wasn’t born yet! Anything I write about 1604, I learned from other sources.' },
+        { label: 'Primary', ok: true, reply: 'Right! I was here, and I wrote it the same day.' },
+        { label: 'Secondary', reply: 'Look again. Who wrote it? I did! Was I here today? I was, and I wrote it the same day.' },
+      ],
+    }),
+    H('Now someone asks: “What happened on St. Croix Island in 1604?” For THAT question, is my diary primary or secondary?', {
+      choices: [
+        { label: 'Secondary', ok: true, reply: 'Exactly! I wasn’t born yet. Anything I know about 1604, I learned from other sources.' },
         { label: 'Primary', reply: 'Hmm. Was I on St. Croix Island in 1604? I am old, but not THAT old. Try again.' },
       ],
     }),
-    H('Same diary. Two questions. Two answers. And one more rule: no answer without proof. You point at the words that prove it.'),
-    Y('Your letter said Mr. Tull left suddenly.'),
-    H('Yes. Well. Mr. Tull was a… very private man. We shall talk about him another time.'),
-    H('Come, I will show you your desk. One practice paper tonight. Your first real stack can wait for the morning.'),
-    { do: 'toOffice', stage: 'sample' },
-    H('Your desk. Sit down, and I will stand right here and point.'),
+    H('Same diary. Two questions. Two answers. You have just learned the two kinds of source.', { card: 'rule' }),
+    H('And one more rule: no answer without proof. You point at the words that prove it.', {
+      choices: [
+        { label: 'Ask about Mr. Tull.', ok: true, reply: 'Mr. Tull? Ah. He was a… very private man. We shall talk about him another time.' },
+        { label: 'Ask about the bottom shelf.', ok: true, reply: 'The bottom shelf? Old boxes. Nothing to worry about. We shall talk about it another time.' },
+      ],
+    }),
+    H('Now come and see your desk. It is across the landing. Follow me! One practice paper, and then home to bed.'),
+    { do: 'followMe', stage: 'sample' },
   ];
+  // if you reach your desk before he does
+  const WAIT_HARROW = [H('Not so fast! Wait for me. These old legs are not what they were.')];
 
   // after the practice paper: he walks you to the stacks, shows you how to file it, and sends you home
   const SAMPLE_DONE = [
@@ -405,6 +432,7 @@
     if (stage === 'report4') return REPORT4;
     if (stage === 'report5') return REPORT5;
     const short = {
+      diary: 'My diary is on my desk. Go on, pick it up.',
       sample: 'Sit at your desk, and I will show you how it is done.',
       sampleFile: 'Stewart starts with S. Shelf P to Z. Click the shelf, and we will put the book away.',
       drawer: 'Still here? Fetch your hat, and mind that drawer. Then home to bed!',
@@ -522,6 +550,7 @@
     paper: [Y('The Standard. I will read it again.'), { do: 'paper' }],
     closed: [Y('The City Market is that way, up Charlotte Street. It is shut at this hour.')],
     nbill: [Y('THE NICKEL. Moving pictures and illustrated songs, five cents.'), Y('Five cents for a whole show. That is cheaper than a pound of tea.')],
+    hdiary: stage === 'diary' ? DIARY : [Y('Mr. Harrow’s diary. It is private. I shall leave it where it is.')],
     hats: [Y('LADIES WILL KINDLY REMOVE THEIR HATS.'), Y('Fair enough. Some hats in this town are the size of a cartwheel.')],
     nickelpiano: [Y('Music on the stand: marches, waltzes, and one page marked CHASE in big pencil letters.'), Y('The pianist plays along with the pictures. There are no voices in a moving picture, so the piano does the talking.')],
   }[id]);
@@ -571,6 +600,6 @@
 
   window.STORY = {
     stages, talk: { harrow, attendant, hanlon, gage, folk, tom, fiske, rowe }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
-    opening, look, sleep, nickel,
+    opening, look, sleep, nickel, waitHarrow: WAIT_HARROW,
   };
 })();

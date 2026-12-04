@@ -8,7 +8,7 @@ const PROOF = ['stewart-fire@when', 'stewart-fire@by'];
 
 // at the desk; d is window.desk
 export const SAMPLE_COACH = (d) => [
-  { say: 'Before your stack, let me show you how it is done, on a different paper. This one is about the Great Fire of 1877, right here in St. John.', point: '.rqcard' },
+  { say: 'Here is your practice paper. It is about the Great Fire of 1877, right here in St. John.', point: '.rqcard' },
   { say: 'Always start with the research question. Read it before anything else.', point: '.rqcard' },
   { say: 'Find WHEN this question is about. Click those words in the question.', point: '.rq-mark[data-tag="WHEN"]', until: () => marked(d, 'WHEN') },
   { say: 'Good. Now click the words that say WHERE.', point: '.rq-mark[data-tag="WHERE"]', until: () => marked(d, 'WHERE') },

@@ -504,3 +504,21 @@ Read `README.md` first. This file is for agents working in the repo.
   uses `pick` for the paper in your hands). Old saves: `STAGE_NOW` + `migratePatrons()` in saves.js.
 - **Eighth task type, `evidence`** (2026-12-04): click two lines that show something; `items[].say` is what the
   patron answers about each line, said after the answer card by `DO.reactions`. Tom (`p1`) uses it.
+
+## The opening and Mr. Harrow's meeting, rewritten (2026-12-04)
+
+- **The user**: the opening's ideas are good but the dialogue was disjointed (kids missed the sandwich joke), and the
+  meeting with Mr. Harrow was a long string of talk with no action. Rule now: **never more than three lines before the
+  player does something** (answers, reads, chooses, walks, clicks).
+- The train: the narrator sets up the joke (you label everything), the sandwich card's payoff ties to the game's skill
+  (who made it, when → safe to eat), and after Gage leaves you say it plainly: no name, no newspaper, no proof.
+- **The meeting is in two halves.** `MEET` (journey choice, the job card) ends with stage `diary`: the student picks up
+  Mr. Harrow's diary from his desk (thing `hdiary`, kind `look`, drawn by `drawDiary` on the big desk). `DIARY` in
+  story.js has the two primary/secondary questions on tonight's page, THEN the rule card names what they worked out,
+  then a choice (ask about Mr. Tull / the bottom shelf). Outside stage `diary` the diary is "private".
+- **"Follow me!"**: `DO.followMe` sets the stage (placeHarrow puts him at your desk), then puts him back where he stood
+  and walks him round the partitions (`W.harWalk`, `harrowTick(dt)` called from `step`, 3.4 units a second). No fade.
+  Clicking your desk before he arrives says `STORY.waitHarrow`. Test hook: `museum.harrow()` → `{x, z, walking}`.
+- The job card (`card: 'duties'`) now follows the patron loop: Ask, Fetch, primary or secondary + proof, Answer and file.
+- Verified with the real frame loop (rAF shim, simulated 60 fps): diary prompt, the lesson, the walk, the early-desk
+  line, and the desk opening with Mr. Harrow's coach; no errors. Not played by a student yet.
