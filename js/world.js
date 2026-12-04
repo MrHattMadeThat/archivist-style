@@ -1434,12 +1434,12 @@ const DOORS={
   'to-galleries':{from:'office',at:[72.5,-4.0],name:'the stairs down to the galleries',to:['museum',-2,-3.5]},
   'to-stacks':{from:'office',at:[77.5,-4.0],name:'the STACKS door (basement)',to:['basement',135,-3.5]},
   'to-upstairs':{from:'basement',at:[135,-4.0],name:'the stairs up to the offices',to:['office',77.5,-3.5]},
-  'to-square':{from:'street',at:[171.6,-2.9],labelY:4.6,name:'King Square',verb:'Walk to King Square',to:['square',369.6,-1.6],face:'front'},
-  'to-union':{from:'square',at:[370.8,-1.4],labelY:4.6,name:'Union Street',verb:'Walk along Union Street to the museum',to:['street',172.6,-2.0],face:'front'},
+  'to-square':{approach:'left',from:'street',at:[171.6,-2.9],labelY:4.6,name:'King Square',verb:'Walk to King Square',to:['square',369.6,-1.6],face:'front'},
+  'to-union':{approach:'right',from:'square',at:[370.8,-1.4],labelY:4.6,name:'Union Street',verb:'Walk along Union Street to the museum',to:['street',172.6,-2.0],face:'front'},
   'to-lodgings':{from:'square',at:[BH_DOOR,-4.0],labelY:4.4,name:'Mrs. Hanlon’s boarding house',verb:'Go in: Mrs. Hanlon’s boarding house',to:['lodgings',405,3.2],face:'back'},
   'to-sydney':{from:'lodgings',at:[405,4.1],labelY:1.4,name:'the front door',verb:'Go out to Sydney Street',to:['square',BH_DOOR,-3.3],face:'front'},
-  'to-carleton-st':{from:'square',at:[333.8,-1.4],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',637.4,-1.8],face:'front'},
-  'to-king':{from:'carleton',at:[638.8,-1.4],labelY:4.6,name:'King Square',verb:'Walk back to King Square',to:['square',333.8,-1.0],face:'front'},
+  'to-carleton-st':{approach:'crossing',from:'square',at:[333.8,-1.4],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',637.4,-1.8],face:'front'},
+  'to-king':{approach:'right',from:'carleton',at:[638.8,-1.4],labelY:4.6,name:'King Square',verb:'Walk back to King Square',to:['square',333.8,-1.0],face:'front'},
   'to-nickel':{from:'carleton',at:[INST_DOOR,-4.0],labelY:5.4,name:'the Nickel',verb:'Go in: the Nickel',to:['nickel',665,3.2],face:'back'},
   'to-carleton':{from:'nickel',at:[665,4.1],labelY:1.4,name:'the street doors',verb:'Go out to Carleton Street',to:['carleton',INST_DOOR,-3.3],face:'front'}};
 // everything else you can walk up to and use (exhibits are in EXHIBITS)
@@ -1824,7 +1824,12 @@ const keys={};
 /* the start menu (#title) and the pause menu (#pausemenu): while either is up the world stands still */
 const pauseMenu=document.getElementById('pausemenu'),titleScreen=document.getElementById('title');
 const paused=()=>pauseMenu.open||!titleScreen.hidden||document.getElementById('options').open;
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||document.body.dataset.overlay||FADE.on)return;
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||document.body.dataset.overlay)return;
+  const direction=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k);
+  if(FADE.on){
+    if(!CUT.on&&!DLG.open&&!cardOpen&&(direction||k==='shift')){keys[k]=true;e.preventDefault();}
+    return;
+  }
   if(k==='escape'&&!cardOpen){e.preventDefault();openPause();return;}
   if(e.target.id==='menubtn')return;
   if(e.target.closest?.('.hear-word,.hear-sentence') && ['enter',' ','e','arrowleft','arrowright'].includes(k))return;
@@ -1834,8 +1839,8 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||d
   if(cardOpen){if(k==='escape'||k==='e'||k==='enter'||k===' '){e.preventDefault();closeCard();}return;}
   if(k==='n'){e.preventDefault();openNotebook();return;}
   if(k==='shift'){keys.shift=true;return;}
-  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;ME.target=[];ME.pending=null;e.preventDefault();}
-  if((k==='e'||k==='enter'||k===' ')&&near&&document.activeElement&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('.cat'))return;e.preventDefault();interact(near);}});
+  if(direction){keys[k]=true;ME.target=[];ME.pending=null;e.preventDefault();}
+  if(!e.repeat&&(k==='e'||k==='enter'||k===' ')&&near&&document.activeElement&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('.cat'))return;e.preventDefault();interact(near);}});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 
@@ -1892,7 +1897,7 @@ function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pendin
   applyTime();renderObj();}
 const FADE={on:false};
 function fade(mid,done){FADE.on=true;ui.fade.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{ui.fade.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done();},160);},80);},170);}
-function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&G.ticket){G.ticket=false;persist();}stopWalking();fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);});}
+function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&G.ticket){G.ticket=false;persist();}fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);});}
 function stopWalking(){ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
 
 /* Mr. Harrow stands in his office, or beside your desk while you work through your first stack */
@@ -2544,6 +2549,17 @@ vp.addEventListener('pointerup',e=>{if(!drag.on)return;drag.on=false;if(drag.mov
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();if(ray.ray.intersectPlane(pl,pt)){routeTo(clamp(pt.x,AREA.x0+0.5,AREA.x1-0.5),clamp(pt.z,-4.4,4.5));ME.pending=null;}});
 vp.addEventListener('pointercancel',()=>{drag.on=false;});
 
+// Street exits span the walkable depth. At a map end, the prompt stays active past the sign.
+function interactionDistance(e){
+  const dx=ME.x-e.at[0];
+  switch(e.door?.approach){
+    case 'left': return Math.max(0,dx);
+    case 'right': return Math.max(0,-dx);
+    case 'crossing': return Math.abs(dx);
+    default: return Math.hypot(dx,ME.z-e.at[1]);
+  }
+}
+
 /* ---------- frame ---------- */
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
@@ -2572,7 +2588,7 @@ function step(dt){
   ME.idle=moved>0.0005?0:(ME.idle||0)+dt;if(ME.idle>2.6&&!cardOpen&&!CUT.lockView)faceFront();
   if(ME.flip){ME.flip.u+=dt/0.18;if(ME.flip.u>=1){ME.view=ME.flip.to;ME.flip=null;}}
   // nearest exhibit
-  near=null;let best=2.0;for(const e of EXHIBITS.concat(THINGS)){if(e.area!==AREA.id||e.off)continue;const d=Math.hypot(e.at[0]-ME.x,e.at[1]-ME.z);if(d<best){best=d;near=e;}}
+  near=null;let best=2.0;for(const e of EXHIBITS.concat(THINGS)){if(e.area!==AREA.id||e.off)continue;const d=interactionDistance(e);if(d<best){best=d;near=e;}}
 }
 function pose(){
   const a=ME.amp,phase=MOTION.cycle(ME.stride),ph=phase*TAU,sw=Math.cos(ph)*a;
