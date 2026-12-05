@@ -195,7 +195,7 @@ function drawForearm(grip){return ctx=>{const sl=path([[31,0],[64,0],[62,76],[34
   cel(ctx,hand,P.skin,{s:4,hatch:false});if(grip){for(let k=0;k<3;k++)line(ctx,[[40+k*8,104],[42+k*8,116]],1.4,P.ink,0.6);}ink(ctx,hand,2.6);}}
 /* ---- under the coat (COAT, 2026-12-04): a white shirt with a stand collar, a tan tweed waistcoat with a watch
    chain, the top of the trousers. Same canvases and anchors as the coat and the arms, so they swap in place. ---- */
-const COAT={FX:136,FY:228,on:true,r1:0.34,r2:1.2,fr1:0.12,fr2:1.25,hold:-0.29,dur:2.8};// the fold lines on the side coat drawing (px); on: he is wearing it
+const COAT={FX:136,FY:228,on:true,r1:0.34,r2:1.2,fr1:0.12,fr2:1.25,hold:-0.24,lift:0.12,dur:2.8};// the fold lines on the side coat drawing (px); on: he is wearing it
 const SHIRT=()=>mix(P.paper,'#ffffff',0.32),VEST=()=>mix(P.coat2,P.ink,0.22),VESTBACK=()=>mix(P.case,P.ink,0.42);
 function drawShirtUpper(ctx){const sl=path([[21,26],[26,11],[38,3],[53,3],[64,11],[69,26],[68,60],[66,123],[66,123],[24,124],[24,124],[23,60]],{jit:0.8});cel(ctx,sl,SHIRT(),{s:7,ra:0.25});
   for(const[x0,y0,x1,y1] of [[30,30,40,56],[56,70,48,96],[34,84,44,108]])line(ctx,[[x0,y0],[x1,y1]],1.6,P.ink,0.3);
@@ -3277,7 +3277,8 @@ function poseHeld(h,side,facing,ph,a,s){const it=HANDS[h];if(!it)return;const ar
   const rz=s.lean-arm.rotation.z-arm.el.rotation.z+(it.carry==='lantern'?-0.09*a*Math.sin(ph*2)+Math.sin(TM*1.9)*0.025:Math.sin(TM*2.1)*0.03);
   const sx=side&&it.flip?facing:1;g.rotation.set(0,0,rz);g.scale.set(sx,1/arm.scale.y,1);
   const ox=it.off[0]*sx,oy=it.off[1],c=Math.cos(rz),sn=Math.sin(rz);
-  const tx=it.hold[0]-(ox*c-oy*sn),ty=it.hold[1]-(ox*sn+oy*c),tz=it.carry==='lantern'&&!side?0.03:it.z;
+  const hx=it.carry==='drape'?COAT.lift*(sn<=0?1:-1):it.hold[0];// the coat's fold rests on TOP of the forearm, whichever way it points
+  const tx=hx-(ox*c-oy*sn),ty=it.hold[1]-(ox*sn+oy*c),tz=it.carry==='lantern'&&!side?0.03:it.z;
   const u=sm(it.k);g.position.set(lerp(it.from.x,tx,u),lerp(it.from.y,ty,u),lerp(it.from.z,tz,u));
   const far=side&&arm===(facing<0?RIG.armF:RIG.armN);for(const m of it.mats)m.color.setScalar(far?0.7:1);if(it.fold)g.shade=far?0.7:1;}
 /* starting a move */
@@ -3329,10 +3330,12 @@ function setFold(g,u,v){const F=g.fold,sh=g.shade??1,iu=u>0.5,iv=v>0.5;
   F.up.rotation.x=Math.PI*v;F.up.position.z=0.014*v;
   F.LL.mat.color.setScalar(sh);F.LR.mat.color.setScalar(sh*(iu?0.8:1));F.UL.mat.color.setScalar(sh*(iv?0.8:1));F.UR.mat.color.setScalar(sh*(iu!==iv?0.8:1));}
 const hint=text=>say([{who:'you',text}]),it_z=a=>a.it.z;
-function coatOff(then){const it=ITEMS.coat;if(GRAB||busy()||!it.worn)return false;const h=freeHand(it);
-  if(!h){hint('My hands are full. (Q puts a thing down.)');return false;}
+// a coat takes both hands to get out of (or into): whatever else he holds goes down first (the user, 2026-12-05)
+function coatBusy(){const o=[HANDS.L,HANDS.R].find(i=>i&&i!==ITEMS.coat);if(!o)return null;
+  return o.id==='case'?'I should put my case down first. (Q puts it down.)':o.id==='hat'?'I should put my hat back on first. (H)':`I should put the ${o.id} down first. (Q puts it down.)`;}
+function coatOff(then){const it=ITEMS.coat;if(GRAB||busy()||!it.worn)return false;const why=coatBusy();if(why){hint(why);return false;}const h=freeHand(it);
   startGrab({kind:'coatoff',it,hand:h,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),then});return true;}
-function coatOn(){const it=ITEMS.coat;if(GRAB||busy()||!it.hand)return;startGrab({kind:'coaton',it,hand:it.hand,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1)});}
+function coatOn(){const it=ITEMS.coat;if(GRAB||busy()||!it.hand)return;const why=coatBusy();if(why)return hint(why);startGrab({kind:'coaton',it,hand:it.hand,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1)});}
 function coatKey(){if(GRAB||busy())return;const it=ITEMS.coat;if(it.worn)coatOff();else if(it.hand)coatOn();else hint('My coat is on the hat stand in my office.');}
 function coatStart(a){const it=a.it,g=it.g;a.phase='coat';a.dur=COAT.dur;a.t=a.kind==='coatoff'?0:1;
   if(a.kind==='coatoff'){it.worn=false;g.visible=true;COAT.on=false;setBodyMode(RIG.mode,RIG.facing);}
@@ -3345,9 +3348,11 @@ function coatTick(a,dt){const it=a.it,g=it.g,off=a.kind==='coatoff';a.t=clamp(a.
 // each frame of the move (from pose): the arms, the sleeves and the coat, all from a.t (0 worn, 1 over the arm)
 function coatArm(s){const a=GRAB;if(!a||a.phase!=='coat'||RIG.mode!=='side')return;const t=a.t,g=a.it.g,arm=armOf(a.hand),other=armOf(a.hand==='L'?'R':'L');
   const A=sm(t/0.2),back=A*(1-sm((t-0.2)/0.16)),B=sm((t-0.18)/0.24),C=sm((t-0.42)/0.2),D=sm((t-0.62)/0.3);
-  // the shrug: both arms go back and straighten, and the coat's sleeves slide down off the hands
-  for(const ar of [RIG.armN,RIG.armF]){const on=A<0.999;ar.slU.visible=ar.slF.visible=on;
-    ar.slU.position.y=-0.34*A;ar.slU.scale.y=1-0.55*A;ar.slF.position.y=-0.36*A;ar.slF.scale.y=1-0.75*A;}
+  // the shrug: both arms go back and straighten, and the coat's sleeves slide down off the hands, bottom to top:
+  // the forearm's sleeve first, then the upper sleeve after it, down over the forearm
+  const sF=sm(t/0.12),sU=sm((t-0.07)/0.15);
+  for(const ar of [RIG.armN,RIG.armF]){ar.slF.visible=sF<0.999;ar.slU.visible=sU<0.999;
+    ar.slU.position.y=-0.4*sU;ar.slU.scale.y=1-0.6*sU;ar.slF.position.y=-0.36*sF;ar.slF.scale.y=1-0.75*sF;}
   other.rotation.z-=0.42*back;other.el.rotation.z*=1-0.7*back;
   arm.rotation.z-=0.42*back;arm.el.rotation.z*=1-0.7*back;
   // then the hand: up to hold the collar, still while the coat folds, down to the drape pose with the forearm level
@@ -3362,7 +3367,7 @@ function coatArm(s){const a=GRAB;if(!a||a.phase!=='coat'||RIG.mode!=='side')retu
   const hand=handFK(arm,s),gx=lerp(178-COAT.FX,2*COAT.FX-178-COAT.FX,C)/RIG_PPU+(COAT.FX-(46+COAT.FX)/2)/RIG_PPU,held=[hand[0]-gx,hand[1]-(COAT.FY-12)/RIG_PPU];
   // over the forearm: the middle of the fold sits on the forearm, COAT.hold down from the elbow
   const a1=-s.lean+arm.rotation.z,a2=a1+arm.el.rotation.z,[Sx,Sy]=shoulderB(arm,s),k=arm.scale.y;
-  const fo=[Sx+k*(ARM.L1*Math.sin(a1)-COAT.hold*Math.sin(a2)),Sy-k*(ARM.L1*Math.cos(a1)-COAT.hold*Math.cos(a2))];
+  const lf=COAT.lift*(Math.sin(a2)>=0?1:-1),fo=[Sx+k*(ARM.L1*Math.sin(a1)-COAT.hold*Math.sin(a2))+lf*Math.cos(a2),Sy-k*(ARM.L1*Math.cos(a1)-COAT.hold*Math.cos(a2))+lf*Math.sin(a2)];
   let p=[lerp(W[0],Sh[0],A),lerp(W[1],Sh[1],A)];p=[lerp(p[0],held[0],B),lerp(p[1],held[1],B)];p=[lerp(p[0],fo[0],D),lerp(p[1],fo[1],D)];
   let rz=0.07*A*(1-B)+0.05*Math.sin(t*9)*B*(1-D);
   if(a.p0){const e=sm((t-0.88)/0.12);p=[lerp(p[0],a.p0.x,e),lerp(p[1],a.p0.y,e)];rz=lerp(rz,a.r0,e);}
@@ -3400,7 +3405,8 @@ function handsTick(dt){
     if(!t.off){t.area=it.area;t.at=[it.pos[0],it.pos[2]+0.5];t.verb=free?it.verb:'Your hands are full (Q puts a thing down)';}}
   for(const p of Object.values(PLACES)){const it=ITEMS[p.accepts],t=p.thing;
     t.off=p.area!==AREA.id||!(it.hand||it.head||it.worn)||Object.values(ITEMS).some(i=>i.place===p.id&&!i.hand&&!i.head&&!i.worn);
-    if(!t.off&&(it.head||it.worn)&&!freeHand(it))t.verb='Your hands are full (Q puts a thing down)';else t.verb=p.verb;}
+    if(!t.off&&it.worn&&coatBusy())t.verb=coatBusy();
+    else if(!t.off&&it.head&&!freeHand(it))t.verb='Your hands are full (Q puts a thing down)';else t.verb=p.verb;}
   // the lantern lights the basement only; carried up the stairs, it goes back on its hook
   RIG.lamp.visible=!TITLE.on;}
 function world(){

@@ -89,13 +89,17 @@ shirt beneath." Code: world.js, `COAT` and the coat section after `hatKey`.
   `buildCoatItem` hinges them: the right half turns about the vertical line (`u`), the top half about the horizontal
   one (`v`), both toward the camera so nothing passes through the body. A quarter seen from behind (the inside) is
   drawn 80% as bright. `setFold(g,u,v)` runs every frame from `pose`.
-- **The move** (`coatArm`, 2.8 s, side-on, needs one free hand): the shrug (0–0.2: both arms go back, the coat's
-  sleeves slide down off the hands as overlays `slU`/`slF`, the coat lifts back off the shoulders); the hand comes up
+- **The move** (`coatArm`, 2.8 s, side-on, **both hands empty**: the user, 2026-12-05, "you should have to put down the
+  suit case before removing your jacket"; `coatBusy` says what to put down first, for taking it off and putting it
+  on): the shrug (0–0.2: both arms go back, the coat's sleeves slide down off the hands as overlays `slU`/`slF`,
+  **bottom to top**: the forearm's sleeve first, then the upper sleeve down over the forearm; the coat lifts back off
+  the shoulders); the hand comes up
   and holds it by the collar (0.18–0.42); it folds in half down its length (0.42–0.62); the hand comes down to the
   carry pose and the top half folds over the forearm (0.62–0.92). At the end it is attached to the forearm like any
   held thing. **C again plays the same move backwards** to put it on.
-- **Carried** (`carry:'drape'`): side-on the forearm is level in front (`COAT.r1`/`r2`), the fold sits on it
-  `COAT.hold` down from the elbow; from the front the forearm crosses the waist (`fr1`/`fr2`). In the far hand it hangs
+- **Carried** (`carry:'drape'`): side-on the forearm is level in front (`COAT.r1`/`r2`), the fold sits on TOP of it
+  (`COAT.lift` above the forearm's line, so the front layer covers the arm; the user saw the arm above the coat
+  before), `COAT.hold` down from the elbow, so the elbow shows on one side and the hand on the other; from the front the forearm crosses the waist (`fr1`/`fr2`). In the far hand it hangs
   behind the body, as a real coat would.
 - **Saved** as `{worn:true}`, a hand, or the stand's hook (`PLACES.coathook`, over the top curl of the right hook).
   It can't go on the floor. Test hooks: `museum.coat()`, `museum.coatCfg`.
