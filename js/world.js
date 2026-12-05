@@ -222,6 +222,28 @@ function drawHandLantern(ctx){const tin='#7e7f76',tinD=mix(tin,P.ink,0.35);
   const fount=path([[22,134],[98,134],[102,150],[98,166],[22,166],[18,150]],{jit:0.5});cel(ctx,fount,tin,{s:6,ha:0.25});stitch(ctx,[[24,140],[96,140]],P.paper,0.35);ink(ctx,fount,3);
   dot(ctx,84,128,5,P.brass);ink(ctx,path(ell(84,128,5,5,10)),1.6);line(ctx,[[78,128],[72,128]],2,P.ink);}
 
+// a bentwood hat-and-coat stand (Thonet's were in every office by 1910): steamed-beech pole, curled hooks at the top,
+// an umbrella ring, three curved feet. The left-hand top hook (tip at about (32,58)) takes the Archivist's hat.
+function drawHatStand(ctx){const wd='#5a3a22',wl=mix(wd,P.glow,0.25),pole=path([[94,40],[106,40],[108,520],[92,520]],{smooth:false,jit:0.4});
+  const curl=(pts,lw)=>{line(ctx,pts,lw+3,P.ink);line(ctx,pts,lw,wd);line(ctx,pts.map(([x,y])=>[x+1,y-1]),1.4,wl,0.6);};
+  // feet first (behind the pole), then the pole, the ring, the hooks, the finial
+  curl([[100,470],[70,500],[34,540],[18,546]],8);curl([[100,470],[130,500],[166,540],[182,546]],8);curl([[100,480],[102,520],[100,550]],8);
+  cel(ctx,pole,wd,{s:3,hatch:false,ra:0.35});line(ctx,[[103,46],[104,516]],1.6,wl,0.55);ink(ctx,pole,2.6);
+  const ring=path(ell(100,330,44,9,22));ctx.save();ctx.lineWidth=9;ctx.strokeStyle=P.ink;ctx.stroke(ring);ctx.lineWidth=5;ctx.strokeStyle=wd;ctx.stroke(ring);ctx.restore();
+  for(const s of [-1,1]){curl([[100,96],[100+s*30,84],[100+s*60,70],[100+s*68,52],[100+s*60,44],[100+s*52,52]],7);// the big hooks
+    curl([[100,150],[100+s*24,140],[100+s*40,124],[100+s*38,110],[100+s*30,112]],5);}
+  const fin=path(ell(100,36,11,14,14));cel(ctx,fin,wd,{s:3,hatch:false});ink(ctx,fin,2.4);
+  for(const y of [96,150,330])dot(ctx,100,y,3.5,P.brass);}
+// a squared timber post holding up a cellar joist (the lantern hangs on it): adze marks, checks, a bolted iron strap
+function drawCellarPost(ctx,W,H){const wd='#4a3826',p=path([[24,20],[58,20],[60,712],[22,712]],{smooth:false,jit:0.6});cel(ctx,p,wd,{s:5,ha:0.25});
+  for(let k=0;k<9;k++){const y=60+k*72+rr(-10,10);line(ctx,[[28,y],[44,y+rr(-4,4)],[54,y+rr(-3,3)]],1.4,P.ink,0.45);}
+  for(const x of [33,47])line(ctx,[[x,40],[x+rr(-2,2),300],[x+rr(-2,2),700]],1.2,mix(wd,P.glow,0.3),0.4);
+  const cap=box(10,6,62,24,0.6);cel(ctx,cap,mix(wd,P.ink,0.2),{s:3,hatch:false});ink(ctx,cap,2.4);
+  const strap=box(20,420,42,16,0.4);fill(ctx,strap,P.boot);for(const x of [28,54])dot(ctx,x,428,2.6,P.stoneDark);ink(ctx,p,3);}
+// an iron hook on the cellar wall for the hand lantern (by the stairs): a plate with two nails and a hook (tip at (30,58))
+function drawWallHook(ctx){const iron=P.boot;const pl=box(16,6,28,30,0.6);cel(ctx,pl,mix(iron,P.stone,0.3),{s:2,hatch:false});ink(ctx,pl,2.2);
+  for(const y of [13,29])dot(ctx,30,y,2.6,P.stoneDark);line(ctx,[[30,30],[30,52],[38,62],[46,56]],6,P.ink);line(ctx,[[30,30],[30,52],[38,62],[46,56]],2.6,mix(iron,P.stone,0.4));}
+
 /* ---- the attendant: a 1910 shirtwaist behind the counter ---- */
 function drawAttBody(ctx,W,H){
   const bl=mix(mix(P.paper,P.scarfA,0.16),P.glowDim,0.08),sk=mix(P.scarfA,P.ink,0.55);
@@ -1673,8 +1695,12 @@ function drawPoche(ctx,W,H){ctx.fillStyle=mix(P.plaster,P.paper,0.35);ctx.fillRe
 
 function build(){
   for(const v of ['side','back','front']){const k=v[0].toUpperCase()+v.slice(1);TX['leg'+k]=T(126,250,drawLeg(v),{border:5});TX['coat'+k]=T(320,470,drawCoat(v));}
+  // the side coat in two pieces at the waist seam (y 300), for bending (HANDS): the skirt hangs from the waist and
+  // only partly follows the body's lean. Same drawing and seed as coatSide; the skirt starts higher so no gap opens.
+  {const sd=TEXS.find(e=>e.t===TX.coatSide).seed;const part=(y0,y1)=>(ctx,W,H)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,W,y1-y0);ctx.clip();drawCoat('side')(ctx,W,H);ctx.restore();};// cut only trims the margin: clip the drawing too
+  TX.coatTop=T(320,470,part(0,306),{seed:sd,cut:{b:306}});TX.coatSkirt=T(320,470,part(262,470),{seed:sd,cut:{t:262}});}
   TX.headS=T(260,260,drawSoftFace,{seed:101+7919*70});TX.headF=T(260,260,drawHead('front'),{cut:{b:214}});TX.headB=T(260,260,drawHead('back'),{cut:{b:214}});TX.hat=T(190,220,drawHat);
-  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});TX.handLantern=T(120,176,drawHandLantern,{border:4});
+  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});TX.handLantern=T(120,176,drawHandLantern,{border:4});TX.hatStand=T(200,560,drawHatStand,{border:4});TX.wallHook=T(60,80,drawWallHook,{border:3});TX.cellarPost=T(80,720,drawCellarPost,{border:4});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
   Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(r.cellar?1600:1000,r.cellar?1040:650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
@@ -1798,7 +1824,7 @@ function build(){
   for(const t of THINGS.filter(t=>t.kind==='shelf')){put(TX.shelves[t.shelf],110,150,560,t.at[0],0,-4.45,t);solid(t.at[0],-4.5,1.36,0.45);}
   put(TX.sortTable,110,180,200,136.8,0,1.6);solid(136.8,1.6,1.6,0.35);
   /* the archivist */
-  buildRig();
+  buildRig();buildHands();
   /* moths and motes */
   W.moths=[];for(let i=0;i<6;i++){const m=S(TX.moth,300,60,45);scene.add(m);W.moths.push(m);}
   const N=380,pos=new Float32Array(N*3);W.motes={N,seed:[]};R=mulberry(5);for(let i=0;i<N;i++)W.motes.seed.push([rr(-20,20),rr(0,6.5),rr(-5,5),rr(0,TAU),rr(0.3,1)]);
@@ -1909,7 +1935,7 @@ function buildRig(){const ppu=RIG_PPU;
   RIG.legF=S(TX.legSide,ppu,52,12);RIG.legN=S(TX.legSide,ppu,52,12);RIG.hip.add(RIG.legF);RIG.hip.add(RIG.legN);RIG.torso=new THREE.Group();RIG.hip.add(RIG.torso);
   RIG.sideLeft=makeSideLeg(thigh,shin,boot);RIG.sideRight=makeSideLeg(thigh,shin,boot);RIG.hip.add(RIG.sideLeft,RIG.sideRight);
   RIG.lining=S(T(320,470,drawLining,{seed:101+7919*71}),ppu,150,300);RIG.lining.position.z=-0.065;RIG.torso.add(RIG.lining);
-  RIG.coat=S(TX.coatSide,ppu,150,300);RIG.torso.add(RIG.coat);RIG.neck=new THREE.Group();RIG.torso.add(RIG.neck);RIG.head=S(TX.headS,ppu,110,250);RIG.neck.add(RIG.head);
+  RIG.coat=S(TX.coatSide,ppu,150,300);RIG.torso.add(RIG.coat);RIG.skirt=S(TX.coatSkirt,ppu,150,300);RIG.skirt.position.z=-0.003;RIG.hip.add(RIG.skirt);RIG.neck=new THREE.Group();RIG.torso.add(RIG.neck);RIG.head=S(TX.headS,ppu,110,250);RIG.neck.add(RIG.head);
   const throat=T(260,260,drawNeck([[101,254],[102,182],[131,181],[132,254]]),{border:0});
   RIG.throat=S(throat,ppu,110,250);RIG.throat.position.z=-0.012;RIG.neck.add(RIG.throat);
   RIG.farBrim=S(T(230,110,drawFarBrim,{border:4,seed:101+7919*71}),ppu,110,250);RIG.farBrim.position.z=-0.008;RIG.neck.add(RIG.farBrim);
@@ -1925,12 +1951,12 @@ function buildRig(){const ppu=RIG_PPU;
 function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
   const side=m==='side', leftNear=facing<0;
   const L={side:TX.legSide,back:TX.legBack,front:TX.legFront}[m];RIG.legN.mat.map=L;RIG.legF.mat.map=L;
-  RIG.coat.mat.map={side:TX.coatSide,back:TX.coatBack,front:TX.coatFront}[m];RIG.head.mat.map={side:TX.headS,back:TX.headB,front:TX.headF}[m];
+  RIG.coat.mat.map={side:TX.coatTop,back:TX.coatBack,front:TX.coatFront}[m];RIG.skirt.visible=side;RIG.head.mat.map={side:TX.headS,back:TX.headB,front:TX.headF}[m];
   RIG.legN.visible=RIG.legF.visible=!side;RIG.sideLeft.visible=RIG.sideRight.visible=side;
-  RIG.lining.visible=RIG.farBrim.visible=RIG.throat.visible=side;
-  RIG.coat.scale.x=side?1.09:1;RIG.head.position.z=side?0.012:0;
-  RIG.hat.position.set(side?10/RIG_PPU:0,side?166/RIG_PPU:0.855,side?0.022:0.004);
-  RIG.caseH.scale.x=side?facing:1;RIG.scarf.visible=m!=='front';
+  RIG.lining.visible=RIG.throat.visible=side;RIG.farBrim.visible=side&&(!ITEMS.hat||ITEMS.hat.head);
+  RIG.coat.scale.x=side?1.09:1;RIG.skirt.scale.x=1.09;RIG.head.position.z=side?0.012:0;
+  RIG.hatHome=new THREE.Vector3(side?10/RIG_PPU:0,side?166/RIG_PPU:0.855,side?0.022:0.004);if(!ITEMS.hat||(ITEMS.hat.head&&ITEMS.hat.k>=1))RIG.hat.position.copy(RIG.hatHome);
+  RIG.scarf.visible=m!=='front';
   for(const a of [RIG.armN,RIG.armF])a.up.mat.map=m==='front'?TX.upperArmPlain:TX.upperArm;
   if(side){
     // armN holds the case in the anatomical left hand in every view.
@@ -1944,7 +1970,7 @@ function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
   const farArm=leftNear?RIG.armF:RIG.armN;
   for(const arm of [RIG.armN,RIG.armF])for(const part of [arm.up,arm.fa])part.mat.color.setScalar(side&&arm===farArm?0.7:1);
   for(const leg of [RIG.sideLeft,RIG.sideRight])for(const part of [leg.thigh,leg.shin,leg.boot])part.mat.color.setScalar(leg===(leftNear?RIG.sideLeft:RIG.sideRight)?1:0.73);
-  RIG.caseH.mat.color.setScalar(side&&!leftNear?0.7:1);RIG.legF.mat.color.setScalar(0.95);
+  RIG.legF.mat.color.setScalar(0.95);
 }
 
 /* ---------- player ---------- */
@@ -1999,6 +2025,8 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||d
   if(CUT.on)return;
   if(cardOpen){if(k==='escape'||k==='e'||k==='enter'||k===' '){e.preventDefault();closeCard();}return;}
   if(k==='n'){e.preventDefault();openNotebook();return;}
+  if(k==='q'&&!e.repeat){e.preventDefault();putDown();return;}
+  if(k==='h'&&!e.repeat){e.preventDefault();hatKey();return;}
   if(k==='shift'){keys.shift=true;return;}
   if(direction){keys[k]=true;ME.target=[];ME.pending=null;e.preventDefault();}
   if(!e.repeat&&(k==='e'||k==='enter'||k===' ')&&near&&document.activeElement&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('.cat'))return;e.preventDefault();interact(near);}});
@@ -2053,7 +2081,9 @@ function renderObj(){
 const CAM0={h:4.8,back:10.6,look:2.3,ahead:1.9,m:3.8},CAMV=()=>roomAt(ME.x).cam||AREA.cam||CAM0;
 const camX=x=>clamp(x,AREA.x0+CAMV().m,AREA.x1-CAMV().m);
 function snapCamera(){const c=CAMV();camPos.set(camX(ME.x),c.h,ME.z+c.back);camLook.set(camX(ME.x),c.look,ME.z-c.ahead);}
-function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pending=null;
+function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pending=null;GRAB=null;
+  // the lantern stays in the basement: carried up the stairs, it goes back on its hook
+  if(!TITLE.on&&id!=='basement'&&ITEMS.lantern?.hand){toWorld(ITEMS.lantern,'basement',PLACES.lanternhook.pos,'lanternhook');saveItems();}
   for(const [areaId,set] of Object.entries(W.outdoorSets))set.visible=areaId===id;
   applyTime();renderObj();}
 const FADE={on:false};
@@ -2718,7 +2748,7 @@ function placeStores(){const B=window.BasementLayouts;if(!B||!TX.bprops)return;
    The gas jets at the stacks and the stairs light their rooms; the two in the stores are turned low; the Archivist's
    lantern lights a few cells round him, so the far end of the maze stays in the dark. Additive glows are not patched
    (they are light themselves). Tuning: LIT.amb, LIT.lantern, the gas radii in litTick. */
-const LIT={max:8,amb:[0.1,0.11,0.19],lantern:{r:3.5,k:[1.2,1.0,0.72]},u:null,done:new WeakSet()};
+const LIT={max:8,amb:[0.055,0.06,0.115],lantern:{r:3.3,k:[1.2,1.0,0.72]},u:null,done:new WeakSet()};
 LIT.u={lmOn:{value:0},lmN:{value:0},lmPos:{value:Array.from({length:LIT.max},()=>new THREE.Vector4())},lmCol:{value:Array.from({length:LIT.max},()=>new THREE.Vector3())},lmAmb:{value:new THREE.Vector3(...LIT.amb)}};
 function litPatch(mat){if(!mat||!mat.isMeshBasicMaterial||LIT.done.has(mat)||mat.blending===THREE.AdditiveBlending)return;LIT.done.add(mat);
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,LIT.u);
@@ -2734,15 +2764,17 @@ function litTick(){const on=AREA.id==='basement'&&!TITLE.on;LIT.u.lmOn.value=on?
   const P_=LIT.u.lmPos.value,C_=LIT.u.lmCol.value;let n=0;
   const add=(x,y,z,r,c)=>{if(n>=LIT.max)return;P_[n].set(x,y,z,r);C_[n].set(...c);n++;};
   // the lantern, flickering a little
-  if(RIG.lamp.visible){RIG.root.updateMatrixWorld(true);RIG.lampFlame.getWorldPosition(litV);
+  const L=ITEMS.lantern;if(L&&(L.hand||L.area==='basement')){RIG.root.updateMatrixWorld(true);RIG.lamp.updateWorldMatrix(true,false);RIG.lampFlame.getWorldPosition(litV);
     const fk=1+0.035*Math.sin(TM*13.1)*Math.sin(TM*4.7)+0.02*Math.sin(TM*29);add(litV.x,litV.y,litV.z,LIT.lantern.r*fk,LIT.lantern.k.map(v=>v*fk));
     RIG.lampGlow.mat.opacity=0.45*fk;}
   // the gas: full at the stacks and the stairs, turned low in the stores
-  for(const x of AREA.gas){const low=x>110&&x<130;add(x,4.2,-4.4,low?3.2:8.5,low?[0.55,0.42,0.28]:[0.95,0.8,0.58]);}
+  for(const x of AREA.gas){const low=x>110&&x<130;add(x,4.2,-4.4,low?2.6:8.5,low?[0.4,0.3,0.2]:[0.95,0.8,0.58]);}
   LIT.u.lmN.value=n;}
 // Mr. Cobb says why things moved, the first time you come down to a new layout
 function cobbGreets(){if(!STORES.say||G.cobbSaid===STORES.id||busy())return;G.cobbSaid=STORES.id;say(STORES.say.map(text=>({who:'keeper',text})));}
 function storesTick(dt){if(AREA.id!=='basement')return;
+  // into the dark without the lantern: Mr. Cobb calls after you, once a day
+  if(ME.x>110&&ME.x<129.5&&ITEMS.lantern&&!ITEMS.lantern.hand&&G.lampSaid!==G.stage&&!busy()&&!GRAB){G.lampSaid=G.stage;say([{who:'keeper',text:'You’ll want the lantern! It’s on the post by the stairs. You won’t see a thing in there without it.'}]);}
   // tall things (racks, crates two high, the sheeted mount) go see-through while you're behind them
   for(const t of STORES.tall){const hide=ME.z<t.z-0.05&&t.z-ME.z<3.4&&ME.x>t.x0-0.6&&ME.x<t.x1+0.6;t.k+=((hide?0.32:1)-t.k)*Math.min(1,dt*8);if(t.mats)for(const m of t.mats)m.opacity=t.k;else t.sp.mat.opacity=t.k;}
   const st=window.STORY.stages[G.stage]||{};if(!st.fetch||STORES.id==='open'||busy())return;
@@ -2765,7 +2797,7 @@ function placeCast(live){if(!W.gage)return;const st=G.stage;
   at(W.nickelPatrons[1],st!=='comet'&&[614.35,-4.1],'carleton');
   W.nickelPatrons[1].g.rotation.z=0.08;
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
-  placeStores();
+  placeStores();applyItems();
   GRID=null;}
 // night or a foggy day: the stage says which. Outdoors, the sky, the moon, the fog and the gas lamps follow it.
 const isNight=()=>TITLE.on||(CUT.on&&!G.opening)||!!(window.STORY.stages[G.stage]||{}).night;
@@ -2930,8 +2962,11 @@ function questMarker(){const m=ui.marker;if(!m)return;const q=busy()?null:questG
   v3.set(q.at[0],q.labelY+0.25,q.at[1]-0.8);v3.project(camera);const W_=vp.clientWidth,H_=vp.clientHeight;let x=(v3.x*0.5+0.5)*W_,y=(-v3.y*0.5+0.5)*H_;
   if(v3.z>1||x<24||x>W_-24){const right=v3.z>1?q.at[0]>ME.x:x>W_/2;return m.at(right?W_-18:18,clamp(y,120,H_-120),right?'right':'left');}
   m.at(x,clamp(y,110,H_-20),'down');}
-function interact(x){if(!x||busy())return;
+function interact(x){if(!x||GRAB||busy())return;
   if(x.kind==='door')return useDoor(x.door);
+  if(x.kind==='grabgo')return x.go();
+  if(x.kind==='item')return takeItem(ITEMS[x.item]);
+  if(x.kind==='place')return usePlace(PLACES[x.place]);
   if(x.kind==='desk')return useDesk();
   if(x.kind==='shelf')return useShelf(x.shelf);
   if(x.kind==='books')return useBooks();
@@ -2952,7 +2987,7 @@ vp.addEventListener('pointerup',e=>{if(!drag.on)return;drag.on=false;if(drag.mov
   const r=vp.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
   const hits=ray.intersectObjects(PICK,false);for(const h of hits){const uv=h.uv,tx=h.object.material.map,img=tx.image;const px=Math.floor(uv.x*img.width),py=Math.floor((1-uv.y)*img.height);
     try{if(img.getContext('2d').getImageData(px,py,1,1).data[3]<40)continue;}catch(err){}
-    const ex=h.object.userData.ex;routeTo(ex.at[0],ex.at[1]);ME.pending=ex;return;}
+    const ex=h.object.userData.ex;if(ex.off||GRAB)continue;routeTo(ex.at[0],ex.at[1]);ME.pending=ex;return;}
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();if(ray.ray.intersectPlane(pl,pt)){routeTo(clamp(pt.x,AREA.x0+0.5,AREA.x1-0.5),clamp(pt.z,-4.4,4.5));ME.pending=null;}});
 vp.addEventListener('pointercancel',()=>{drag.on=false;});
 
@@ -2976,10 +3011,10 @@ function cornerHelp(ix,iz,sp){const d=ix||iz,at=(a,b)=>ix?[a,b]:[b,a];// (along,
 /* ---------- frame ---------- */
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
-  TM+=dt;harrowTick(dt);patronsTick(dt);storesTick(dt);
+  TM+=dt;harrowTick(dt);patronsTick(dt);storesTick(dt);grabTick(dt);handsTick(dt);
   let ix=0,iz=0,manual=false;
   // in the opening you can't steer, but you still walk where the scene sends you (ME.target)
-  if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
+  if(!GRAB&&(!busy()||(CUT.on&&!DLG.open&&!FADE.on))){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
     if(!ix&&!iz&&ME.target.length){const[tx,tz]=ME.target[0];const dx=tx-ME.x,dz=tz-ME.z,d=Math.hypot(dx,dz);
       if(d<0.12){ME.target.shift();if(!ME.target.length&&ME.pending){const p=ME.pending;ME.pending=null;interact(p);}}else{ix=dx/d;iz=dz/d;}}}
   ME.pace=lerp(ME.pace,manual&&keys.shift?1:0,1-Math.exp(-12*dt));
@@ -3001,7 +3036,7 @@ function step(dt){
     MuseumAudio.play(floor+'_'+(stride%2*2+(Math.random()<0.5?0:1)),0.20,0.92+Math.random()*0.1);// left foot 0|1, right 2|3
   }
   ME.amp=lerp(ME.amp,moved>0.0005?1:0,1-Math.exp(-12*dt));
-  ME.idle=moved>0.0005?0:(ME.idle||0)+dt;if(ME.idle>2.6&&!cardOpen&&!CUT.lockView)faceFront();
+  ME.idle=moved>0.0005?0:(ME.idle||0)+dt;if(ME.idle>2.6&&!cardOpen&&!CUT.lockView&&!GRAB)faceFront();
   if(ME.flip){ME.flip.u+=dt/0.18;if(ME.flip.u>=1){ME.view=ME.flip.to;ME.flip=null;}}
   // nearest exhibit
   near=null;let best=2.0;for(const e of EXHIBITS.concat(THINGS)){if(e.area!==AREA.id||e.off)continue;const d=interactionDistance(e);if(d<best){best=d;near=e;}}
@@ -3013,45 +3048,204 @@ function pose(){
   if(ME.flip){const u=ME.flip.u;view=u<0.5?ME.flip.from:ME.flip.to;rot=base(view)+(u<0.5?u:u-1)*Math.PI;}
   const {mode,facing}=view,side=mode==='side';
   if(mode!==RIG.mode||facing!==RIG.facing)setBodyMode(mode,facing);
+  const spec=ME.gait,bend=grabBody();// a reach can crouch (bend.c, rig units the hips drop) and lean (bend.b, radians)
   if(side){
-    const spec=ME.gait,ground=203+spec.rise*Math.cos(ph*2)*a;
-    const leftX=facing<0?4:-7,rightX=facing<0?-7:4;
+    const ground=203+spec.rise*Math.cos(ph*2)*a-bend.c*RIG_PPU,cn=bend.c/ARM.crouchMax;
+    // crouching, one foot steps forward and the other back, so the knees fold like a real squat
+    const leftX=(facing<0?4:-7)+26*cn,rightX=(facing<0?-7:4)-14*cn;
     poseSideLeg(RIG.sideLeft,leftX,MOTION.footPose(phase,spec,ground,a,leftX));
     poseSideLeg(RIG.sideRight,rightX,MOTION.footPose(phase+0.5,spec,ground,a,rightX));
     RIG.hip.position.y=ground/RIG_PPU;
-    s.lean=spec.lean*a;s.scarf+=-0.16*sw-0.12*a;
-    s.n1=0.05-0.072*sw;s.n2=lerp(0.06,0.09+spec.lean,a);
-    s.f1=spec.armSwing*sw-0.06;s.f2=lerp(0.32,spec.elbow,a)+0.23*Math.max(0,sw);
+    s.lean=spec.lean*a+bend.b;s.scarf+=-0.16*sw-0.12*a;
   }else{
     RIG.hip.position.y=0.99;
     s.liftN=Math.max(0,Math.sin(ph))*0.12*a;s.liftF=Math.max(0,-Math.sin(ph))*0.12*a;s.waddle=Math.sin(ph)*0.035*a;s.y+=0.04*a*Math.abs(Math.cos(ph));
     // seen from the front or back, a swinging arm shows as a slight sway and a shortening as it comes toward us
-    s.n1=0.06+0.03*sw;s.f1=0.08-0.04*sw;s.n2=0.04;s.f2=0.14+0.08*Math.abs(sw);s.fsN=1-0.06*Math.max(0,-sw);s.fsF=1-0.12*Math.max(0,sw);
+    s.fsN=1-0.06*Math.max(0,-sw);s.fsF=1-0.12*Math.max(0,sw);
   }
   // seated on the train, the whole figure sinks behind the seat end (ME.sink) and rocks with the coach
   RIG.root.position.set(ME.x,s.y-(ME.sink||0),ME.z);RIG.root.rotation.y=rot;RIG.root.rotation.z=s.waddle+(CUT.train?Math.sin(TM*1.7)*0.012:0);
   RIG.root.visible=!CUT.hideMe&&!TITLE.on;RIG.shadow.visible=!CUT.hideMe&&!ME.sink&&!TITLE.on;
   // The yaw mirrors x. Reflect the local depth as well so the intended paper order survives the turn.
-  RIG.body.scale.set(0.82/Math.sqrt(s.sy),0.82*s.sy,side?0.82*facing:0.82);RIG.torso.rotation.z=-s.lean;
+  RIG.body.scale.set(0.82/Math.sqrt(s.sy),0.82*s.sy,side?0.82*facing:0.82);RIG.torso.rotation.z=-s.lean;RIG.skirt.rotation.z=-ARM.skirt*s.lean;
   if(!side){RIG.legN.position.y=s.liftN;RIG.legF.position.y=s.liftF;}
-  const o=RIG.out;
-  RIG.armN.rotation.z=side?s.n1:o.N*s.n1;RIG.armN.el.rotation.z=side?s.n2:-o.N*s.n2;RIG.armN.scale.y=s.fsN;
-  RIG.armF.rotation.z=side?s.f1:o.F*s.f1;RIG.armF.el.rotation.z=side?s.f2:-o.F*s.f2;RIG.armF.scale.y=s.fsF;
-  RIG.neck.rotation.z=s.head+s.lean*0.6;RIG.neck.rotation.y=0;
+  RIG.neck.rotation.z=s.head+s.lean*0.6-0.35*bend.b;RIG.neck.rotation.y=0;
   RIG.scarf.rotation.z=RIG.scarfBase+s.scarf;
-  RIG.caseH.rotation.z=s.lean-RIG.armN.rotation.z-RIG.armN.el.rotation.z+Math.sin(TM*2.1)*0.03;
-  // the lantern (in the basement): walking sideways, the arm goes straight out in front so the light leads the way;
-  // standing, or seen from the front or back, it hangs at the side, held a little clear of the coat. It always
-  // hangs plumb from the bail and swings a little with the step.
-  const lamp=AREA.id==='basement'&&!TITLE.on&&!CUT.hideMe;RIG.lamp.visible=lamp;
-  if(lamp!==!!RIG.lampOn){RIG.lampOn=lamp;RIG.armF.fa.mat.map=lamp?TX.forearmGrip:TX.forearm;}
-  if(lamp){const out=side?a:0;RIG.hold=lerp(RIG.hold,out,0.16);const h=RIG.hold;
-    const f1=side?lerp(0.2,1.5+s.lean+0.025*Math.sin(ph*2),h):0.36,f2=side?lerp(0.1,0.05,h):0;
-    RIG.armF.rotation.z=side?f1:o.F*f1;RIG.armF.el.rotation.z=side?f2:-o.F*f2;RIG.armF.scale.y=1;
-    RIG.lamp.rotation.z=s.lean-RIG.armF.rotation.z-RIG.armF.el.rotation.z-0.09*a*Math.sin(ph*2)+Math.sin(TM*1.9)*0.025;
-    RIG.lamp.position.z=side?0.004:0.03;}
+  // the arms: each hand's pose follows what it holds (HANDS), then a reach in progress (GRAB) takes one arm over
+  for(const h of ['L','R'])poseHand(h,side,facing,sw,ph,a,spec,s);
+  grabArm(s);
+  for(const h of ['L','R'])poseHeld(h,side,facing,ph,a,s);
   RIG.shadow.position.set(ME.x+0.05,0.015,ME.z+0.05);
 }
+/* ================= HANDS: picking things up, carrying them, putting them down (2026-12-04) =================
+   docs/HANDS.md. The Archivist has two hands (L holds the case, R is free) and his head (the hat). An ITEM is in a
+   hand, on his head, or set down in the world (on the floor, or at a PLACE: a hook, the hat stand). Every move is a
+   GRAB: walk to a stand point beside the thing, turn side-on to it, reach (the arm is a two-bone chain solved by
+   armIK; if the grip is out of reach the body crouches and leans first, chosen by solveReach), take or let go at the
+   middle of the move, and bring the arm back to its carry pose. Reaches are only done side-on: the paper arm can't
+   reach toward the camera.
+   The reach, in rig units (the figure is drawn at 220 px a unit and shown at 0.82): shoulder 1.97 above the floor
+   standing; upper arm 0.47 + forearm to the grip 0.45 = 0.92. Standing, the hand covers 1.1–2.85 (hip to hat
+   brim), in front to 0.9. Crouching (hips down up to 0.36) and leaning (up to 0.85 rad) bring it to about 0.4 above
+   the floor: low enough for a case handle or a lantern bail, not for a coin on the floor. A grip just out of reach
+   may stretch the paper arm up to 6%. */
+const ARM={L1:(112-8)/RIG_PPU,L2:(106-6)/RIG_PPU,crouchMax:0.36,bendMax:0.85,stretch:1.06,elbowMax:2.6,hipY:203/RIG_PPU,shY:1.05,ahead:0.62,wc:1,wb:0.7,wm:0.2,skirt:0.3,mix:2};
+ARM.reach=ARM.L1+ARM.L2;
+const HANDS={L:null,R:null},ITEMS={},PLACES={};let GRAB=null;
+const armOf=h=>h==='L'?RIG.armN:RIG.armF;
+const sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
+function buildHands(){
+  // where each thing is gripped (off, item units from its own origin), where the hand holds it (hold, in the forearm),
+  // how high the grip sits when it stands on the floor (floorH, world), and how it is carried
+  const item=(id,o)=>ITEMS[id]={id,hand:null,head:false,area:null,pos:null,place:null,k:1,from:new THREE.Vector3(),hk:0,...o};
+  item('case',{verb:'Pick up your case',g:RIG.caseH,off:[0,0],hold:[0,-(108-6)/RIG_PPU],z:-0.006,floorH:(162-16)/RIG_PPU*0.82,pref:'L',carry:'heavy',flip:true,labelY:1.4,mats:[RIG.caseH.mat],start:{hand:'L'}});
+  item('lantern',{verb:'Take the lantern',g:RIG.lamp,off:[0,0],hold:[0,-(106-6)/RIG_PPU],z:0.004,floorH:(166-10)/RIG_PPU*0.82,pref:'R',carry:'lantern',flip:true,labelY:2.7,mats:[],start:{place:'lanternhook'}});
+  item('hat',{verb:'Take your hat',g:RIG.hat,off:[60/RIG_PPU,6/RIG_PPU],hold:[0,-(104-6)/RIG_PPU],z:0.012,floorH:null,pref:'R',carry:'light',flip:false,labelY:2.9,mats:[RIG.hatS.mat],start:{head:true}});
+  // the lantern hook, on a timber post at the foot of the cellar stairs (the post holds up the joists)
+  const post=put(TX.cellarPost,110,40,700,138.4,0,-3.7);solid(138.4,-3.7,0.2,0.18);
+  put(TX.wallHook,RIG_PPU/0.82,38,61,138.4,1.95,-3.55);
+  PLACES.lanternhook={area:'basement',accepts:'lantern',verb:'Hang the lantern back on its hook',pos:[138.4,1.95,-3.5],labelY:2.7};
+  // the hat stand in your office, right of the window; the hat hangs on the left-hand top hook, the hook inside its crown
+  put(TX.hatStand,250,100,550,88.7,0,-4.1);solid(88.7,-4.1,0.16,0.16);// the pole; the feet are thin enough to stand among
+  PLACES.hatstand={area:'office',accepts:'hat',verb:'Hang your hat on the stand',pos:[88.7-68/250,(550-58)/250+0.15-194/RIG_PPU*0.82,-4.05],labelY:3.0};
+  for(const it of Object.values(ITEMS)){const t={id:'item-'+it.id,kind:'item',item:it.id,area:'',at:[0,0],labelY:it.labelY,verb:it.verb,off:true};THINGS.push(t);it.thing=t;
+    it.g.traverse(o=>{if(o.isMesh&&o.material.map!==TX.glow){o.userData.ex=t;PICK.push(o);}});}
+  for(const[id,p] of Object.entries(PLACES)){const t={id:'place-'+id,kind:'place',place:id,area:p.area,at:[p.pos[0],p.pos[2]+0.6],labelY:p.labelY,verb:p.verb,off:true};THINGS.push(t);p.thing=t;p.id=id;}}
+// the item's grip in the world, wherever it is
+function itemGrip(it){it.g.updateWorldMatrix(true,false);return it.g.localToWorld(new THREE.Vector3(it.off[0],it.off[1],0));}
+// the origin that puts an item's grip at a place, and that grip (for the reach), when set down facing f
+const worldScaleX=(it,f)=>it.flip||f>0?0.82:-0.82;
+function placeGrip(it,pos,f){return new THREE.Vector3(pos[0]+it.off[0]*worldScaleX(it,f),pos[1]+it.off[1]*0.82,pos[2]);}
+// instant moves (loading a save, starting a game)
+function toHand(it,h){if(it.hand)HANDS[it.hand]=null;armOf(h).el.add(it.g);HANDS[h]=it;Object.assign(it,{hand:h,head:false,area:null,pos:null,place:null,k:1});}
+function toHead(it){if(it.hand)HANDS[it.hand]=null;RIG.neck.add(it.g);Object.assign(it,{hand:null,head:true,area:null,pos:null,place:null,k:1});it.g.position.copy(RIG.hatHome);it.g.rotation.set(0,0,0);it.g.scale.set(1,1,1);for(const m of it.mats)m.color.setScalar(1);}
+function toWorld(it,area,pos,place,sx=0.82){if(it.hand)HANDS[it.hand]=null;scene.add(it.g);Object.assign(it,{hand:null,head:false,area,pos,place,k:1});
+  it.g.position.set(...pos);it.g.rotation.set(0,0,0);it.g.scale.set(sx,0.82,0.82);for(const m of it.mats)m.color.setScalar(1);}
+let itemsFor=null;
+function applyItems(){
+  if(itemsFor===G)return;
+  itemsFor=G;
+  HANDS.L=HANDS.R=null;
+  for(const it of Object.values(ITEMS))it.hand=null;
+  for(const it of Object.values(ITEMS)){
+    const st=G.items?.[it.id]||it.start;
+    const place=PLACES[st.place];
+    if((st.hand==='L'||st.hand==='R')&&!HANDS[st.hand])toHand(it,st.hand);
+    else if(st.head&&it.start.head)toHead(it);
+    else if(place?.accepts===it.id)toWorld(it,place.area,place.pos,place.id);
+    else if(!st.place&&it.floorH!=null&&Object.hasOwn(AREAS,st.area)&&st.pos)toWorld(it,st.area,st.pos,null);
+    else if(it.start.hand)toHand(it,it.start.hand);
+    else if(it.start.head)toHead(it);
+    else {const home=PLACES[it.start.place];toWorld(it,home.area,home.pos,home.id);}
+  }
+  RIG.farBrim.visible=RIG.mode==='side'&&ITEMS.hat.head;
+}
+function saveItems(){G.items=Object.fromEntries(Object.values(ITEMS).map(it=>[it.id,it.hand?{hand:it.hand}:it.head?{head:true}:{area:it.area,pos:it.pos.map(v=>+v.toFixed(3)),...(it.place?{place:it.place}:{})}]));persist();}
+const freeHand=it=>!HANDS[it.pref]?it.pref:!HANDS[it.pref==='L'?'R':'L']?(it.pref==='L'?'R':'L'):null;
+/* the reach: the cheapest crouch (c) and lean (b) that bring the grip comfortably inside the arm's reach */
+function solveReach(h,f,Tb){const near=f<0,sx=(h==='L')===near?0.11:-0.09;let best=null,closest=null;
+  for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){const c=ARM.crouchMax*i/12,b=ARM.bendMax*j/12,t=-b;
+    const S=[sx*Math.cos(t)-ARM.shY*Math.sin(t),ARM.hipY-c+sx*Math.sin(t)+ARM.shY*Math.cos(t)],d=Math.hypot(Tb[0]-S[0],Tb[1]-S[1]);
+    // knees and hips bend together: a deep lean with straight legs, or a squat with a bolt-upright back, both look wrong
+    const cost=ARM.wc*c+ARM.wb*b+ARM.wm*Math.abs(b-ARM.mix*c);
+    if(d<=ARM.reach*0.92&&Tb[0]-S[0]>-0.05&&(!best||cost<best.cost))best={c,b,cost};
+    if(!closest||d<closest.d)closest={c,b,d};}
+  return best||closest;}
+function shoulderB(arm,s){const t=-s.lean,hy=RIG.hip.position.y,sx=arm.position.x,sy=arm.position.y;return[sx*Math.cos(t)-sy*Math.sin(t),hy+sx*Math.sin(t)+sy*Math.cos(t)];}
+function handFK(arm,s){const[Sx,Sy]=shoulderB(arm,s),a1=-s.lean+arm.rotation.z,a2=a1+arm.el.rotation.z,k=arm.scale.y;return[Sx+k*(ARM.L1*Math.sin(a1)+ARM.L2*Math.sin(a2)),Sy-k*(ARM.L1*Math.cos(a1)+ARM.L2*Math.cos(a2))];}
+// two-bone IK in body space: the elbow bends only one way (forearm forward), like an elbow
+function armIK(arm,s,T){const[Sx,Sy]=shoulderB(arm,s),t=-s.lean,dx=T[0]-Sx,dy=T[1]-Sy;let d=Math.hypot(dx,dy);
+  const k=clamp(d/(ARM.reach*0.995),1,ARM.stretch),L1=ARM.L1*k,L2=ARM.L2*k;d=clamp(d,Math.abs(L1-L2)+0.05,(L1+L2)*0.999);
+  const al=Math.atan2(dx,-dy),be=Math.min(ARM.elbowMax,Math.PI-Math.acos(clamp((L1*L1+L2*L2-d*d)/(2*L1*L2),-1,1))),ga=Math.atan2(L2*Math.sin(be),L1+L2*Math.cos(be));
+  arm.rotation.z=al-ga-t;arm.el.rotation.z=be;arm.scale.y=k;}
+/* the move's timing: the body goes down a little before the arm and comes up after it; the hand closes at the middle */
+const grabArmW=t=>Math.min(sm(t/0.42),sm((1-t)/0.42)),grabBodyW=t=>Math.min(sm(t/0.36),sm((1-t)/0.5));
+function grabBody(){const a=GRAB;if(!a||a.phase!=='go')return{c:0,b:0};const e=grabBodyW(a.t);return{c:a.c*e,b:a.b*e};}
+function grabArm(s){const a=GRAB;if(!a||a.phase!=='go'||RIG.mode!=='side')return;const arm=armOf(a.hand),e=grabArmW(a.t);
+  const P0=handFK(arm,s),u=sm(e);armIK(arm,s,[lerp(P0[0],a.Tb[0],u),lerp(P0[1],a.Tb[1],u)+0.05*Math.sin(Math.PI*u)*(a.Tb[1]<P0[1]?0:1)]);}
+/* each hand's own pose, from what it holds: nothing (a free swing), the case (heavy: the arm hangs straight and barely
+   swings), the lantern (held out in front walking side-on, at the side otherwise), the hat (light: a small swing) */
+function poseHand(h,side,facing,sw,ph,a,spec,s){const it=HANDS[h],arm=armOf(h),o=h==='L'?RIG.out.N:RIG.out.F,sg=h==='L'?-1:1,kind=it?it.carry:'none';let r1,r2;
+  if(side){
+    if(kind==='heavy'){r1=0.05+0.072*sw*sg;r2=lerp(0.06,0.09+spec.lean,a);}
+    else if(kind==='lantern'){it.hk=lerp(it.hk,a,0.16);r1=lerp(0.2,1.5+s.lean+0.025*Math.sin(ph*2),it.hk);r2=lerp(0.1,0.05,it.hk);}
+    else if(kind==='light'){r1=0.5*spec.armSwing*sw*sg+0.04;r2=lerp(0.22,0.26,a);}
+    else{r1=spec.armSwing*sw*sg-0.06;r2=lerp(0.32,spec.elbow,a)+0.23*Math.max(0,sw*sg);}
+  }else{
+    if(kind==='heavy'){r1=0.06-0.03*sw*sg;r2=0.04;}else if(kind==='lantern'){it.hk=0;r1=0.36;r2=0;}
+    else{r1=0.08-0.04*sw*sg;r2=(kind==='light'?0.1:0.14)+0.08*Math.abs(sw);}}
+  arm.rotation.z=side?r1:o*r1;arm.el.rotation.z=side?r2:-o*r2;arm.scale.y=side?1:(h==='L'?s.fsN:s.fsF);
+  const map=it?TX.forearmGrip:TX.forearm;if(arm.fa.mat.map!==map){arm.fa.mat.map=map;}}
+// what a hand holds hangs plumb from the grip (and swings a little); in the far hand it is in shadow
+function poseHeld(h,side,facing,ph,a,s){const it=HANDS[h];if(!it)return;const arm=armOf(h),g=it.g;
+  const rz=s.lean-arm.rotation.z-arm.el.rotation.z+(it.carry==='lantern'?-0.09*a*Math.sin(ph*2)+Math.sin(TM*1.9)*0.025:Math.sin(TM*2.1)*0.03);
+  const sx=side&&it.flip?facing:1;g.rotation.set(0,0,rz);g.scale.set(sx,1/arm.scale.y,1);
+  const ox=it.off[0]*sx,oy=it.off[1],c=Math.cos(rz),sn=Math.sin(rz);
+  const tx=it.hold[0]-(ox*c-oy*sn),ty=it.hold[1]-(ox*sn+oy*c),tz=it.carry==='lantern'&&!side?0.03:it.z;
+  const u=sm(it.k);g.position.set(lerp(it.from.x,tx,u),lerp(it.from.y,ty,u),lerp(it.from.z,tz,u));
+  const far=side&&arm===(facing<0?RIG.armF:RIG.armN);for(const m of it.mats)m.color.setScalar(far?0.7:1);}
+/* starting a move */
+function approach(T,f,go){// walk to a stand point beside the grip, then go(f)
+  if(Math.abs(T.x-ME.x)<0.25&&Math.abs(T.z-ME.z)<0.35)return go(f);// close enough already: just turn and reach
+  let sx,sz,ok=false;
+  for(const dz of [0,0.25,0.5]){for(const ah of [ARM.ahead,ARM.ahead+0.15,ARM.ahead+0.3]){for(const ff of [f,-f]){sx=T.x-ff*ah;sz=T.z+dz;if(!blocked(sx,sz)){f=ff;ok=true;break;}}if(ok)break;}if(ok)break;}
+  if(!ok)return;if(Math.hypot(sx-ME.x,sz-ME.z)<0.15)return go(f);
+  routeTo(sx,sz);
+  const end=ME.target.at(-1);
+  if(end&&Math.hypot(end[0]-sx,end[1]-sz)>0.05&&lineFree(end[0],end[1],sx,sz,0))ME.target.push([sx,sz]);
+  ME.pending=ME.target.length?{kind:'grabgo',at:[sx,sz],go:()=>{
+    if(Math.hypot(sx-ME.x,sz-ME.z)<0.25)go(f);
+  }}:null;}
+function startGrab(a){if(GRAB||busy())return;GRAB={phase:'turn',t:0,...a};ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
+// body-space target for the hat on the head (side-on, standing): hip + neck + the hat's seat + the grip on the brim
+const hatHeadTb=it=>[0.05+10/RIG_PPU+it.off[0],ARM.hipY+1.17+166/RIG_PPU+it.off[1]];
+function takeItem(it){if(GRAB||it.hand||it.head)return;const h=freeHand(it);if(!h)return;const T=itemGrip(it);
+  approach(T,T.x>=ME.x?1:-1,f=>startGrab({kind:'take',it,hand:h,f,target:()=>itemGrip(it)}));}
+function putItem(it,area,pos,place){const h=it.hand;if(!h||GRAB)return;
+  const f0=pos[0]>=ME.x?1:-1,T=placeGrip(it,pos,f0);
+  approach(T,f0,f=>startGrab({kind:'put',it,hand:h,f,area,pos,place,target:()=>placeGrip(it,pos,f)}));}
+function hatOff(then){const it=ITEMS.hat;if(GRAB||!it.head)return false;const h=freeHand(it);if(!h)return false;
+  startGrab({kind:'hatoff',it,hand:h,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),Tb:hatHeadTb(it),then});return true;}
+function hatOn(){const it=ITEMS.hat;if(GRAB||!it.hand)return;startGrab({kind:'haton',it,hand:it.hand,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),Tb:hatHeadTb(it)});}
+function usePlace(p){const it=ITEMS[p.accepts];if(GRAB||(it.area&&!it.hand&&!it.head))return;
+  if(it.head)return hatOff(()=>usePlace(p));putItem(it,p.area,p.pos,p.id);}
+// Q: put down what's in your hand on the floor in front of you (the free-standing things only)
+function putDown(){if(GRAB||busy())return;const it=[HANDS.R,HANDS.L].find(i=>i&&i.floorH!=null);if(!it)return;
+  const f0=ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),box=(x,z)=>x<AREA.x0+0.3||x>AREA.x1-0.3||z<-4.7||z>4.5||BOXES.some(b=>Math.abs(x-b.x)<b.hx+0.25&&Math.abs(z-b.z)<b.hz+0.15);
+  for(const f of [f0,-f0]){const x=ME.x+f*ARM.ahead,z=ME.z+0.04;if(box(x,z))continue;
+    return startGrab({kind:'put',it,hand:it.hand,f,area:AREA.id,pos:[x,it.floorH,z],place:null,target:()=>placeGrip(it,[x,it.floorH,z],f)});}}
+// H: take your hat off, or put it back on
+function hatKey(){if(GRAB||busy())return;if(ITEMS.hat.head)hatOff();else if(ITEMS.hat.hand)hatOn();}
+/* the move, each frame (from step): turn side-on, then reach; at the middle the hand closes (or opens) */
+function grabTick(dt){const a=GRAB;if(!a)return;ME.idle=0;
+  if(a.phase==='turn'){if(!ME.flip&&(ME.view.mode!=='side'||ME.view.facing!==a.f))ME.flip={from:ME.view,to:{mode:'side',facing:a.f},u:0};
+    if(ME.flip||ME.view.mode!=='side'||ME.view.facing!==a.f)return;
+    if(!a.Tb){const T=a.target();a.Tb=[(T.x-ME.x)*a.f/0.82,T.y/0.82];}
+    Object.assign(a,solveReach(a.hand,a.f,a.Tb));a.dur=0.95+0.75*a.c/ARM.crouchMax;a.phase='go';a.t=0;return;}
+  a.t+=dt/a.dur;
+  if(a.t>=0.5&&!a.did){a.did=true;const it=a.it,arm=armOf(a.hand);
+    if(a.kind==='take'||a.kind==='hatoff'){RIG.root.updateMatrixWorld(true);arm.el.attach(it.g);it.from.copy(it.g.position);it.k=0;HANDS[a.hand]=it;Object.assign(it,{hand:a.hand,head:false,area:null,pos:null,place:null});
+      if(a.kind==='hatoff')RIG.farBrim.visible=false;MuseumAudio.play('whoosh',0.08,1.6);}
+    else if(a.kind==='put'){const wp=new THREE.Vector3();it.g.getWorldPosition(wp);HANDS[a.hand]=null;scene.add(it.g);it.g.rotation.set(0,0,0);it.g.scale.set(worldScaleX(it,a.f),0.82,0.82);
+      it.g.position.copy(wp);it.from.copy(wp);it.k=0;Object.assign(it,{hand:null,head:false,area:a.area,pos:a.pos,place:a.place});for(const m of it.mats)m.color.setScalar(1);}
+    else if(a.kind==='haton'){RIG.root.updateMatrixWorld(true);HANDS[a.hand]=null;RIG.neck.attach(it.g);it.g.rotation.set(0,0,0);it.g.scale.set(1,1,1);it.from.copy(it.g.position);it.k=0;
+      Object.assign(it,{hand:null,head:true});RIG.farBrim.visible=RIG.mode==='side';for(const m of it.mats)m.color.setScalar(1);}
+    saveItems();}
+  if(a.t>=1){GRAB=null;a.then&&a.then();}}
+// things set down settle into place; the prompts follow where things are
+function handsTick(dt){
+  for(const it of Object.values(ITEMS)){
+    if(it.k<1){
+      it.k=Math.min(1,it.k+dt/0.16);
+      if(!it.hand){const target=it.head?RIG.hatHome:new THREE.Vector3(...it.pos);it.g.position.lerpVectors(it.from,target,sm(it.k));}
+    }
+    const t=it.thing,free=!!freeHand(it);t.off=it.hand||it.head||it.area!==AREA.id;
+    if(!t.off){t.area=it.area;t.at=[it.pos[0],it.pos[2]+0.5];t.verb=free?it.verb:'Your hands are full (Q puts a thing down)';}}
+  for(const p of Object.values(PLACES)){const it=ITEMS[p.accepts],t=p.thing;
+    t.off=p.area!==AREA.id||!(it.hand||it.head)||Object.values(ITEMS).some(i=>i.place===p.id&&!i.hand&&!i.head);
+    if(!t.off&&it.head&&!freeHand(it))t.verb='Your hands are full (Q puts a thing down)';else t.verb=p.verb;}
+  // the lantern lights the basement only; carried up the stairs, it goes back on its hook
+  RIG.lamp.visible=!TITLE.on;}
 function world(){
   // the attendant writes until the Archivist comes close, then looks up and follows them with her eyes
   const ax=ME.x+5,dP=Math.hypot(ax,ME.z+2.2),lk=W.attLook=lerp(W.attLook||0,dP<4.5?1:0,0.06),wr=1-lk;
@@ -3203,7 +3397,7 @@ function loadSaveFile(slot,entry,raw){
     G=entry.game;activeSlot=slot;activeRaw=raw;saveError='';
     seen.clear();renderCat();
     const [area,x,z]=START[G.stage]||(G.stage==='arrive'?['street',183.5,-3.4]:['museum',-6.8,2.6]);
-    enterArea(area);Object.assign(ME,{x,z,view:{mode:G.stage==='arrive'?'side':'front',facing:1},flip:null,dist:0,amp:0,pace:0,stride:0,gait:MOTION.walk});
+    applyItems();enterArea(area);Object.assign(ME,{x,z,view:{mode:G.stage==='arrive'?'side':'front',facing:1},flip:null,dist:0,amp:0,pace:0,stride:0,gait:MOTION.walk});
     placeHarrow();placeCast();applyTime();renderObj();snapCamera();
   }
   startPlay();
@@ -3387,7 +3581,7 @@ async function boot(){
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk,patrons:W.patrons}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
-    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
+    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,rig:RIG,arm:ARM,hands:HANDS,items:ITEMS,places:PLACES,grab:()=>GRAB,take:id=>takeItem(ITEMS[id]),place:id=>usePlace(PLACES[id]),putDown:()=>putDown(),hat:()=>hatKey(),give:(id,h)=>{const it=ITEMS[id];if(id==="hat"&&!h)toHead(it);else toHand(it,h||it.pref);saveItems();},say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)
   requestAnimationFrame(frame);

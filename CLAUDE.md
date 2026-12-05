@@ -572,6 +572,25 @@ Read `README.md` first. This file is for agents working in the repo.
   option): try the dark with a class first. Verified in the preview with `frame()` shots both ways and front, the
   maze, the stacks and the galleries unchanged; no console errors. Not seen on a lab PC (one extra loop per pixel).
 
+- **Darker (2026-12-04, later; the user)**: `LIT.amb` 0.055/0.06/0.115, lantern r 3.3, the stores jets r 2.6.
+
+## Hands: picking up and putting down (2026-12-04, late)
+
+- **The user** asked for a system: he grabs, picks up and places things (case, hat on a hanger, the lantern; later
+  papers or a box off the desk), with a defined reach and bending down for the floor; "I want this to look good".
+  **Read `docs/HANDS.md`** (the reach table, the solver, timing, the items and places, test hooks).
+- Code: world.js **HANDS** (before `world()`): `ITEMS`, `PLACES`, `HANDS`, `GRAB`; `poseHand`/`poseHeld`/`grabArm`
+  are called from `pose()`, `grabTick`/`handsTick` from `step()`. The lantern is no longer automatic: it hangs on a
+  timber post at the foot of the stairs (E takes it; it returns to the hook if carried upstairs). The hat stand
+  (a bentwood one) is in your office at x 88.7. Keys **Q** (put down) and **H** (hat); the key hint says so.
+- The side coat is two pieces now (`TX.coatTop`, `TX.coatSkirt` at the waist seam) so the body can bend. **Trap:**
+  `T()`'s `cut` only trims the paper margin; clip the drawing too.
+- Saves carry `items` (`saves.js`, lenient).
+- Verified 2026-12-04 in the preview: every grab (lantern on/off the hook, case and lantern to the floor and back,
+  hat off/on, hat to the stand and back) by `tick()` frame shots, and E/Q/H with real key events in the real frame
+  loop (rAF shim); Mr. Cobb's lantern line; no console errors. Not seen on a lab PC or by a student.
+- **Next, the user's idea**: take the coat off (it folds in half lengthwise, drapes over his arm, the shirt shows).
+
 ## Patrons: people bring the questions (2026-12-04)
 
 - **The new loop** (user, 2026-12-04; plan and status in `docs/PATRONS.md`): a patron asks → pull the box → the desk,

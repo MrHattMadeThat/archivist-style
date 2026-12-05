@@ -47,6 +47,8 @@ Choose one of three files on the start menu. Each file autosaves its own story a
 ## Controls (interior)
 
 - WASD or arrow keys to walk, E (or Enter/Space) to examine
+- E picks up the case or lantern, takes the hat from its stand, or hangs an item on its hook
+- Q sets the case or lantern on the floor. H takes off your hat or puts it back on
 - Hold Shift while moving with the keyboard to speed-walk
 - Tap or click the floor to walk there; tap an exhibit to walk to it and examine it
 - Drag to peek around the room

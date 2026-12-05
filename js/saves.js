@@ -47,7 +47,16 @@ window.ArchivistSaves = (() => {
       throw new Error('This save file has progress the game can’t read.');
 
     // a save moved on past a visit that is gone holds no boxes for it
-    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper };
+    // where the Archivist's things are (the HANDS system in world.js): in a hand, on his head, or set down somewhere.
+    // Lenient: anything unreadable is dropped and that thing goes back to where it starts.
+    const items = {};
+    if (record(game.items)) for (const [id, at] of Object.entries(game.items)) {
+      if (!/^[\w-]+$/.test(id) || !record(at)) continue;
+      if (at.hand === 'L' || at.hand === 'R' || at.head === true) items[id] = at.head ? { head: true } : { hand: at.hand };
+      else if (typeof at.area === 'string' && Array.isArray(at.pos) && at.pos.length === 3 && at.pos.every(Number.isFinite))
+        items[id] = { area: at.area, pos: at.pos, ...(typeof at.place === 'string' ? { place: at.place } : {}) };
+    }
+    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper, items };
   }
 
   // 2026-12-04 (docs/PATRONS.md): Champlain's cider stamp moved out of case 1 into Tom's visit (p1). In a save made
