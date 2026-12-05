@@ -65,20 +65,41 @@ itself (`flip`) so LOST reads both ways; the hat mirrors with the body, as it do
 |---|---|---|---|
 | case | left hand | the floor (Q) | E picks it up again |
 | lantern | on its hook (a timber post at the foot of the cellar stairs, x 138.4) | either hand, the floor, the hook | lights the basement wherever it is (LIT); carried upstairs it goes back on its hook; Mr. Cobb calls out once a day if you go into the stores without it |
-| hat | head | either hand (H), the hat stand in your office (x 88.7, left hook) | H takes it off / puts it on; E at the stand hangs it (taking it off first) |
+| coat | worn | over either forearm (C), the hat stand's right hook | C takes it off or puts it on (see "The coat" below); tapping the stand's right hook while wearing it takes it off and hangs it |
+| hat | head | either hand (H), the hat stand in your office (x 88.7, left hook) | E hangs it by the brim. The palm holds the outer brim while the brass end of the hook crosses in front of it. |
 
-Keys: **E** take or hang, **Q** put down (right hand first), **H** hat. Tapping a thing that's set down walks to it
+Keys: **E** take or hang, **Q** put down (right hand first), **H** hat, **C** coat. Tapping a thing that's set down walks to it
 and takes it. "Your hands are full (Q puts a thing down)" shows when neither hand is free.
 
 Test hooks: `museum.take(id)`, `museum.place(placeId)`, `museum.putDown()`, `museum.hat()`, `museum.give(id, hand)`,
 `museum.grab()`, `museum.items`, `museum.hands`, `museum.arm`, `museum.rig`.
 
-## Next
+## The coat (built 2026-12-04, the user's idea)
 
-- **The coat off** (the user's idea, 2026-12-04): the coat folds in half down its length, then drapes (folds across)
-  over his forearm, and shows the shirt and waistcoat underneath. It needs: the body under the coat drawn (shirt,
-  waistcoat, braces, trouser top) for side, front and back; a fold animation (the coat pieces scale to 0 width about
-  the spine line, then a folded coat sprite bends over the forearm as a held item); the coat as an item for the hat
-  stand's other hook.
+"His body texture literally folds in half along the y, then drapes (folds across the x) across his arm revealing the
+shirt beneath." Code: world.js, `COAT` and the coat section after `hatKey`.
+
+- **Under the coat**: `drawVest(view)` (side, front, back) draws a white shirt with a stand collar, a tan tweed
+  waistcoat (welt pockets, five buttons, a watch chain; the back is dark satin with a half-belt and buckle) and the
+  top of the trousers, on the coat's canvas and anchor, so it swaps in place (`TX.vest*`). The arms have shirt
+  sleeves with black sleeve garters (`drawShirtUpper`, `drawShirtFore`). `setBodyMode` picks coat or vest from
+  `COAT.on`; the skirt and lining show only with the coat on. The scarf stays on.
+- **The coat as a thing**: the side coat drawing cut into four quarters at two fold lines (`COAT.FX` 136, `COAT.FY` 228
+  on the drawing): `TX.cqUL/UR/LL/LR`, no paper margin along the cuts (`T()`'s `cut` now takes `l` and `r` too).
+  `buildCoatItem` hinges them: the right half turns about the vertical line (`u`), the top half about the horizontal
+  one (`v`), both toward the camera so nothing passes through the body. A quarter seen from behind (the inside) is
+  drawn 80% as bright. `setFold(g,u,v)` runs every frame from `pose`.
+- **The move** (`coatArm`, 2.8 s, side-on, needs one free hand): the shrug (0–0.2: both arms go back, the coat's
+  sleeves slide down off the hands as overlays `slU`/`slF`, the coat lifts back off the shoulders); the hand comes up
+  and holds it by the collar (0.18–0.42); it folds in half down its length (0.42–0.62); the hand comes down to the
+  carry pose and the top half folds over the forearm (0.62–0.92). At the end it is attached to the forearm like any
+  held thing. **C again plays the same move backwards** to put it on.
+- **Carried** (`carry:'drape'`): side-on the forearm is level in front (`COAT.r1`/`r2`), the fold sits on it
+  `COAT.hold` down from the elbow; from the front the forearm crosses the waist (`fr1`/`fr2`). In the far hand it hangs
+  behind the body, as a real coat would.
+- **Saved** as `{worn:true}`, a hand, or the stand's hook (`PLACES.coathook`, over the top curl of the right hook).
+  It can't go on the floor. Test hooks: `museum.coat()`, `museum.coatCfg`.
+
+## Next
 - Papers and boxes off the desk; the boxes from the stacks carried in his arms (two-handed: both hands on one item).
 - Reaching from the front (toward the camera) would need a foreshortened arm drawing; not planned.

@@ -589,7 +589,13 @@ Read `README.md` first. This file is for agents working in the repo.
 - Verified 2026-12-04 in the preview: every grab (lantern on/off the hook, case and lantern to the floor and back,
   hat off/on, hat to the stand and back) by `tick()` frame shots, and E/Q/H with real key events in the real frame
   loop (rAF shim); Mr. Cobb's lantern line; no console errors. Not seen on a lab PC or by a student.
-- **Next, the user's idea**: take the coat off (it folds in half lengthwise, drapes over his arm, the shirt shows).
+- **The coat comes off (built 2026-12-04, the user's idea)**: **C** takes it off: it folds in half lengthwise, then over
+  his forearm, and shows a shirt with sleeve garters and a tan tweed waistcoat (`drawVest`, `drawShirtUpper/Fore`).
+  C again puts it back on (the same move backwards). It hangs over the hat stand's right hook. Details and the
+  timing in `docs/HANDS.md` "The coat". Verified in the preview with `tick()` frame shots, both facings and the front
+  view, the stand and back, a reload, and a real C key press in the real frame loop; no console errors.
+- **The desk prompt (fixed 2026-12-04)**: the desk was offered before you met Mr. Harrow and then said there was
+  nothing there. `placeCast` now hides the desk unless the stage has a desk event, an idle hint or a case.
 
 ## Patrons: people bring the questions (2026-12-04)
 

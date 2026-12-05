@@ -556,8 +556,8 @@
   const afterFile = (id) => [Y(id === 'c1' ? 'Every paper back in its box, by who made it and when. Back up to Mr. Harrow.' : 'All filed. Time to see Mr. Harrow.')];
   const deskIdle = (stage) => (/^p\danswer$/.test(stage) ? 'Somebody is waiting for an answer.' : stage.includes('fetch')
     ? 'The papers aren’t here yet. I need to fetch the boxes from the stacks first.'
-    : stage.startsWith('file') ? 'My arms are full of papers. They belong in the stacks, downstairs.'
-      : 'My desk is tidy. Nothing to do here right now.');
+    : /^file|File$/.test(stage) ? 'My arms are full of papers. They belong in the stacks, downstairs.'
+      : null); // null: nothing at the desk today, so the game doesn't offer it (2026-12-04)
   // the desk at a stage with no case can still hold a surprise
   const deskEvent = (stage) => (stage === 'drawer' ? DRAWER : null);
 

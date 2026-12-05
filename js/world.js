@@ -66,7 +66,7 @@ function compose(e){const{c,fn,border,seed}=e,W=c.width,H=c.height;const a=cv(W,
   if(border>0){const s=tint(a,P.paper),n=border>4?16:10;for(let i=0;i<n;i++){const an=i/n*TAU;ctx.drawImage(s,Math.cos(an)*border,Math.sin(an)*border);}
     const s2=tint(a,mix(P.paper,P.ink,0.35));ctx.globalCompositeOperation='destination-over';for(let i=0;i<8;i++){const an=i/8*TAU;ctx.drawImage(s2,Math.cos(an)*(border+1.5),Math.sin(an)*(border+1.5));}ctx.globalCompositeOperation='source-over';
     // where two pieces join (a neck into a collar, an elbow) the paper margin would show as a white seam: cut it away
-    if(e.cut){if(e.cut.t)ctx.clearRect(0,0,W,e.cut.t);if(e.cut.b!=null)ctx.clearRect(0,e.cut.b,W,H-e.cut.b);}}
+    if(e.cut){if(e.cut.t)ctx.clearRect(0,0,W,e.cut.t);if(e.cut.b!=null)ctx.clearRect(0,e.cut.b,W,H-e.cut.b);if(e.cut.l)ctx.clearRect(0,0,e.cut.l,H);if(e.cut.r!=null)ctx.clearRect(e.cut.r,0,W-e.cut.r,H);}}
   ctx.drawImage(a,0,0);
   if(e.grain){const m=cv(W,H);m.getContext('2d').drawImage(c,0,0);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=Math.min(1,P.grain*1.6);ctx.fillStyle=ctx.createPattern(GRAIN,'repeat');ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-in';ctx.drawImage(m,0,0);ctx.globalCompositeOperation='source-over';}}
 
@@ -193,6 +193,63 @@ function drawForearm(grip){return ctx=>{const sl=path([[31,0],[64,0],[62,76],[34
   const cf=path([[33,72],[63,72],[64,88],[32,88]],{smooth:false,jit:0.6});cel(ctx,cf,P.paper,{s:4,hatch:false,ra:0.3});dot(ctx,58,80,2.6,P.brass);ink(ctx,cf,2);
   const hand=grip?path([[34,86],[62,86],[68,98],[66,114],[58,120],[40,120],[32,110],[32,96]],{jit:0.5}):path([[36,86],[60,86],[68,100],[67,124],[61,128],[58,112],[54,132],[48,132],[46,112],[41,124],[34,118],[35,100]],{smooth:false,jit:0.5});
   cel(ctx,hand,P.skin,{s:4,hatch:false});if(grip){for(let k=0;k<3;k++)line(ctx,[[40+k*8,104],[42+k*8,116]],1.4,P.ink,0.6);}ink(ctx,hand,2.6);}}
+/* ---- under the coat (COAT, 2026-12-04): a white shirt with a stand collar, a tan tweed waistcoat with a watch
+   chain, the top of the trousers. Same canvases and anchors as the coat and the arms, so they swap in place. ---- */
+const COAT={FX:136,FY:228,on:true,r1:0.34,r2:1.2,fr1:0.12,fr2:1.25,hold:-0.29,dur:2.8};// the fold lines on the side coat drawing (px); on: he is wearing it
+const SHIRT=()=>mix(P.paper,'#ffffff',0.32),VEST=()=>mix(P.coat2,P.ink,0.22),VESTBACK=()=>mix(P.case,P.ink,0.42);
+function drawShirtUpper(ctx){const sl=path([[21,26],[26,11],[38,3],[53,3],[64,11],[69,26],[68,60],[66,123],[66,123],[24,124],[24,124],[23,60]],{jit:0.8});cel(ctx,sl,SHIRT(),{s:7,ra:0.25});
+  for(const[x0,y0,x1,y1] of [[30,30,40,56],[56,70,48,96],[34,84,44,108]])line(ctx,[[x0,y0],[x1,y1]],1.6,P.ink,0.3);
+  // a sleeve garter above the elbow: black elastic and a brass clasp
+  const g=path([[22,62],[68,60],[68,70],[22,72]],{smooth:false,jit:0.5});fill(ctx,g,P.ink);dot(ctx,58,66,3,P.brass);line(ctx,[[26,66],[50,65]],1,P.paper,0.3);
+  ink(ctx,sl,4);}
+function drawShirtFore(grip){return ctx=>{const sl=path([[29,0],[67,0],[66,40],[63,76],[33,78],[31,40]],{smooth:false,jit:0.8});cel(ctx,sl,SHIRT(),{s:6,ra:0.25});
+  for(const[x0,y0,x1,y1] of [[38,14,46,34],[58,30,52,52],[40,52,48,70]])line(ctx,[[x0,y0],[x1,y1]],1.5,P.ink,0.3);ink(ctx,sl,4);
+  const cf=path([[33,70],[63,70],[64,88],[32,88]],{smooth:false,jit:0.6});cel(ctx,cf,P.paper,{s:4,hatch:false,ra:0.3});dot(ctx,58,79,2.8,P.brass);ink(ctx,cf,2);
+  const hand=grip?path([[34,86],[62,86],[68,98],[66,114],[58,120],[40,120],[32,110],[32,96]],{jit:0.5}):path([[36,86],[60,86],[68,100],[67,124],[61,128],[58,112],[54,132],[48,132],[46,112],[41,124],[34,118],[35,100]],{smooth:false,jit:0.5});
+  cel(ctx,hand,P.skin,{s:4,hatch:false});if(grip){for(let k=0;k<3;k++)line(ctx,[[40+k*8,104],[42+k*8,116]],1.4,P.ink,0.6);}ink(ctx,hand,2.6);}}
+function drawVest(view){return ctx=>{const sh=SHIRT(),v=VEST();
+  if(view==='side'){
+    // trouser top first (the thighs hang below it), then the shirt, then the waistcoat over it
+    const tr=path([[110,266],[196,266],[200,300],[194,328],[150,326],[118,332],[106,312],[106,286]],{jit:0.8});cel(ctx,tr,P.trouser,{s:6});
+    ctx.save();ctx.clip(tr);for(let x=112;x<200;x+=7)line(ctx,[[x,266],[x-1,334]],1.3,P.paper,0.23);ctx.restore();ink(ctx,tr,3.5);
+    const st=path([[124,54],[106,74],[100,140],[104,210],[110,276],[198,278],[204,206],[210,130],[206,78],[190,56]],{jit:1});cel(ctx,st,sh,{s:9,ra:0.25});ink(ctx,st,4);
+    const ve=path([[128,64],[110,84],[104,150],[108,214],[112,282],[150,288],[186,290],[206,308],[206,282],[204,210],[208,140],[204,92],[196,70],[186,62]],{jit:1});
+    cel(ctx,ve,v,{s:10,dark:0.45});flecks(ctx,ve,[100,60,110,250],160);
+    ctx.save();ctx.clip(ve);for(let y=74;y<300;y+=14)line(ctx,[[100,y],[212,y-3]],1,P.ink,0.13);for(let x=110;x<212;x+=14)line(ctx,[[x,60],[x+2,300]],1,P.ink,0.1);ctx.restore();
+    // the armhole shows the shirt; the back of the waistcoat has a half-belt and buckle
+    const ah=path(ell(158,106,24,40,16,0.04));cel(ctx,ah,sh,{s:5,hatch:false,ra:0.25});ink(ctx,ah,2.6);
+    const bk=box(106,246,28,12,0.8);fill(ctx,bk,VESTBACK());ink(ctx,bk,1.6);const bc=box(112,244,10,16,0.6);ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=2.4;ctx.stroke(bc);ctx.restore();
+    stitch(ctx,[[201,96],[200,200],[202,290]],P.paper,0.4);for(const y of [124,152,180,208,236,264])dot(ctx,201,y,3.6,mix(P.ink,P.brass,0.35));
+    line(ctx,[[170,226],[198,224]],2.2,P.ink,0.75);line(ctx,[[201,180],[194,206],[184,222]],2,P.brass);dot(ctx,184,224,4,P.brass);
+    ink(ctx,ve,4.5);
+    const col=path([[146,26],[188,24],[194,58],[150,64]],{smooth:false,jit:0.6});cel(ctx,col,sh,{s:4,hatch:false,ra:0.25});line(ctx,[[150,46],[192,42]],1.2,P.ink,0.35);ink(ctx,col,2.8);
+  }else{
+    const tr=path([[104,270],[196,270],[202,342],[98,342]],{smooth:false,jit:0.8});cel(ctx,tr,P.trouser,{s:5});ctx.save();ctx.clip(tr);for(let x=104;x<200;x+=8)line(ctx,[[x,270],[x,344]],1.3,P.paper,0.23);ctx.restore();
+    if(view==='front')line(ctx,[[150,292],[150,342]],2,P.ink,0.7);else line(ctx,[[150,284],[150,342]],1.6,P.ink,0.5);ink(ctx,tr,3.5);
+    const st=path([[110,52],[88,64],[80,100],[86,170],[98,240],[102,282],[198,282],[202,240],[214,170],[220,100],[212,64],[190,52]],{jit:1});cel(ctx,st,sh,{s:9,ra:0.25});
+    for(const sx of [-1,1])line(ctx,[[150+sx*52,120],[150+sx*46,180]],1.5,P.ink,0.25);ink(ctx,st,4);
+    if(view==='back'){
+      const ve=path([[114,66],[104,96],[108,200],[104,292],[196,292],[192,200],[196,96],[186,66],[150,72]],{jit:1});cel(ctx,ve,VESTBACK(),{s:9,ra:0.35});
+      ctx.save();ctx.clip(ve);for(let y=80;y<292;y+=6)line(ctx,[[100,y],[200,y+2]],0.8,P.paper,0.06);ctx.restore();line(ctx,[[150,74],[150,290]],1.6,P.ink,0.5);
+      const bt=box(110,246,80,13,0.8);fill(ctx,bt,mix(VESTBACK(),P.ink,0.2));ink(ctx,bt,1.8);const bc=box(144,242,13,20,0.6);ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=2.6;ctx.stroke(bc);ctx.restore();
+      ink(ctx,ve,4.5);
+      const col=path([[112,52],[116,14],[150,8],[184,14],[188,52],[150,60]],{jit:0.8});cel(ctx,col,sh,{s:4,hatch:false,ra:0.25});ink(ctx,col,2.8);
+    }else{
+      const sc0=path([[114,58],[118,16],[136,32],[150,38],[164,32],[182,16],[186,58]],{smooth:false,jit:0.6});cel(ctx,sc0,sh,{s:4,hatch:false,ra:0.25});ink(ctx,sc0,2.6);
+      const tie=path([[146,60],[154,60],[157,150],[150,160],[143,150]]);fill(ctx,tie,P.case);ink(ctx,tie,1.6);
+      // the waistcoat: a deep V at the neck, five buttons, two welt pockets, the points at the waist, the watch chain
+      const ve=path([[118,66],[102,90],[104,160],[98,236],[102,294],[140,310],[150,298],[160,310],[198,294],[202,236],[196,160],[198,90],[182,66],[164,70],[152,166],[148,166],[136,70]],{jit:1});
+      cel(ctx,ve,v,{s:10,dark:0.45});flecks(ctx,ve,[96,60,110,250],170);
+      ctx.save();ctx.clip(ve);for(let y=74;y<310;y+=14)line(ctx,[[96,y],[206,y]],1,P.ink,0.13);for(let x=100;x<206;x+=14)line(ctx,[[x,60],[x,312]],1,P.ink,0.1);ctx.restore();
+      line(ctx,[[150,168],[150,296]],2,P.ink,0.55);for(const y of [180,206,232,258,282])dot(ctx,156,y,3.6,mix(P.ink,P.brass,0.35));
+      for(const sx of [-1,1])line(ctx,[[150+sx*20,244],[150+sx*42,242]],2.2,P.ink,0.75);
+      line(ctx,[[156,232],[140,248],[124,252],[112,244]],2,P.brass);dot(ctx,112,246,4.5,P.brass);
+      ink(ctx,ve,4.5);
+      // the scarf, as on the coat: around the neck, one long end down the chest
+      const sc=path([[112,54],[188,54],[190,74],[170,80],[176,190],[160,196],[150,82],[112,74]],{jit:0.8});fill(ctx,sc,P.scarfA);ctx.save();ctx.clip(sc);ctx.fillStyle=P.scarfB;for(let y=60;y<200;y+=22)ctx.fillRect(100,y,100,9);ctx.restore();shade(ctx,sc,112,0,190,0,0.35);ink(ctx,sc,3);
+      for(let i=0;i<5;i++)line(ctx,[[162+i*3,194],[160+i*4,208]],1.8,P.ink,0.9);
+    }
+  }};}
 function drawScarf(ctx){
   const s=path([[212,10],[170,16],[130,26],[90,22],[50,34],[20,44],[16,64],[50,56],[90,46],[130,52],[170,40],[212,34]],{jit:0.8});fill(ctx,s,P.scarfA);
   ctx.save();ctx.clip(s);ctx.fillStyle=P.scarfB;for(let x=4;x<220;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+12,0);ctx.lineTo(x+6,100);ctx.lineTo(x-6,100);ctx.closePath();ctx.fill();}ctx.restore();
@@ -230,10 +287,18 @@ function drawHatStand(ctx){const wd='#5a3a22',wl=mix(wd,P.glow,0.25),pole=path([
   curl([[100,470],[70,500],[34,540],[18,546]],8);curl([[100,470],[130,500],[166,540],[182,546]],8);curl([[100,480],[102,520],[100,550]],8);
   cel(ctx,pole,wd,{s:3,hatch:false,ra:0.35});line(ctx,[[103,46],[104,516]],1.6,wl,0.55);ink(ctx,pole,2.6);
   const ring=path(ell(100,330,44,9,22));ctx.save();ctx.lineWidth=9;ctx.strokeStyle=P.ink;ctx.stroke(ring);ctx.lineWidth=5;ctx.strokeStyle=wd;ctx.stroke(ring);ctx.restore();
-  for(const s of [-1,1]){curl([[100,96],[100+s*30,84],[100+s*60,70],[100+s*68,52],[100+s*60,44],[100+s*52,52]],7);// the big hooks
+  for(const s of [-1,1]){if(s<0)curl([[100,96],[73,84],[53,74],[45,76]],7);
+    else curl([[100,96],[130,84],[160,70],[168,52],[160,44],[152,52]],7);
     curl([[100,150],[100+s*24,140],[100+s*40,124],[100+s*38,110],[100+s*30,112]],5);}
   const fin=path(ell(100,36,11,14,14));cel(ctx,fin,wd,{s:3,hatch:false});ink(ctx,fin,2.4);
   for(const y of [96,150,330])dot(ctx,100,y,3.5,P.brass);}
+// The return of the left hook is a separate paper piece. Its shank goes behind the brim and its toe rises in front.
+function drawHatHookToe(ctx){
+  const points=[[32,41],[23,43],[15,38],[12,29],[12,17]];
+  line(ctx,points,10,P.ink);line(ctx,points,6,P.brass);
+  line(ctx,[[14,34],[13,28],[13,19]],1.6,P.paper,0.8);
+  dot(ctx,12,16,5,P.ink);dot(ctx,12,16,3.3,P.brass);
+}
 // a squared timber post holding up a cellar joist (the lantern hangs on it): adze marks, checks, a bolted iron strap
 function drawCellarPost(ctx,W,H){const wd='#4a3826',p=path([[24,20],[58,20],[60,712],[22,712]],{smooth:false,jit:0.6});cel(ctx,p,wd,{s:5,ha:0.25});
   for(let k=0;k<9;k++){const y=60+k*72+rr(-10,10);line(ctx,[[28,y],[44,y+rr(-4,4)],[54,y+rr(-3,3)]],1.4,P.ink,0.45);}
@@ -1698,9 +1763,18 @@ function build(){
   // the side coat in two pieces at the waist seam (y 300), for bending (HANDS): the skirt hangs from the waist and
   // only partly follows the body's lean. Same drawing and seed as coatSide; the skirt starts higher so no gap opens.
   {const sd=TEXS.find(e=>e.t===TX.coatSide).seed;const part=(y0,y1)=>(ctx,W,H)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,W,y1-y0);ctx.clip();drawCoat('side')(ctx,W,H);ctx.restore();};// cut only trims the margin: clip the drawing too
-  TX.coatTop=T(320,470,part(0,306),{seed:sd,cut:{b:306}});TX.coatSkirt=T(320,470,part(262,470),{seed:sd,cut:{t:262}});}
+  TX.coatTop=T(320,470,part(0,306),{seed:sd,cut:{b:306}});TX.coatSkirt=T(320,470,part(262,470),{seed:sd,cut:{t:262}});
+  // the coat taken off (COAT): the same drawing in four quarters, cut at the two fold lines, so it can fold in half
+  // down its length and then over his forearm. No paper margin along the cuts: the quarters meet edge to edge.
+  const q=(x0,x1,y0,y1)=>(ctx,W,H)=>{ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();drawCoat('side')(ctx,W,H);ctx.restore();},{FX,FY}=COAT;
+  TX.cqUL=T(320,470,q(0,FX+1,0,FY+1),{seed:sd,cut:{r:FX+1,b:FY+1}});TX.cqUR=T(320,470,q(FX-1,320,0,FY+1),{seed:sd,cut:{l:FX-1,b:FY+1}});
+  TX.cqLL=T(320,470,q(0,FX+1,FY-1,470),{seed:sd,cut:{r:FX+1,t:FY-1}});TX.cqLR=T(320,470,q(FX-1,320,FY-1,470),{seed:sd,cut:{l:FX-1,t:FY-1}});}
+  for(const v of ['side','back','front'])TX['vest'+v[0].toUpperCase()+v.slice(1)]=T(320,470,drawVest(v));
   TX.headS=T(260,260,drawSoftFace,{seed:101+7919*70});TX.headF=T(260,260,drawHead('front'),{cut:{b:214}});TX.headB=T(260,260,drawHead('back'),{cut:{b:214}});TX.hat=T(190,220,drawHat);
-  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});TX.handLantern=T(120,176,drawHandLantern,{border:4});TX.hatStand=T(200,560,drawHatStand,{border:4});TX.wallHook=T(60,80,drawWallHook,{border:3});TX.cellarPost=T(80,720,drawCellarPost,{border:4});
+  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});
+  TX.shirtUpper=T(90,126,drawShirtUpper,{border:5,cut:{b:112}});TX.shirtFore=T(100,140,drawShirtFore(false),{border:5,cut:{t:18}});TX.shirtForeGrip=T(100,140,drawShirtFore(true),{border:5,cut:{t:18}});
+  // the coat's forearm sleeve alone (no cuff or hand), to slide down off the hand as the coat comes off
+  {const sd=TEXS.find(e=>e.t===TX.forearm).seed;TX.sleeveFore=T(100,140,(ctx,W,H)=>{ctx.save();ctx.beginPath();ctx.rect(0,0,W,74);ctx.clip();drawForearm(false)(ctx,W,H);ctx.restore();},{border:5,cut:{t:18},seed:sd});}TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});TX.handLantern=T(120,176,drawHandLantern,{border:4});TX.hatStand=T(200,560,drawHatStand,{border:4});TX.wallHook=T(60,80,drawWallHook,{border:3});TX.cellarPost=T(80,720,drawCellarPost,{border:4});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
   Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(r.cellar?1600:1000,r.cellar?1040:650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
@@ -1911,7 +1985,9 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
 const RIG={},MOTION=globalThis.ArchivistMotion,RIG_PPU=220;
 // an arm is two paper pieces pinned together: the upper arm swings at the shoulder, the forearm at the elbow
 function makeArm(grip){const g=new THREE.Group();g.up=S(TX.upperArm,220,45,8);g.add(g.up);g.el=new THREE.Group();g.el.position.y=-(112-8)/220;g.add(g.el);
-  g.fa=S(grip?TX.forearmGrip:TX.forearm,220,48,6);g.el.add(g.fa);g.up.position.z=0.002;return g;}
+  g.fa=S(grip?TX.forearmGrip:TX.forearm,220,48,6);g.el.add(g.fa);g.up.position.z=0.002;
+  // the coat's sleeves, over the shirt sleeves while the coat comes off or goes on (COAT); hidden otherwise
+  g.slU=S(TX.upperArm,220,45,8);g.slU.position.z=0.003;g.add(g.slU);g.slF=S(TX.sleeveFore,220,48,6);g.slF.position.z=0.001;g.el.add(g.slF);g.slU.visible=g.slF.visible=false;return g;}
 function makeSideLeg(thigh,shin,boot){
   const g=new THREE.Group();
   g.thigh=S(thigh,RIG_PPU,52,12);g.shin=S(shin,RIG_PPU,52,101);g.boot=S(boot,RIG_PPU,52,195);
@@ -1951,13 +2027,13 @@ function buildRig(){const ppu=RIG_PPU;
 function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
   const side=m==='side', leftNear=facing<0;
   const L={side:TX.legSide,back:TX.legBack,front:TX.legFront}[m];RIG.legN.mat.map=L;RIG.legF.mat.map=L;
-  RIG.coat.mat.map={side:TX.coatTop,back:TX.coatBack,front:TX.coatFront}[m];RIG.skirt.visible=side;RIG.head.mat.map={side:TX.headS,back:TX.headB,front:TX.headF}[m];
+  const on=COAT.on;RIG.coat.mat.map=(on?{side:TX.coatTop,back:TX.coatBack,front:TX.coatFront}:{side:TX.vestSide,back:TX.vestBack,front:TX.vestFront})[m];RIG.skirt.visible=side&&on;RIG.head.mat.map={side:TX.headS,back:TX.headB,front:TX.headF}[m];
   RIG.legN.visible=RIG.legF.visible=!side;RIG.sideLeft.visible=RIG.sideRight.visible=side;
-  RIG.lining.visible=RIG.throat.visible=side;RIG.farBrim.visible=side&&(!ITEMS.hat||ITEMS.hat.head);
-  RIG.coat.scale.x=side?1.09:1;RIG.skirt.scale.x=1.09;RIG.head.position.z=side?0.012:0;
+  RIG.throat.visible=side;RIG.lining.visible=side&&on;RIG.farBrim.visible=side&&(!ITEMS.hat||ITEMS.hat.head);
+  RIG.coat.scale.x=side&&on?1.09:1;RIG.skirt.scale.x=1.09;RIG.head.position.z=side?0.012:0;
   RIG.hatHome=new THREE.Vector3(side?10/RIG_PPU:0,side?166/RIG_PPU:0.855,side?0.022:0.004);if(!ITEMS.hat||(ITEMS.hat.head&&ITEMS.hat.k>=1))RIG.hat.position.copy(RIG.hatHome);
   RIG.scarf.visible=m!=='front';
-  for(const a of [RIG.armN,RIG.armF])a.up.mat.map=m==='front'?TX.upperArmPlain:TX.upperArm;
+  for(const a of [RIG.armN,RIG.armF]){a.slU.mat.map=m==='front'?TX.upperArmPlain:TX.upperArm;a.up.mat.map=on?a.slU.mat.map:TX.shirtUpper;}
   if(side){
     // armN holds the case in the anatomical left hand in every view.
     RIG.armN.position.set(leftNear?0.11:-0.09,1.05,leftNear?0.035:-0.05);
@@ -1968,7 +2044,7 @@ function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
     RIG.legN.position.set(s*0.11,0,-0.012);RIG.legF.position.set(-s*0.11,0,-0.014);RIG.legN.scale.x=s;RIG.legF.scale.x=-s;
     RIG.armN.position.set(s*0.33,1.04,0.02);RIG.armF.position.set(-s*0.33,1.04,0.02);RIG.neck.position.set(0,1.08,-0.006);RIG.scarf.position.set(0.04,1.12,0.008);RIG.scarfBase=Math.PI/2-0.05;RIG.out={N:s,F:-s};}
   const farArm=leftNear?RIG.armF:RIG.armN;
-  for(const arm of [RIG.armN,RIG.armF])for(const part of [arm.up,arm.fa])part.mat.color.setScalar(side&&arm===farArm?0.7:1);
+  for(const arm of [RIG.armN,RIG.armF])for(const part of [arm.up,arm.fa,arm.slU,arm.slF])part.mat.color.setScalar(side&&arm===farArm?0.7:1);
   for(const leg of [RIG.sideLeft,RIG.sideRight])for(const part of [leg.thigh,leg.shin,leg.boot])part.mat.color.setScalar(leg===(leftNear?RIG.sideLeft:RIG.sideRight)?1:0.73);
   RIG.legF.mat.color.setScalar(0.95);
 }
@@ -2027,6 +2103,7 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||d
   if(k==='n'){e.preventDefault();openNotebook();return;}
   if(k==='q'&&!e.repeat){e.preventDefault();putDown();return;}
   if(k==='h'&&!e.repeat){e.preventDefault();hatKey();return;}
+  if(k==='c'&&!e.repeat){e.preventDefault();coatKey();return;}
   if(k==='shift'){keys.shift=true;return;}
   if(direction){keys[k]=true;ME.target=[];ME.pending=null;e.preventDefault();}
   if(!e.repeat&&(k==='e'||k==='enter'||k===' ')&&near&&document.activeElement&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('.cat'))return;e.preventDefault();interact(near);}});
@@ -2798,6 +2875,7 @@ function placeCast(live){if(!W.gage)return;const st=G.stage;
   W.nickelPatrons[1].g.rotation.z=0.08;
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
   placeStores();applyItems();
+  const desk=thing('mydesk');if(desk)desk.off=!(STAGE().case||window.STORY.deskEvent?.(st)||window.STORY.deskIdle(st));
   GRID=null;}
 // night or a foggy day: the stage says which. Outdoors, the sky, the moon, the fog and the gas lamps follow it.
 const isNight=()=>TITLE.on||(CUT.on&&!G.opening)||!!(window.STORY.stages[G.stage]||{}).night;
@@ -2926,7 +3004,7 @@ function finishOpening(){const skipped=CUT.skip;
 /* the desk and the shelves open the paper activities (js/desk/) over the museum */
 function useDesk(){const st=STAGE();
   if(W.harWalk&&st.harrow==='desk')return say(window.STORY.waitHarrow);
-  if(!st.case||!ACT()){const ev=window.STORY.deskEvent?.(G.stage);return say(ev||[{who:'you',text:window.STORY.deskIdle(G.stage)}]);}
+  if(!st.case||!ACT()){const ev=window.STORY.deskEvent?.(G.stage),idle=window.STORY.deskIdle(G.stage);return say(ev||(idle?[{who:'you',text:idle}]:null));}
   stopWalking();const cid=st.case,save=G.desk[cid]||(G.desk[cid]={});
   ACT().desk({caseId:cid,save,persist,face:faceURL('harrow'),onLeave:()=>vp.focus({preventScroll:true}),
     onComplete:()=>{G.carrying=[...new Set([...G.carrying,...ACT().docsOf(ACT().caseById(cid))])];G.have=[];persist();vp.focus({preventScroll:true});say(window.STORY.afterCase(cid),()=>{if(STAGE().case===cid)setStage(st.next);});}});}
@@ -3073,8 +3151,9 @@ function pose(){
   RIG.scarf.rotation.z=RIG.scarfBase+s.scarf;
   // the arms: each hand's pose follows what it holds (HANDS), then a reach in progress (GRAB) takes one arm over
   for(const h of ['L','R'])poseHand(h,side,facing,sw,ph,a,spec,s);
-  grabArm(s);
+  grabArm(s);coatArm(s);
   for(const h of ['L','R'])poseHeld(h,side,facing,ph,a,s);
+  {const g=ITEMS.coat?.g;if(g&&g.visible)setFold(g,g.u??1,g.v??1);}
   RIG.shadow.position.set(ME.x+0.05,0.015,ME.z+0.05);
 }
 /* ================= HANDS: picking things up, carrying them, putting them down (2026-12-04) =================
@@ -3097,17 +3176,27 @@ const sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 function buildHands(){
   // where each thing is gripped (off, item units from its own origin), where the hand holds it (hold, in the forearm),
   // how high the grip sits when it stands on the floor (floorH, world), and how it is carried
-  const item=(id,o)=>ITEMS[id]={id,hand:null,head:false,area:null,pos:null,place:null,k:1,from:new THREE.Vector3(),hk:0,...o};
+  const item=(id,o)=>ITEMS[id]={id,hand:null,head:false,worn:false,area:null,pos:null,place:null,k:1,from:new THREE.Vector3(),hk:0,...o};
   item('case',{verb:'Pick up your case',g:RIG.caseH,off:[0,0],hold:[0,-(108-6)/RIG_PPU],z:-0.006,floorH:(162-16)/RIG_PPU*0.82,pref:'L',carry:'heavy',flip:true,labelY:1.4,mats:[RIG.caseH.mat],start:{hand:'L'}});
   item('lantern',{verb:'Take the lantern',g:RIG.lamp,off:[0,0],hold:[0,-(106-6)/RIG_PPU],z:0.004,floorH:(166-10)/RIG_PPU*0.82,pref:'R',carry:'lantern',flip:true,labelY:2.7,mats:[],start:{place:'lanternhook'}});
-  item('hat',{verb:'Take your hat',g:RIG.hat,off:[60/RIG_PPU,6/RIG_PPU],hold:[0,-(104-6)/RIG_PPU],z:0.012,floorH:null,pref:'R',carry:'light',flip:false,labelY:2.9,mats:[RIG.hatS.mat],start:{head:true}});
+  // the coat, folded over a forearm (COAT); its grip is the middle of the fold
+  {const g=buildCoatItem();RIG.body.add(g);g.visible=false;
+  item('coat',{verb:'Take your coat',g,off:[0,0],hold:[0,COAT.hold],z:-0.01,floorH:null,pref:'R',carry:'drape',flip:false,fold:true,labelY:2.6,mats:[],start:{worn:true}});}
+  item('hat',{verb:'Take your hat',g:RIG.hat,off:[60/RIG_PPU,6/RIG_PPU],hold:[0,-(104-6)/RIG_PPU],z:-0.008,floorH:null,pref:'R',carry:'light',flip:false,labelY:2.9,mats:[RIG.hatS.mat],start:{head:true}});
   // the lantern hook, on a timber post at the foot of the cellar stairs (the post holds up the joists)
   const post=put(TX.cellarPost,110,40,700,138.4,0,-3.7);solid(138.4,-3.7,0.2,0.18);
   put(TX.wallHook,RIG_PPU/0.82,38,61,138.4,1.95,-3.55);
   PLACES.lanternhook={area:'basement',accepts:'lantern',verb:'Hang the lantern back on its hook',pos:[138.4,1.95,-3.5],labelY:2.7};
-  // the hat stand in your office, right of the window; the hat hangs on the left-hand top hook, the hook inside its crown
-  put(TX.hatStand,250,100,550,88.7,0,-4.1);solid(88.7,-4.1,0.16,0.16);// the pole; the feet are thin enough to stand among
-  PLACES.hatstand={area:'office',accepts:'hat',verb:'Hang your hat on the stand',pos:[88.7-68/250,(550-58)/250+0.15-194/RIG_PPU*0.82,-4.05],labelY:3.0};
+  // On the stand drawing the brass toe crosses the brim at (25,65). The palm grips the brim a little out from the hook.
+  const standX=88.7,standZ=-4.1,standPPU=250;
+  put(TX.hatStand,standPPU,100,550,standX,0,standZ);solid(standX,standZ,0.16,0.16);
+  const toe=T(48,54,drawHatHookToe,{border:0,seed:4103});
+  put(toe,standPPU,100-13,550-35,standX,0,standZ+0.07);
+  const hookX=standX+(25-100)/standPPU,hookY=(550-65)/standPPU;
+  const brimY=ITEMS.hat.off[1]*0.82;
+  PLACES.hatstand={area:'office',accepts:'hat',verb:'Hang your hat on the stand',pos:[hookX-0.14,hookY-brimY,standZ+0.035],labelY:3.0};
+  // the coat goes over the top of the stand's right hook (the curl at 162,46 on the drawing)
+  PLACES.coathook={area:'office',accepts:'coat',verb:'Hang your coat on the stand',pos:[standX+(162-100)/standPPU,(550-46)/standPPU,standZ+0.03],labelY:2.6};
   for(const it of Object.values(ITEMS)){const t={id:'item-'+it.id,kind:'item',item:it.id,area:'',at:[0,0],labelY:it.labelY,verb:it.verb,off:true};THINGS.push(t);it.thing=t;
     it.g.traverse(o=>{if(o.isMesh&&o.material.map!==TX.glow){o.userData.ex=t;PICK.push(o);}});}
   for(const[id,p] of Object.entries(PLACES)){const t={id:'place-'+id,kind:'place',place:id,area:p.area,at:[p.pos[0],p.pos[2]+0.6],labelY:p.labelY,verb:p.verb,off:true};THINGS.push(t);p.thing=t;p.id=id;}}
@@ -3117,10 +3206,14 @@ function itemGrip(it){it.g.updateWorldMatrix(true,false);return it.g.localToWorl
 const worldScaleX=(it,f)=>it.flip||f>0?0.82:-0.82;
 function placeGrip(it,pos,f){return new THREE.Vector3(pos[0]+it.off[0]*worldScaleX(it,f),pos[1]+it.off[1]*0.82,pos[2]);}
 // instant moves (loading a save, starting a game)
-function toHand(it,h){if(it.hand)HANDS[it.hand]=null;armOf(h).el.add(it.g);HANDS[h]=it;Object.assign(it,{hand:h,head:false,area:null,pos:null,place:null,k:1});}
+function toHand(it,h){if(it.hand)HANDS[it.hand]=null;armOf(h).el.add(it.g);HANDS[h]=it;Object.assign(it,{hand:h,head:false,area:null,pos:null,place:null,k:1});unwear(it);}
+// the coat: worn means hidden here and drawn on the body (setBodyMode); anywhere else it is folded
+function unwear(it){if(!it.fold)return;it.worn=false;it.g.visible=true;it.g.u=it.g.v=1;if(COAT.on){COAT.on=false;if(RIG.mode)setBodyMode(RIG.mode,RIG.facing);}}
+function toWorn(it){if(it.hand)HANDS[it.hand]=null;RIG.body.add(it.g);Object.assign(it,{hand:null,head:false,worn:true,area:null,pos:null,place:null,k:1});it.g.visible=false;
+  if(!COAT.on){COAT.on=true;if(RIG.mode)setBodyMode(RIG.mode,RIG.facing);}}
 function toHead(it){if(it.hand)HANDS[it.hand]=null;RIG.neck.add(it.g);Object.assign(it,{hand:null,head:true,area:null,pos:null,place:null,k:1});it.g.position.copy(RIG.hatHome);it.g.rotation.set(0,0,0);it.g.scale.set(1,1,1);for(const m of it.mats)m.color.setScalar(1);}
 function toWorld(it,area,pos,place,sx=0.82){if(it.hand)HANDS[it.hand]=null;scene.add(it.g);Object.assign(it,{hand:null,head:false,area,pos,place,k:1});
-  it.g.position.set(...pos);it.g.rotation.set(0,0,0);it.g.scale.set(sx,0.82,0.82);for(const m of it.mats)m.color.setScalar(1);}
+  it.g.position.set(...pos);it.g.rotation.set(0,0,0);it.g.scale.set(sx,0.82,0.82);for(const m of it.mats)m.color.setScalar(1);unwear(it);it.g.shade=1;}
 let itemsFor=null;
 function applyItems(){
   if(itemsFor===G)return;
@@ -3132,15 +3225,17 @@ function applyItems(){
     const place=PLACES[st.place];
     if((st.hand==='L'||st.hand==='R')&&!HANDS[st.hand])toHand(it,st.hand);
     else if(st.head&&it.start.head)toHead(it);
+    else if(st.worn&&it.start.worn)toWorn(it);
     else if(place?.accepts===it.id)toWorld(it,place.area,place.pos,place.id);
     else if(!st.place&&it.floorH!=null&&Object.hasOwn(AREAS,st.area)&&st.pos)toWorld(it,st.area,st.pos,null);
     else if(it.start.hand)toHand(it,it.start.hand);
     else if(it.start.head)toHead(it);
+    else if(it.start.worn)toWorn(it);
     else {const home=PLACES[it.start.place];toWorld(it,home.area,home.pos,home.id);}
   }
   RIG.farBrim.visible=RIG.mode==='side'&&ITEMS.hat.head;
 }
-function saveItems(){G.items=Object.fromEntries(Object.values(ITEMS).map(it=>[it.id,it.hand?{hand:it.hand}:it.head?{head:true}:{area:it.area,pos:it.pos.map(v=>+v.toFixed(3)),...(it.place?{place:it.place}:{})}]));persist();}
+function saveItems(){G.items=Object.fromEntries(Object.values(ITEMS).map(it=>[it.id,it.hand?{hand:it.hand}:it.head?{head:true}:it.worn?{worn:true}:{area:it.area,pos:it.pos.map(v=>+v.toFixed(3)),...(it.place?{place:it.place}:{})}]));persist();}
 const freeHand=it=>!HANDS[it.pref]?it.pref:!HANDS[it.pref==='L'?'R':'L']?(it.pref==='L'?'R':'L'):null;
 /* the reach: the cheapest crouch (c) and lean (b) that bring the grip comfortably inside the arm's reach */
 function solveReach(h,f,Tb){const near=f<0,sx=(h==='L')===near?0.11:-0.09;let best=null,closest=null;
@@ -3170,12 +3265,13 @@ function poseHand(h,side,facing,sw,ph,a,spec,s){const it=HANDS[h],arm=armOf(h),o
     if(kind==='heavy'){r1=0.05+0.072*sw*sg;r2=lerp(0.06,0.09+spec.lean,a);}
     else if(kind==='lantern'){it.hk=lerp(it.hk,a,0.16);r1=lerp(0.2,1.5+s.lean+0.025*Math.sin(ph*2),it.hk);r2=lerp(0.1,0.05,it.hk);}
     else if(kind==='light'){r1=0.5*spec.armSwing*sw*sg+0.04;r2=lerp(0.22,0.26,a);}
+    else if(kind==='drape'){r1=COAT.r1+0.04*sw*sg;r2=COAT.r2;}
     else{r1=spec.armSwing*sw*sg-0.06;r2=lerp(0.32,spec.elbow,a)+0.23*Math.max(0,sw*sg);}
   }else{
-    if(kind==='heavy'){r1=0.06-0.03*sw*sg;r2=0.04;}else if(kind==='lantern'){it.hk=0;r1=0.36;r2=0;}
+    if(kind==='heavy'){r1=0.06-0.03*sw*sg;r2=0.04;}else if(kind==='lantern'){it.hk=0;r1=0.36;r2=0;}else if(kind==='drape'){r1=COAT.fr1;r2=COAT.fr2;}
     else{r1=0.08-0.04*sw*sg;r2=(kind==='light'?0.1:0.14)+0.08*Math.abs(sw);}}
   arm.rotation.z=side?r1:o*r1;arm.el.rotation.z=side?r2:-o*r2;arm.scale.y=side?1:(h==='L'?s.fsN:s.fsF);
-  const map=it?TX.forearmGrip:TX.forearm;if(arm.fa.mat.map!==map){arm.fa.mat.map=map;}}
+  const map=COAT.on?(it?TX.forearmGrip:TX.forearm):(it?TX.shirtForeGrip:TX.shirtFore);if(arm.fa.mat.map!==map){arm.fa.mat.map=map;}}
 // what a hand holds hangs plumb from the grip (and swings a little); in the far hand it is in shadow
 function poseHeld(h,side,facing,ph,a,s){const it=HANDS[h];if(!it)return;const arm=armOf(h),g=it.g;
   const rz=s.lean-arm.rotation.z-arm.el.rotation.z+(it.carry==='lantern'?-0.09*a*Math.sin(ph*2)+Math.sin(TM*1.9)*0.025:Math.sin(TM*2.1)*0.03);
@@ -3183,12 +3279,12 @@ function poseHeld(h,side,facing,ph,a,s){const it=HANDS[h];if(!it)return;const ar
   const ox=it.off[0]*sx,oy=it.off[1],c=Math.cos(rz),sn=Math.sin(rz);
   const tx=it.hold[0]-(ox*c-oy*sn),ty=it.hold[1]-(ox*sn+oy*c),tz=it.carry==='lantern'&&!side?0.03:it.z;
   const u=sm(it.k);g.position.set(lerp(it.from.x,tx,u),lerp(it.from.y,ty,u),lerp(it.from.z,tz,u));
-  const far=side&&arm===(facing<0?RIG.armF:RIG.armN);for(const m of it.mats)m.color.setScalar(far?0.7:1);}
+  const far=side&&arm===(facing<0?RIG.armF:RIG.armN);for(const m of it.mats)m.color.setScalar(far?0.7:1);if(it.fold)g.shade=far?0.7:1;}
 /* starting a move */
-function approach(T,f,go){// walk to a stand point beside the grip, then go(f)
+function approach(T,f,go,gripForFacing){// walk to a stand point beside the grip, then go(f)
   if(Math.abs(T.x-ME.x)<0.25&&Math.abs(T.z-ME.z)<0.35)return go(f);// close enough already: just turn and reach
   let sx,sz,ok=false;
-  for(const dz of [0,0.25,0.5]){for(const ah of [ARM.ahead,ARM.ahead+0.15,ARM.ahead+0.3]){for(const ff of [f,-f]){sx=T.x-ff*ah;sz=T.z+dz;if(!blocked(sx,sz)){f=ff;ok=true;break;}}if(ok)break;}if(ok)break;}
+  for(const dz of [0,0.25,0.5]){for(const ah of [ARM.ahead,ARM.ahead+0.15,ARM.ahead+0.3]){for(const ff of [f,-f]){const grip=gripForFacing?gripForFacing(ff):T;sx=grip.x-ff*ah;sz=grip.z+dz;if(!blocked(sx,sz)){f=ff;ok=true;break;}}if(ok)break;}if(ok)break;}
   if(!ok)return;if(Math.hypot(sx-ME.x,sz-ME.z)<0.15)return go(f);
   routeTo(sx,sz);
   const end=ME.target.at(-1);
@@ -3199,16 +3295,16 @@ function approach(T,f,go){// walk to a stand point beside the grip, then go(f)
 function startGrab(a){if(GRAB||busy())return;GRAB={phase:'turn',t:0,...a};ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
 // body-space target for the hat on the head (side-on, standing): hip + neck + the hat's seat + the grip on the brim
 const hatHeadTb=it=>[0.05+10/RIG_PPU+it.off[0],ARM.hipY+1.17+166/RIG_PPU+it.off[1]];
-function takeItem(it){if(GRAB||it.hand||it.head)return;const h=freeHand(it);if(!h)return;const T=itemGrip(it);
+function takeItem(it){if(GRAB||it.hand||it.head||it.worn)return;const h=freeHand(it);if(!h)return;const T=itemGrip(it);
   approach(T,T.x>=ME.x?1:-1,f=>startGrab({kind:'take',it,hand:h,f,target:()=>itemGrip(it)}));}
 function putItem(it,area,pos,place){const h=it.hand;if(!h||GRAB)return;
-  const f0=pos[0]>=ME.x?1:-1,T=placeGrip(it,pos,f0);
-  approach(T,f0,f=>startGrab({kind:'put',it,hand:h,f,area,pos,place,target:()=>placeGrip(it,pos,f)}));}
+  const f0=pos[0]>=ME.x?1:-1,grip=f=>placeGrip(it,pos,f);
+  approach(grip(f0),f0,f=>startGrab({kind:'put',it,hand:h,f,area,pos,place,target:()=>grip(f)}),grip);}
 function hatOff(then){const it=ITEMS.hat;if(GRAB||!it.head)return false;const h=freeHand(it);if(!h)return false;
   startGrab({kind:'hatoff',it,hand:h,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),Tb:hatHeadTb(it),then});return true;}
 function hatOn(){const it=ITEMS.hat;if(GRAB||!it.hand)return;startGrab({kind:'haton',it,hand:it.hand,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),Tb:hatHeadTb(it)});}
 function usePlace(p){const it=ITEMS[p.accepts];if(GRAB||(it.area&&!it.hand&&!it.head))return;
-  if(it.head)return hatOff(()=>usePlace(p));putItem(it,p.area,p.pos,p.id);}
+  if(it.head)return hatOff(()=>usePlace(p));if(it.worn)return coatOff(()=>usePlace(p));putItem(it,p.area,p.pos,p.id);}
 // Q: put down what's in your hand on the floor in front of you (the free-standing things only)
 function putDown(){if(GRAB||busy())return;const it=[HANDS.R,HANDS.L].find(i=>i&&i.floorH!=null);if(!it)return;
   const f0=ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),box=(x,z)=>x<AREA.x0+0.3||x>AREA.x1-0.3||z<-4.7||z>4.5||BOXES.some(b=>Math.abs(x-b.x)<b.hx+0.25&&Math.abs(z-b.z)<b.hz+0.15);
@@ -3216,12 +3312,73 @@ function putDown(){if(GRAB||busy())return;const it=[HANDS.R,HANDS.L].find(i=>i&&
     return startGrab({kind:'put',it,hand:it.hand,f,area:AREA.id,pos:[x,it.floorH,z],place:null,target:()=>placeGrip(it,[x,it.floorH,z],f)});}}
 // H: take your hat off, or put it back on
 function hatKey(){if(GRAB||busy())return;if(ITEMS.hat.head)hatOff();else if(ITEMS.hat.hand)hatOn();}
+/* ---- the coat (COAT, 2026-12-04; docs/HANDS.md): C takes it off or puts it back on. Taking it off, side-on:
+   shrug (the sleeves slide down off the hands, the coat lifts off the shoulders), hold it up by the collar, fold it
+   in half down its length (the front half swings over onto the back half), then lay it over the forearm (the top
+   half folds down over the arm). Putting it on plays the same move backwards. The coat is the side coat drawing in
+   four quarters (TX.cq**) hinged at the two fold lines; under it he wears a shirt and a waistcoat (drawVest). ---- */
+function buildCoatItem(){const g=new THREE.Group(),c=new THREE.Group(),pc=k=>S(TX['cq'+k],RIG_PPU,COAT.FX,COAT.FY);
+  // g's origin is the middle of the folded coat's top edge; c holds the quarters with the fold point at its origin
+  c.position.x=(COAT.FX-(46+COAT.FX)/2)/RIG_PPU;g.add(c);
+  const lo=new THREE.Group(),up=new THREE.Group(),frL=new THREE.Group(),frU=new THREE.Group(),LL=pc('LL'),LR=pc('LR'),UL=pc('UL'),UR=pc('UR');
+  lo.add(LL,frL);frL.add(LR);up.add(UL,frU);frU.add(UR);c.add(lo,up);g.fold={c,lo,up,frL,frU,LL,LR,UL,UR};g.u=g.v=1;g.shade=1;return g;}
+// u: folded in half down its length (0 open, 1 folded); v: the top half folded down over the arm. Both fold toward
+// the camera, so nothing passes through the body; a quarter seen from behind shows the inside, a little darker.
+function setFold(g,u,v){const F=g.fold,sh=g.shade??1,iu=u>0.5,iv=v>0.5;
+  F.frL.rotation.y=F.frU.rotation.y=-Math.PI*u;F.frL.position.z=F.frU.position.z=0.006*u;
+  F.up.rotation.x=Math.PI*v;F.up.position.z=0.014*v;
+  F.LL.mat.color.setScalar(sh);F.LR.mat.color.setScalar(sh*(iu?0.8:1));F.UL.mat.color.setScalar(sh*(iv?0.8:1));F.UR.mat.color.setScalar(sh*(iu!==iv?0.8:1));}
+const hint=text=>say([{who:'you',text}]),it_z=a=>a.it.z;
+function coatOff(then){const it=ITEMS.coat;if(GRAB||busy()||!it.worn)return false;const h=freeHand(it);
+  if(!h){hint('My hands are full. (Q puts a thing down.)');return false;}
+  startGrab({kind:'coatoff',it,hand:h,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1),then});return true;}
+function coatOn(){const it=ITEMS.coat;if(GRAB||busy()||!it.hand)return;startGrab({kind:'coaton',it,hand:it.hand,f:ME.view.mode==='side'?ME.view.facing:(ME.view.facing||1)});}
+function coatKey(){if(GRAB||busy())return;const it=ITEMS.coat;if(it.worn)coatOff();else if(it.hand)coatOn();else hint('My coat is on the hat stand in my office.');}
+function coatStart(a){const it=a.it,g=it.g;a.phase='coat';a.dur=COAT.dur;a.t=a.kind==='coatoff'?0:1;
+  if(a.kind==='coatoff'){it.worn=false;g.visible=true;COAT.on=false;setBodyMode(RIG.mode,RIG.facing);}
+  else{RIG.root.updateMatrixWorld(true);RIG.body.attach(g);HANDS[a.hand]=null;it.hand=null;a.p0=g.position.clone();a.r0=g.rotation.z;}// eases out of the held pose
+  MuseumAudio.play('whoosh',0.07,0.9);}
+function coatTick(a,dt){const it=a.it,g=it.g,off=a.kind==='coatoff';a.t=clamp(a.t+(off?1:-1)*dt/a.dur,0,1);
+  if(off&&a.t>=1){RIG.root.updateMatrixWorld(true);const arm=armOf(a.hand);arm.el.attach(g);it.from.copy(g.position);it.k=0;HANDS[a.hand]=it;it.hand=a.hand;
+    for(const ar of [RIG.armN,RIG.armF])ar.slU.visible=ar.slF.visible=false;saveItems();GRAB=null;a.then&&a.then();}
+  else if(!off&&a.t<=0){toWorn(it);for(const ar of [RIG.armN,RIG.armF])ar.slU.visible=ar.slF.visible=false;saveItems();GRAB=null;}}
+// each frame of the move (from pose): the arms, the sleeves and the coat, all from a.t (0 worn, 1 over the arm)
+function coatArm(s){const a=GRAB;if(!a||a.phase!=='coat'||RIG.mode!=='side')return;const t=a.t,g=a.it.g,arm=armOf(a.hand),other=armOf(a.hand==='L'?'R':'L');
+  const A=sm(t/0.2),back=A*(1-sm((t-0.2)/0.16)),B=sm((t-0.18)/0.24),C=sm((t-0.42)/0.2),D=sm((t-0.62)/0.3);
+  // the shrug: both arms go back and straighten, and the coat's sleeves slide down off the hands
+  for(const ar of [RIG.armN,RIG.armF]){const on=A<0.999;ar.slU.visible=ar.slF.visible=on;
+    ar.slU.position.y=-0.34*A;ar.slU.scale.y=1-0.55*A;ar.slF.position.y=-0.36*A;ar.slF.scale.y=1-0.75*A;}
+  other.rotation.z-=0.42*back;other.el.rotation.z*=1-0.7*back;
+  arm.rotation.z-=0.42*back;arm.el.rotation.z*=1-0.7*back;
+  // then the hand: up to hold the collar, still while the coat folds, down to the drape pose with the forearm level
+  const r1s=arm.rotation.z,r2s=arm.el.rotation.z,hip=RIG.hip.position.y;
+  const up=[0.46+0.02*Math.sin(t*40)*C*(1-C),hip+1.42];
+  arm.rotation.z=COAT.r1;arm.el.rotation.z=COAT.r2;arm.scale.y=1;const drape=handFK(arm,s);
+  const T=[lerp(up[0],drape[0],D),lerp(up[1],drape[1],D)+0.12*Math.sin(Math.PI*D)];
+  armIK(arm,s,T);const r1i=arm.rotation.z,r2i=arm.el.rotation.z,w=t>=0.999?1:B;
+  arm.rotation.z=lerp(r1s,r1i,w);arm.el.rotation.z=lerp(r2s,r2i,w);arm.fa.mat.map=B>0.4?TX.shirtForeGrip:TX.shirtFore;
+  // the coat, in body space. Worn: the side coat's own place (it is drawn 9% wider on the body).
+  const W=[(COAT.FX-150)/RIG_PPU*1.09-(COAT.FX-(46+COAT.FX)/2)/RIG_PPU*1.09,hip+(300-COAT.FY)/RIG_PPU],Sh=[W[0]-0.1,W[1]+0.09];
+  const hand=handFK(arm,s),gx=lerp(178-COAT.FX,2*COAT.FX-178-COAT.FX,C)/RIG_PPU+(COAT.FX-(46+COAT.FX)/2)/RIG_PPU,held=[hand[0]-gx,hand[1]-(COAT.FY-12)/RIG_PPU];
+  // over the forearm: the middle of the fold sits on the forearm, COAT.hold down from the elbow
+  const a1=-s.lean+arm.rotation.z,a2=a1+arm.el.rotation.z,[Sx,Sy]=shoulderB(arm,s),k=arm.scale.y;
+  const fo=[Sx+k*(ARM.L1*Math.sin(a1)-COAT.hold*Math.sin(a2)),Sy-k*(ARM.L1*Math.cos(a1)-COAT.hold*Math.cos(a2))];
+  let p=[lerp(W[0],Sh[0],A),lerp(W[1],Sh[1],A)];p=[lerp(p[0],held[0],B),lerp(p[1],held[1],B)];p=[lerp(p[0],fo[0],D),lerp(p[1],fo[1],D)];
+  let rz=0.07*A*(1-B)+0.05*Math.sin(t*9)*B*(1-D);
+  if(a.p0){const e=sm((t-0.88)/0.12);p=[lerp(p[0],a.p0.x,e),lerp(p[1],a.p0.y,e)];rz=lerp(rz,a.r0,e);}
+  const near=arm===(RIG.facing<0?RIG.armN:RIG.armF);
+  // in front of the waistcoat, behind the near arm; at the end it goes to the forearm's own depth (behind the body
+  // for the far arm), crossing the body's plane while it is moving
+  g.position.set(p[0],p[1],lerp(lerp(0.002,0.02,B),arm.position.z+it_z(a),D));g.rotation.set(0,0,rz);g.scale.set(lerp(1.09,1,B),1,1);
+  g.u=C;g.v=D;g.shade=near?1:lerp(1,0.7,B);}
 /* the move, each frame (from step): turn side-on, then reach; at the middle the hand closes (or opens) */
 function grabTick(dt){const a=GRAB;if(!a)return;ME.idle=0;
   if(a.phase==='turn'){if(!ME.flip&&(ME.view.mode!=='side'||ME.view.facing!==a.f))ME.flip={from:ME.view,to:{mode:'side',facing:a.f},u:0};
     if(ME.flip||ME.view.mode!=='side'||ME.view.facing!==a.f)return;
+    if(a.kind==='coatoff'||a.kind==='coaton'){coatStart(a);return;}
     if(!a.Tb){const T=a.target();a.Tb=[(T.x-ME.x)*a.f/0.82,T.y/0.82];}
     Object.assign(a,solveReach(a.hand,a.f,a.Tb));a.dur=0.95+0.75*a.c/ARM.crouchMax;a.phase='go';a.t=0;return;}
+  if(a.phase==='coat')return coatTick(a,dt);
   a.t+=dt/a.dur;
   if(a.t>=0.5&&!a.did){a.did=true;const it=a.it,arm=armOf(a.hand);
     if(a.kind==='take'||a.kind==='hatoff'){RIG.root.updateMatrixWorld(true);arm.el.attach(it.g);it.from.copy(it.g.position);it.k=0;HANDS[a.hand]=it;Object.assign(it,{hand:a.hand,head:false,area:null,pos:null,place:null});
@@ -3239,11 +3396,11 @@ function handsTick(dt){
       it.k=Math.min(1,it.k+dt/0.16);
       if(!it.hand){const target=it.head?RIG.hatHome:new THREE.Vector3(...it.pos);it.g.position.lerpVectors(it.from,target,sm(it.k));}
     }
-    const t=it.thing,free=!!freeHand(it);t.off=it.hand||it.head||it.area!==AREA.id;
+    const t=it.thing,free=!!freeHand(it);t.off=it.hand||it.head||it.worn||it.area!==AREA.id;
     if(!t.off){t.area=it.area;t.at=[it.pos[0],it.pos[2]+0.5];t.verb=free?it.verb:'Your hands are full (Q puts a thing down)';}}
   for(const p of Object.values(PLACES)){const it=ITEMS[p.accepts],t=p.thing;
-    t.off=p.area!==AREA.id||!(it.hand||it.head)||Object.values(ITEMS).some(i=>i.place===p.id&&!i.hand&&!i.head);
-    if(!t.off&&it.head&&!freeHand(it))t.verb='Your hands are full (Q puts a thing down)';else t.verb=p.verb;}
+    t.off=p.area!==AREA.id||!(it.hand||it.head||it.worn)||Object.values(ITEMS).some(i=>i.place===p.id&&!i.hand&&!i.head&&!i.worn);
+    if(!t.off&&(it.head||it.worn)&&!freeHand(it))t.verb='Your hands are full (Q puts a thing down)';else t.verb=p.verb;}
   // the lantern lights the basement only; carried up the stairs, it goes back on its hook
   RIG.lamp.visible=!TITLE.on;}
 function world(){
@@ -3581,7 +3738,7 @@ async function boot(){
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk,patrons:W.patrons}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
-    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,rig:RIG,arm:ARM,hands:HANDS,items:ITEMS,places:PLACES,grab:()=>GRAB,take:id=>takeItem(ITEMS[id]),place:id=>usePlace(PLACES[id]),putDown:()=>putDown(),hat:()=>hatKey(),give:(id,h)=>{const it=ITEMS[id];if(id==="hat"&&!h)toHead(it);else toHand(it,h||it.pref);saveItems();},say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
+    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,rig:RIG,arm:ARM,hands:HANDS,items:ITEMS,places:PLACES,grab:()=>GRAB,take:id=>takeItem(ITEMS[id]),place:id=>usePlace(PLACES[id]),putDown:()=>putDown(),hat:()=>hatKey(),coat:()=>coatKey(),coatCfg:COAT,give:(id,h)=>{const it=ITEMS[id];if(id==="hat"&&!h)toHead(it);else toHand(it,h||it.pref);saveItems();},say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)
   requestAnimationFrame(frame);

@@ -52,7 +52,7 @@ window.ArchivistSaves = (() => {
     const items = {};
     if (record(game.items)) for (const [id, at] of Object.entries(game.items)) {
       if (!/^[\w-]+$/.test(id) || !record(at)) continue;
-      if (at.hand === 'L' || at.hand === 'R' || at.head === true) items[id] = at.head ? { head: true } : { hand: at.hand };
+      if (at.hand === 'L' || at.hand === 'R' || at.head === true || at.worn === true) items[id] = at.head ? { head: true } : at.worn ? { worn: true } : { hand: at.hand };
       else if (typeof at.area === 'string' && Array.isArray(at.pos) && at.pos.length === 3 && at.pos.every(Number.isFinite))
         items[id] = { area: at.area, pos: at.pos, ...(typeof at.place === 'string' ? { place: at.place } : {}) };
     }
