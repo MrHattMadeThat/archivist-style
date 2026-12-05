@@ -33,6 +33,7 @@
   const G = (text, more) => ({ who: 'gage', text, ...more });
   const M = (text, more) => ({ who: 'hanlon', text, ...more });
   const C = (text, more) => ({ who: 'cabman', text, ...more });
+  const K = (text, more) => ({ who: 'keeper', text, ...more });
 
   // stage: { obj (the To do note: text, or a function of the area you are in), goal (what the pointing hand marks: a
   // thing's id, or 'shelf' for the right shelf), case/fetch/file (which case), harrow ('home' | 'desk' | 'stacks' |
@@ -560,6 +561,17 @@
   // the desk at a stage with no case can still hold a surprise
   const deskEvent = (stage) => (stage === 'drawer' ? DRAWER : null);
 
+  // Mr. Cobb keeps the collections in the basement stores (docs/BASEMENT_FETCH.md). His line for each day's new
+  // layout is in js/basement-layouts.js; these are for talking to him, lost students and getting through.
+  const keeper = () => [
+    K('The stacks are past the stores, on the far left. The shelf letters are painted on top.'),
+    K('Lost? Say so. I know where everything is. Today, anyway.'),
+  ];
+  const stores = {
+    help: [K('Lost? Stop there. Now go where I tell you. Round the crates... left... left again. There!')],
+    through: (s) => [Y(s <= 40 ? `Through the stores in ${s} seconds. Not one shin barked.` : `Through the stores in ${s} seconds. Found the way myself.`)],
+  };
+
   // walking through a door can move the story on
   const onEnter = (stage, area) => {
     if (stage === 'upstairs' && area === 'office') return 'meet';
@@ -568,7 +580,7 @@
   };
 
   window.STORY = {
-    stages, talk: { harrow, attendant, hanlon, gage, folk, tom, rowe }, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
+    stages, talk: { harrow, attendant, hanlon, gage, folk, tom, rowe, keeper }, stores, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
     opening, look, sleep, nickel, waitHarrow: WAIT_HARROW,
   };
 })();

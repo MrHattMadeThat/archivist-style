@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character studies · The Bottom Shelf</title>
+  <style>
+    :root { color-scheme: light; --paper: #eee6d4; --ink: #22252c; --muted: #5d5449; --rule: #b2a38a; --brass: #e8bc76; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #d5c9b1; font: 1rem/1.5 Georgia, serif; }
+    main { max-width: 1120px; margin: auto; padding: 0 clamp(18px, 4.8vw, 64px) 56px; background: var(--paper); min-height: 100vh; }
+    header { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; padding: 27px 0 13px; border-bottom: 1px solid var(--rule); }
+    header span, .tag, .figure-label { font: 700 .75rem/1.3 system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 600 .875rem system-ui, sans-serif; }
+    nav a { color: var(--muted); text-underline-offset: .24em; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { max-width: 820px; font-weight: 400; font-size: clamp(2.8rem, 7vw, 6.15rem); letter-spacing: -.055em; line-height: 1; margin: 40px 0 12px; }
+    .intro { max-width: 56ch; color: var(--muted); font-size: 1.1rem; margin-bottom: 26px; }
+    .profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { min-width: 0; margin: 0; display: flex; flex-direction: column; background: #f7f0e0; border: 1px solid var(--rule); }
+    .plate { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 66% 28%, #504334 0%, #2c3039 45%, #151e2c 81%); }
+    .plate::before { content: ''; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 22px, #ead3a21a 22px 23px); mask-image: linear-gradient(90deg, #000, transparent 75%); }
+    canvas { display: block; width: 100%; height: auto; }
+    .tag { position: absolute; top: 12px; left: 12px; color: #f6e4c0; text-shadow: 0 1px 3px #000; }
+    figcaption { padding: 12px 15px 15px; }
+    h3 { font-weight: 600; font-size: 1.2rem; line-height: 1.2; margin-bottom: 4px; }
+    figcaption p, .section-head p, .note { color: var(--muted); }
+    .section-head { display: flex; gap: 12px 26px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-top: 1px solid var(--rule); margin: 36px 0 15px; padding-top: 17px; }
+    h2 { font-size: clamp(1.75rem, 4vw, 2.6rem); font-weight: 400; letter-spacing: -.04em; line-height: 1.1; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--rule); background: #e6dac1; font: 500 .875rem system-ui, sans-serif; }
+    .controls label { display: grid; gap: 4px; }
+    .controls .joints { display: flex; align-items: center; gap: 7px; min-height: 38px; white-space: nowrap; }
+    input[type='checkbox'] { accent-color: #755225; width: 17px; height: 17px; margin: 0; }
+    button, select { min-height: 38px; padding: 5px 10px; border: 1px solid #7b6b56; border-radius: 2px; background: #fff8e9; color: var(--ink); font: inherit; }
+    button, select, input[type='range'] { cursor: pointer; }
+    button { background: #232e3e; border-color: #232e3e; color: #fff7e6; min-width: 78px; }
+    :focus-visible { outline: 3px solid #8e5000; outline-offset: 3px; }
+    input[type='range'] { accent-color: #755225; margin: 0; min-height: 38px; width: 100%; }
+    .scrub { flex: 1 1 145px; min-width: 115px; }
+    small { font: 600 .77rem system-ui, sans-serif; color: var(--muted); }
+    .gaits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .gaits .plate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: radial-gradient(ellipse at 65% 65%, #494135, #262e39 60%, #171f2c 87%); }
+    .gaits .plate > div { position: relative; }
+    .gaits .plate > div + div { border-left: 1px solid #e8bc7644; }
+    .gaits figcaption { flex: 1; }
+    .note { margin-top: 12px; font-size: .95rem; }
+    .npc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .npc-grid .plate { display: grid; grid-template-columns: 1fr 1fr; }
+    .npc-grid .plate > div { position: relative; }
+    .npc-grid .plate > div + div { border-left: 1px solid #e8bc7644; }
+    .figure-label { text-align: center; color: #f6e4c0; padding: 8px 5px 10px; }
+    #load-error { padding: 14px; background: #fff3e3; border: 1px solid #a34d31; }
+    @media (max-width: 630px) {
+      .profiles, .npc-grid, .gaits { grid-template-columns: 1fr; }
+      .profiles .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+      .profiles .plate { display: grid; align-content: end; }
+      .profiles figcaption { align-self: center; }
+      .tag { top: 7px; left: 7px; font-size: .64rem; }
+    }
+  </style>
+  <script src="../../js/character-motion.js?v=1" defer></script>
+  <script src="character-review.js?v=3" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <span>The Bottom Shelf</span>
+    <nav aria-label="Review sections"><a href="#profiles">Profiles</a><a href="#movement">Movement</a><a href="#museum-staff">Museum staff</a></nav>
+  </header>
+  <h1>The Archivist in profile</h1>
+  <p class="intro" id="profiles">The softer profile with the original tall, narrow hat, shown facing both ways.</p>
+  <p id="load-error" role="alert" hidden>The sprite sheet could not load. Keep the review files together and reopen the page.</p>
+  <noscript>Enable JavaScript to view the character artwork and animations.</noscript>
+
+  <section class="profiles" aria-label="Side profile comparison">
+    <figure class="card">
+      <div class="plate"><span class="tag">Current</span><canvas width="640" height="528" data-portrait="current" role="img" aria-label="Current Archivist profile with tall hat"></canvas></div>
+      <figcaption><h3>Original profile</h3><p>The tall hat, separate nose shape and round spectacles from the game.</p></figcaption>
+    </figure>
+    <figure class="card">
+      <div class="plate"><span class="tag">Facing left</span><canvas width="640" height="528" data-portrait="left" role="img" aria-label="Softer Archivist profile facing left with the original tall hat"></canvas></div>
+      <figcaption><h3>Softer profile</h3><p>The rounded cheek and tucked ear sit between the far brim and the original crown and near brim.</p></figcaption>
+    </figure>
+    <figure class="card">
+      <div class="plate"><span class="tag">Facing right</span><canvas width="640" height="528" data-portrait="right" role="img" aria-label="Softer Archivist profile facing right with the original tall hat"></canvas></div>
+      <figcaption><h3>Softer profile</h3><p>The jaw overlaps the neck, which tucks behind the coat collar.</p></figcaption>
+    </figure>
+  </section>
+
+  <section id="movement" aria-labelledby="movement-title">
+    <div class="section-head"><h2 id="movement-title">Walk and speed-walk</h2><p>Pause or scrub to compare foot placement.</p></div>
+    <div class="controls" id="controls">
+      <button id="play" type="button">Pause</button>
+      <label>Knees<select id="knees"><option value="hinged">Hinged</option><option value="rigid">Rigid</option></select></label>
+      <label class="joints"><input id="joints" type="checkbox"> Show joints</label>
+      <label class="scrub" for="phase"><span>Stride <small id="phase-label">0%</small></span><input id="phase" type="range" min="0" max="100" value="0"></label>
+    </div>
+    <div class="gaits">
+      <figure class="card" data-gait="purposeful">
+        <div class="plate">
+          <div><span class="tag">Facing left</span><canvas width="560" height="700" data-facing="-1" role="img" aria-label="Purposeful walk facing left with the case on the near side"></canvas></div>
+          <div><span class="tag">Facing right</span><canvas width="560" height="700" data-facing="1" role="img" aria-label="Purposeful walk facing right with the case on the far side"></canvas></div>
+        </div>
+        <figcaption><h3>Purposeful walk</h3><p>A longer reach with an easy swing in the free arm.</p></figcaption>
+      </figure>
+      <figure class="card" data-gait="long">
+        <div class="plate">
+          <div><span class="tag">Facing left</span><canvas width="560" height="700" data-facing="-1" role="img" aria-label="Long-stride speed-walk facing left with the case on the near side"></canvas></div>
+          <div><span class="tag">Facing right</span><canvas width="560" height="700" data-facing="1" role="img" aria-label="Long-stride speed-walk facing right with the case on the far side"></canvas></div>
+        </div>
+        <figcaption><h3>Long-stride speed-walk</h3><p>More reach and a slight forward lean, with a foot on the floor through the cycle.</p></figcaption>
+      </figure>
+    </div>
+    <p class="note">The suitcase stays in his left hand. It sits in front of the coat when he faces left and behind the coat when he faces right.</p>
+  </section>
+
+  <section id="museum-staff" aria-labelledby="staff-title">
+    <div class="section-head"><h2 id="staff-title">Museum staff</h2><p>Two small portrait cleanup studies.</p></div>
+    <div class="npc-grid">
+      <figure class="card">
+        <div class="plate">
+          <div><canvas width="400" height="440" data-staff="attendant" role="img" aria-label="Current attendant portrait"></canvas><div class="figure-label">Current</div></div>
+          <div><canvas width="400" height="440" data-staff="attendant-study" role="img" aria-label="Attendant portrait study with clearer swept hair and pencil"></canvas><div class="figure-label">Study</div></div>
+        </div>
+        <figcaption><h3>The attendant</h3><p>Her chin sits in front of the neck and collar. Fewer hair strokes make the pencil easier to spot.</p></figcaption>
+      </figure>
+      <figure class="card">
+        <div class="plate">
+          <div><canvas width="400" height="440" data-staff="harrow" role="img" aria-label="Current Mr. Harrow portrait"></canvas><div class="figure-label">Current</div></div>
+          <div><canvas width="400" height="440" data-staff="harrow-study" role="img" aria-label="Mr. Harrow portrait study with clearer whisker contours and pince-nez ribbon"></canvas><div class="figure-label">Study</div></div>
+        </div>
+        <figcaption><h3>Mr. Harrow</h3><p>Longer strokes define the whiskers, and the pince-nez ribbon reads against the collar.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>

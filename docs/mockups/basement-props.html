@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basement stores · The Bottom Shelf</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#222925;color:#eee4cd;font:16px Georgia,serif}
+header,main{max-width:1500px;margin:auto;padding:18px 4vw}header{border-bottom:1px solid #717568}
+h1{font:normal clamp(34px,4vw,58px) Georgia;margin:.15em 0 .28em}nav{display:flex;gap:1.4em}
+nav a{color:#d5ccb4;padding:8px 0;text-decoration:none}nav a[aria-current]{color:#ffd68b;border-bottom:2px solid}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+article{background:#d7ccb2;color:#272923;padding:15px;border-top:4px solid #a98854}h2,h3{font-weight:normal;margin:0 0 .4em}
+article canvas{display:block;margin:auto}figure{margin:0;background:#c1b79e;padding:9px;overflow:auto}figcaption,.meta,nav,.save,summary{font:13px/1.5 'Courier New',monospace}.meta{margin:5px 0}article p{min-height:2.2em}summary{cursor:pointer;margin:.5em 0}.save{color:#334e48}section>canvas{width:100%;height:auto;background:#343d39}section[hidden]{display:none}
+</style>
+<style>
+article h3{margin-top:.6em}section{scroll-margin-top:185px}figcaption{color:#4c473a}
+</style>
+<header><h1>Basement stores</h1><nav aria-label="Review views"><a href="#cabinet">Cabinet</a><a href="#floor">Floor test</a><a href="#maze">Sample maze</a></nav></header>
+<main><section id="cabinet"><div id="cards"></div></section>
+<section id="floor" hidden><h2>Floor test</h2><canvas width="1400" height="980" aria-label="Tiling runs, elevated bridge and landmarks flanked by crates"></canvas></section>
+<section id="maze" hidden><h2>Sample maze</h2><canvas width="1400" height="560" aria-label="Perspective basement with a marked aisle from the stair to the destination shelf"></canvas></section></main>
+<script src="../../js/basement-props.js"></script>
+<script>
+'use strict';
+const pieces=window.BasementProps, images=new Map();
+function sprite(p,scale=1){
+  const c=document.createElement('canvas');c.width=p.w*scale;c.height=p.h*scale;
+  const ctx=c.getContext('2d');ctx.scale(scale,scale);p.draw(ctx,p.w,p.h);return c;
+}
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+// Show one of each design first, then the other cuts of each tiling family.
+const cabinetOrder=[...pieces.filter(p=>!p.family || p.variant==='left'),
+  ...pieces.filter(p=>p.family && p.variant!=='left')];
+for(const p of cabinetOrder){
+  const c=sprite(p);images.set(p.id,c);
+  const card=el('article',''), fig=el('figure','');fig.append(c,el('figcaption','1×'));
+  const zoom=el('details',''), large=el('figure','');
+  zoom.append(el('summary','Inspect at 3×'),large);
+  const enlarged=()=>large.firstChild || large.appendChild(sprite(p,3));
+  zoom.ontoggle=()=>{if(zoom.open)enlarged()};
+  const save=el('a','Save transparent PNG');save.className='save';save.href='#';save.download=p.id+'.png';
+  save.onclick=()=>{save.href=enlarged().toDataURL()};
+  const meta=el('div',[p.cells.join(' × '),p.height+' ('+p.heightUnits+' u)',p.role].join(' · '));meta.className='meta';
+  card.append(fig,el('h3',p.name),meta,el('p',p.note),zoom,save);document.querySelector('#cards').append(card);
+}
+function view(){
+  const id=['floor','maze'].includes(location.hash.slice(1))?location.hash.slice(1):'cabinet';
+  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
+  for(const a of document.querySelectorAll('nav a')){a.removeAttribute('aria-current');if(a.hash==='#'+id)a.setAttribute('aria-current','page')}
+}
+addEventListener('hashchange',view);view();
+const byId=new Map(pieces.map(p=>[p.id,p]));
+function stamp(c,id,x,y,scale){
+  const p=byId.get(id);
+  c.drawImage(images.get(id),x-p.anchor[0]*scale,y-p.anchor[1]*scale,p.w*scale,p.h*scale);
+}
+function stroke(c,points,color,width=1){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function polygon(c,points,color){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();c.fillStyle=color;c.fill();
+}
+function caption(c,text,x,y,size=18){
+  c.fillStyle='#ebdfc5';c.font=size+'px Georgia';c.fillText(text,x,y);
+}
+const landmarks=pieces.filter(p=>p.role==='landmark');
+function floorTest(){
+  const canvas=document.querySelector('#floor canvas'),c=canvas.getContext('2d');
+  canvas.height=445+Math.ceil(landmarks.length/3)*165;
+  c.fillStyle='#363f3d';c.fillRect(0,0,canvas.width,canvas.height);
+  function grid(x,y,n,unit){
+    for(let i=0;i<=n;i++)stroke(c,[[x+i*unit,y-20],[x+i*unit,y+16]],'#777c6e');
+    for(const offset of [-20,0,16])stroke(c,[[x,y+offset],[x+n*unit,y+offset]],'#777c6e');
+    return (id,at,lift=0)=>stamp(c,id,x+at*unit,y-lift*unit,unit/110);
+  }
+  let at=grid(35,172,6,68);
+  ['left','mid-a','mid-b','mid-a','mid-b','right'].forEach((v,i)=>at('crate-'+v,i));
+  caption(c,'Six-cell packing wall',35,205);
+  at=grid(545,172,3,68);
+  for(let y=0;y<=1;y++)['left','mid-a','right'].forEach((v,i)=>at('crate-'+v,i,y));
+  caption(c,'Two crates high',545,205);
+  at=grid(825,172,8,64);at('ramp-right',0);at('crate-left',2);at('crate-right',3);
+  at('crate-left',6);at('crate-right',7);at('bridge',4,1-byId.get('bridge').heightUnits);
+  caption(c,'Ramp, platforms and plank bridge',825,205);
+  at=grid(35,385,8,58);
+  ['left','mid-a','mid-b','right'].forEach((v,i)=>at('rack-'+v,2*i));
+  caption(c,'Storage bays',35,418);
+  at=grid(600,385,4,68);
+  ['left','mid-a','mid-b','right'].forEach((v,i)=>at('trunk-'+v,i));
+  caption(c,'Steamer trunks',600,418);
+  at=grid(953,385,6,64);
+  at('frames',0);at('pallets',1);at('half-crate',2);at('crate-left',3);at('ramp-left',4);
+  caption(c,'Low obstacles and descending ramp',953,418);
+  landmarks.forEach((p,i)=>{
+    const x=35+i%3*455,y=568+Math.floor(i/3)*165;
+    const put=grid(x,y,p.cells[0]+2,50);
+    put('crate-left',0);put(p.id,1);put('crate-right',1+p.cells[0]);
+    caption(c,p.name,x,y+32);
+  });
+}
+function maze(){
+  const c=document.querySelector('#maze canvas').getContext('2d');
+  // Use the game's camera height, setback and aim. Fit the whole floor to the sheet.
+  const pitch=Math.atan2(4.8-2.3,10.6+1.9),cs=Math.cos(pitch),sn=Math.sin(pitch);
+  function project(x,y,z){
+    const forward=14.6-z,below=4.8-y,depth=forward*cs+below*sn;
+    return [700+(x-7)*690/depth,175+(below*cs-forward*sn)*690/depth];
+  }
+  const quad=(corners,color)=>polygon(c,corners.map(v=>project(...v)),color);
+  c.fillStyle='#222b2d';c.fillRect(0,0,1400,720);
+  quad([[0,0,0],[14,0,0],[14,3.4,0],[0,3.4,0]],'#5c6268');
+  for(let row=0;row<7;row++){
+    const y=row*.46;
+    stroke(c,[project(0,y,0),project(14,y,0)],'#454951',2);
+    for(let i=.55+(row%2)*.65;i<14;i+=1.4)stroke(c,[project(i,y,0),project(i,y+.46,0)],'#454951',2);
+  }
+  for(let z=0;z<8;z++)for(let x=0;x<14;x++){
+    quad([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#727264':'#78776a');
+  }
+  for(let x=0;x<=14;x++)stroke(c,[project(x,0,0),project(x,0,8)],'#56594e');
+  for(let z=0;z<=8;z++)stroke(c,[project(0,0,z),project(14,0,z)],'#56594e');
+  const row=(type,n)=>Array.from({length:n},(_,i)=>type+'-'+(i===0?'left':i===n-1?'right':i%2?'mid-a':'mid-b'));
+  const layout=[];
+  function run(x,z,ids){
+    for(const id of ids){layout.push({x,z,id});x+=byId.get(id).cells[0]}
+  }
+  run(1,0,row('rack',3));run(12,0,['rack-right']);
+  run(2,2,row('crate',4));run(8,2,row('trunk',3));
+  run(0,4,row('trunk',3));run(4,4,row('crate',5));run(11,4,row('crate',3));
+  run(2,6,row('crate',3));run(8,6,row('trunk',4));
+  run(6,7,['whale-vertebra']);run(9,0,['pallets']);
+  // Each bend lies on the centre of an open cell; the last point faces the shelf.
+  const route=[[.5,7.5],[.5,5.5],[3.5,5.5],[3.5,3.5],[6.5,3.5],[6.5,1.5],[12.5,1.5]];
+  c.save();c.setLineDash([5,6]);stroke(c,route.map(([x,z])=>project(x,.01,z)),'#e9d4a1',2.3);c.restore();
+  for(let i=0;i<4;i++){
+    const x=i*.25, level=(4-i)*.15;
+    quad([[x,level,7],[x+.25,level,7],[x+.25,level,8],[x,level,8]],'#bdaf8d');
+    quad([[x,level,8],[x+.25,level,8],[x+.25,0,8],[x,0,8]],'#76644e');
+    quad([[x+.25,level,8],[x+.25,level,7],[x+.25,level-.15,7],[x+.25,level-.15,8]],'#594d3d');
+    stroke(c,[project(x,level,8),project(x+.25,level,8),project(x+.25,level,7)],'#403b32',1.5);
+  }
+  for(const {x,z,id} of layout.sort((a,b)=>a.z-b.z)){
+    const [sx,sy]=project(x,0,z+1),s=(project(x+1,0,z+1)[0]-sx)/110;
+    stamp(c,id,sx,sy,s);
+  }
+  function label(text,x,z,dy){
+    const [sx,sy]=project(x,0,z);stroke(c,[[sx,sy],[sx,sy+dy]],'#e5c997',1.4);
+    c.textAlign='center';caption(c,text,sx,sy+dy+(dy<0?-8:20),20);c.textAlign='start';
+  }
+  label('Stairs',.5,8,22);label('Fetch shelf',13,.7,-152);
+}
+floorTest();maze();
+</script></html>

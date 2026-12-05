@@ -512,6 +512,53 @@ Read `README.md` first. This file is for agents working in the repo.
 - Verified 2026-12-04 at 1366 × 650 with the real frame loop: both doors by E, tap-to-walk to every card in both
   maps, a card opening, the picture books opening from the library; no console errors.
 
+## The stores: a daily maze on the way to the stacks (2026-12-04, evening)
+
+- **The user** wanted a little action, once a day, that can't be played on its own: the basement floor between the
+  stairs and the stacks is now a maze that **Mr. Cobb** (keeper of the collections, invented, placeholder townsman)
+  rearranges every fetch day. Plan and decisions: `docs/BASEMENT_FETCH.md`. No ghosts, nothing hurts, no failing.
+- **Art**: Codex's cut-paper props in `js/basement-props.js` (`window.BasementProps`, 110 px a unit, anchored at the
+  front-left corner of their floor cells; review sheet `docs/mockups/basement-props.html`, check
+  `node scripts/check-basement-props.mjs`). Built as `TX.bprops` with no margin or grain (they have their own cut).
+- **Layouts**: `js/basement-layouts.js` (9 × 20 cells of letters, one per fetch stage, plus `open`; `forStage` picks the
+  last one at or before the stage). `node scripts/check-basement.mjs` (also run by check.mjs) walks the game's own
+  collision rules from the stairs to every shelf and fails a layout that is blocked, barely a maze, or too long.
+  **If you move the shelves, the sort table or the basement's bounds, update the numbers at the top of that check.**
+- **Code** (world.js, "THE STORES"): `placeStores()` (from placeCast) swaps the pieces and their `BOXES`;
+  `storesTick()` fades tall pieces in front of you, times the fetch, and at `HELP_AFTER` (75 s) has Mr. Cobb call out
+  and walks you to the stacks; `cobbGreets()` after a door into the basement. Solids are 0.8 wide in 1-unit cells so
+  a one-cell gap is walkable (RAD 0.42). Rooms may set `cam` (`CAMV()` reads the room first).
+- **Moved**: the basement is x 100..140 now. Shelves at 102.4 / 105.2 / 108, `HARROW_AT.stacks` 109.3, `DO.toStacks`
+  puts you at 106.4.
+- **3D pass (2026-12-04, late; the user: textures need work, much more stuff, crates looked like turnstiles)**:
+  `js/basement-3d.js` (`window.Basement3D`) builds every box-shaped thing as real geometry: crates, trunks, racks
+  (posts, five boards, filled with pasteboard boxes and jars), half crates, pallets with loads, barrels (a lathe),
+  the chart barrel, and two new letters, `b` (a heap of boxes) and `o` (a barrel). One canvas atlas per box (front |
+  side over top) with the gaslight PAINTED IN (the game is unlit): lit warm tops, fronts darkening to the floor,
+  hatched sides, 5 px ink edges. Codex's flat props stay only for the landmarks (whale bone, antlers, sheeted
+  things, ship, frames, trolley). A floor crate is `CRATE_H` 0.88 high and square in its cell, ready to be a climbing
+  block (step 5). Tall pieces fade through their own materials (`STORES.tall[].mats`). The back wall of the stores
+  has pipes and six loaded wall shelves (`dressWall`, `wallShelf`, no collision). Floor and cellar walls were
+  redrawn in world units (`roughStone`, `drawStoneFloor` 2048 × 1024 tiling both ways, `drawCellarWall` at 1600 ×
+  1040: coursed granite with some red sandstone, limewash, a damp band, the joists above in section). Every layout
+  got a full back row and clutter in its dead corners; 16 floor scraps instead of 5. Check still passes (30 open,
+  40–53.5 for the fetch days). Verified in the preview with `frame()` shots and the real loop; not seen on a lab PC.
+- **Dense mazes (2026-12-04, night; the user)**: landmarks stay FLAT (a 3D trial was shown and turned down). Flat
+  pieces may only block the way toward or away from the camera, so both cells beside one must be solid; they can
+  also stand ON crates, stacks and trunks through a layout's optional `top` grid (f M W, r rope, l lantern). The six
+  fetch-day layouts were remade about 50% full with 4–5 fake paths and a second way through each, from
+  `node scripts/design-basement.mjs [seed] [--d 0.4] [--must W,S]` (a design aid that prints candidate rows to
+  paste and touch up; not used by the game). `scripts/check-basement.mjs` now also fails a layout that breaks the
+  flat rule, is under 50% filled (rows 1–7), has fewer than 3 fake paths of 3+ cells, or has only one way.
+  **One-cell aisles leave ~0.36 units of play**, so in the stores tap-to-walk routes through cell middles with a
+  wider corner pad (`routeTo`), and a blocked arrow key slides you to the nearest sideways spot where that way is
+  open (`cornerHelp`). A lower stores camera (h 5.9, back 9.4) with the flat pieces leaning back 0.32 rad was tried
+  and the user kept the original (h 6.8, back 8.8, upright). Column 0 is a thin sliver beside the partition (its cell middle is blocked). Verified: the
+  game's routing and a sloppy one-key-at-a-time keyboard bot both get through all six; real frame loop, no errors.
+- Verified 2026-12-04 in the preview (800 × 600): every layout rendered, tap-to-walk through p1fetch and the help walk
+  through fetch4 (hardest), Mr. Cobb's greeting at the real door, the fade, the arrow keys in the real frame loop
+  stopped by a crate wall, the stacks with the normal camera; no console errors. Not checked: phone sizes, a student.
+
 ## Patrons: people bring the questions (2026-12-04)
 
 - **The new loop** (user, 2026-12-04; plan and status in `docs/PATRONS.md`): a patron asks → pull the box → the desk,

@@ -795,15 +795,63 @@ function drawShelfUnit(name){return(ctx,W,H)=>{
 function drawSortTable(ctx,W,H){const top=box(0,60,W,18,1.5);for(const x of [16,W-34]){const l=box(x,76,18,H-80,1);fill(ctx,l,P.woodDark);ink(ctx,l,2);}fill(ctx,top,P.woodLight);ink(ctx,top,2.5);
   const b1=box(30,10,90,52,1);fill(ctx,b1,'#7a6a52');ink(ctx,b1,2);const lb=box(46,22,58,18,0.5);fill(ctx,lb,P.paper);ink(ctx,lb,1);
   for(let k=0;k<5;k++){ctx.save();ctx.translate(200+k*4,56-k*3);ctx.rotate(rr(-0.1,0.1));const p=box(-40,-4,80,6,0.5);fill(ctx,p,P.paper);ink(ctx,p,1);ctx.restore();}}
-function drawStoneFloor(ctx,W,H){ctx.fillStyle=mix(P.stoneDark,P.ink,0.45);ctx.fillRect(0,0,W,H);
-  for(let r=0;r<8;r++){let x=-rr(0,80);const y=r*H/8;while(x<W){const w=rr(90,170);const f=box(x+3,y+3,w-6,H/8-6,1.5);fill(ctx,f,mix(P.stoneDark,P.stone,rr(0,0.35)));mottle(ctx,f,P.ink,0.18,8,10,[x,y,w,H/8]);x+=w;}}}
-function drawCellarWall(room){return(ctx,W,H)=>{
-  ctx.fillStyle=mix(P.stoneDark,P.ink,0.5);ctx.fillRect(0,0,W,H);
-  for(let r=0,y=0;y<H;r++){const h=rr(42,64);let x=-rr(0,60);while(x<W){const w=rr(70,140);const st=path([[x+3,y+3],[x+w-3,y+rr(1,5)],[x+w-rr(1,5),y+h-3],[x+rr(2,6),y+h-rr(1,5)]],{smooth:false,jit:2});fill(ctx,st,mix(P.stoneDark,P.stone,rr(0,0.4)));mottle(ctx,st,P.ink,0.2,6,10,[x,y,w,h]);ink(ctx,st,1.6);x+=w;}y+=h;}
-  for(let i=0;i<9;i++){const x=rr(0,W),len=rr(80,260);const g=ctx.createLinearGradient(0,60,0,60+len);g.addColorStop(0,hexA(P.ink,0.4));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,60,rr(10,36),len);}
-  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.55));gb.addColorStop(0.35,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
-  line(ctx,[[0,64],[W,64]],16,mix(P.stoneDark,P.ink,0.6));line(ctx,[[0,58],[W,58]],2,P.paper,0.15);for(let x=60;x<W;x+=220){const br=box(x,52,14,26,1);fill(ctx,br,P.ink);}
-  for(const dr of room.doors||[])drawDoor(ctx,dr);}}
+/* The basement's floor and walls (redrawn 2026-12-04 at the user's request: "the textures need a lot of work"). Both are
+   drawn in world units (U px a unit), so the stones are a sensible size next to the crates: flags about 0.45 deep and
+   0.5-1 wide, wall stones about 0.3 high. */
+// one rough stone: a jittered quadrilateral with a lit top edge, a shadowed foot, grit and an ink outline
+function roughStone(ctx,x,y,w,h,base,o={}){const j=o.jit??Math.min(w,h)*0.08,r=()=>rr(-j,j);
+  const pts=[[x+r(),y+r()],[x+w*rr(0.3,0.7),y+r()*0.5],[x+w+r(),y+r()],[x+w+r()*0.5,y+h*rr(0.4,0.6)],[x+w+r(),y+h+r()],[x+w*rr(0.3,0.7),y+h+r()*0.5],[x+r(),y+h+r()],[x+r()*0.5,y+h*rr(0.4,0.6)]];
+  const p=new Path2D();pts.forEach(([a,b],i)=>i?p.lineTo(a,b):p.moveTo(a,b));p.closePath();
+  ctx.fillStyle=base;ctx.fill(p);ctx.save();ctx.clip(p);
+  const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,hexA(P.paper,o.lit??0.14));g.addColorStop(0.3,hexA(P.paper,0));g.addColorStop(0.7,hexA(P.ink,0));g.addColorStop(1,hexA(P.ink,0.38));ctx.fillStyle=g;ctx.fillRect(x-j,y-j,w+2*j,h+2*j);
+  for(let i=0,n=w*h/14;i<n;i++){ctx.fillStyle=R()<0.55?hexA(P.ink,rr(0.08,0.22)):hexA(P.paper,rr(0.05,0.14));ctx.fillRect(x+rr(0,w),y+rr(0,h),rr(1,2.6),rr(1,2));}
+  if(R()<(o.crack??0.25)){ctx.strokeStyle=hexA(P.ink,0.55);ctx.lineWidth=1.2;ctx.beginPath();let cx=x+rr(0.2,0.8)*w,cy=y;ctx.moveTo(cx,cy);for(let k=0;k<4;k++){cx+=rr(-w*0.12,w*0.12);cy+=h/4;ctx.lineTo(cx,cy);}ctx.stroke();}
+  ctx.restore();ctx.strokeStyle=hexA(P.ink,o.ink??0.85);ctx.lineWidth=o.lw??1.6;ctx.stroke(p);}
+function drawStoneFloor(ctx,W,H){// 2048 x 1024, 8 x 4 units; tiles both ways
+  const U=W/8,mortar=mix(P.stoneDark,P.ink,0.55);ctx.fillStyle=mortar;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<W*H/40;i++){ctx.fillStyle=hexA(R()<0.5?P.ink:P.dust,rr(0.1,0.3));ctx.fillRect(rr(0,W),rr(0,H),2,2);}// grit in the joints
+  const rows=[];let tot=0;while(tot<H-0.3*U){const h=rr(0.38,0.5)*U;rows.push(h);tot+=h;}const k=H/tot;
+  let y=0;for(const rh0 of rows){const rh=rh0*k;let x=-rr(0,0.6)*U;const x0=x;
+    while(x<x0+W){const w=Math.min(rr(0.5,1.05)*U,x0+W-x);if(w<0.2*U)break;
+      const tone=mix(mix(P.stoneDark,P.stone,rr(0.05,0.45)),R()<0.3?'#5b5246':P.stoneDark,rr(0,0.35));
+      // drawn at x and one tile-width either side with the same dice, so the texture repeats without a seam
+      const seed=Math.floor(R()*1e9),keep=R;for(const dx of [0,-W,W]){R=mulberry(seed);roughStone(ctx,x+dx+4,y+4,w-8,rh-8,tone,{lit:0.1,crack:0.2,lw:1.5});}R=keep;
+      x+=w;}
+    y+=rh;}
+  // wear: a paler path down the middle where people walk, oil and damp stains, and scrapes from dragged crates
+  for(let i=0;i<14;i++){const cx=rr(0,W),cy=rr(0,H),r=rr(0.3,1.1)*U;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);const dark=R()<0.6;g.addColorStop(0,hexA(dark?P.ink:P.dust,dark?0.22:0.1));g.addColorStop(1,hexA(P.ink,0));
+    for(const dx of [0,-W,W])for(const dy of [0,-H,H]){ctx.save();ctx.translate(dx,dy);ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);ctx.restore();}}
+  ctx.strokeStyle=hexA(P.paper,0.09);ctx.lineWidth=1.2;for(let i=0;i<40;i++){const x=rr(0,W),y=rr(0,H),l=rr(0.3,1.2)*U,a=rr(-0.15,0.15);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke();}
+  // straw blown about, and a few dropped tacks and paper scraps
+  for(let i=0;i<70;i++){const x=rr(0,W),y=rr(0,H),l=rr(6,18),a=rr(0,TAU);ctx.strokeStyle=hexA(mix(P.leaf,P.paper,0.4),rr(0.3,0.6));ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke();}
+  for(let i=0;i<8;i++){ctx.save();ctx.translate(rr(0,W),rr(0,H));ctx.rotate(rr(0,TAU));ctx.fillStyle=hexA(P.paper,0.35);ctx.fillRect(-8,-6,16,12);ctx.restore();}}
+function drawCellarWall(room){return(ctx,W,H)=>{// 10 x 6.5 units
+  const U=W/10,mortar=mix(mix(P.stoneDark,P.plaster,0.22),P.ink,0.35);ctx.fillStyle=mortar;ctx.fillRect(0,0,W,H);
+  // coursed rubble: granite and some red sandstone (both are Saint John stone), about 0.3 high
+  const top=0.55*U;let y=top;
+  while(y<H){const h=Math.min(rr(0.24,0.36)*U,H-y+4);let x=-rr(0,0.5)*U;
+    while(x<W){const w=rr(0.35,0.85)*U;const red=R()<0.18;
+      const tone=red?mix('#6e4a3c',P.stoneDark,rr(0.1,0.45)):mix(P.stoneDark,P.stone,rr(0,0.5));
+      roughStone(ctx,x+3,y+3,w-6,h-6,tone,{jit:3.5,lit:0.16,crack:0.12,lw:1.3});x+=w;}
+    y+=h;}
+  // limewash, worn off in patches: thicker high up, flaking lower down
+  ctx.save();for(let i=0;i<60;i++){const cx=rr(0,W),cy=rr(top,H*0.75),r=rr(0.3,1.2)*U;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,hexA(P.plaster,rr(0.08,0.2)*(1-cy/H)));g.addColorStop(1,hexA(P.plaster,0));ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);}ctx.restore();
+  // damp: a dark band along the foot with a tide line, and salt bloom on it
+  const fb=H-0.9*U;const dg=ctx.createLinearGradient(0,fb,0,H);dg.addColorStop(0,hexA('#1d2620',0));dg.addColorStop(0.25,hexA('#1d2620',0.35));dg.addColorStop(1,hexA(P.ink,0.6));ctx.fillStyle=dg;ctx.fillRect(0,fb,W,H-fb);
+  ctx.strokeStyle=hexA(P.paper,0.12);ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=20)ctx.lineTo(x,fb+0.22*U+Math.sin(x*0.013)*8+rr(-3,3));ctx.stroke();
+  for(let i=0;i<500;i++){ctx.fillStyle=hexA(P.paper,rr(0.08,0.3));ctx.fillRect(rr(0,W),fb+rr(0.1,0.5)*U,rr(1,2.5),rr(1,2));}
+  // water runs down from the joints above
+  for(let i=0;i<14;i++){const x=rr(0,W),len=rr(0.8,2.6)*U;const g=ctx.createLinearGradient(0,top,0,top+len);g.addColorStop(0,hexA(P.ink,0.38));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,top,rr(0.06,0.25)*U,len);}
+  // the floor above, cut through: a sill beam with the joist ends sitting on it
+  const beam=mix(P.woodDark,P.ink,0.25);ctx.fillStyle=mix(P.ink,P.stoneDark,0.2);ctx.fillRect(0,0,W,top);
+  ctx.fillStyle=beam;ctx.fillRect(0,top-0.2*U,W,0.2*U);ctx.strokeStyle=P.ink;ctx.lineWidth=2.5;ctx.strokeRect(-2,top-0.2*U,W+4,0.2*U);
+  for(let x=0.3*U;x<W;x+=1.2*U){ctx.fillStyle=mix(P.woodDark,P.wood,rr(0.1,0.4));ctx.fillRect(x,0,0.22*U,top-0.2*U);ctx.strokeRect(x,-2,0.22*U,top-0.2*U+2);
+    ctx.strokeStyle=hexA(P.paper,0.12);ctx.lineWidth=1;for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x+0.11*U,(top-0.2*U)*0.5,4+k*5,0,TAU);ctx.stroke();}ctx.strokeStyle=P.ink;ctx.lineWidth=2.5;}
+  ctx.strokeStyle=hexA(P.paper,0.15);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,top-0.2*U+2);ctx.lineTo(W,top-0.2*U+2);ctx.stroke();
+  // iron hooks and old nails in the joints
+  for(let i=0;i<10;i++){const x=rr(0,W),y=rr(top+0.4*U,H*0.6);ctx.fillStyle=P.ink;ctx.fillRect(x,y,4,10);ctx.fillStyle=hexA('#8a4a22',0.4);ctx.fillRect(x+1,y+10,2,rr(10,40));}
+  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.6));gb.addColorStop(0.3,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.scale(W/1000,H/650);for(const dr of room.doors||[])drawDoor(ctx,dr);ctx.restore();}}
 
 /* ================= UNION STREET: the outside of No. 72 =================
    Drawn from the one photograph found: New Brunswick Museum 13305, "Natural History Society Building, Union Street,
@@ -1443,8 +1491,13 @@ const OFFICE_ROOMS=[
   {name:'The Curator’s Office',x0:60,x1:70,wp:1,sign:'THE CURATOR',win:560},
   {name:'The Landing',x0:70,x1:80,wp:3,sign:'STAFF ONLY',doors:[{x:250,label:'GALLERIES',sub:'Stairs down'},{x:750,label:'STACKS',sub:'Basement'}]},
   {name:'Your Office',x0:80,x1:90,wp:2,sign:'ARCHIVES',win:720,peel:470}];
+// the basement: the stacks (left), the stores (a maze that changes every fetch day: see THE STORES), the stairs (right).
+// The stores have a higher camera of their own (a room may set cam), so the floor reads like a plan.
+const STORES_CAM={h:6.8,back:8.8,look:0.9,ahead:1.2,m:3.8};
 const BASE_ROOMS=[
-  {name:'The Stacks',x0:120,x1:130,cellar:true,sign:'THE STACKS'},
+  {name:'The Stacks',x0:100,x1:110,cellar:true,sign:'THE STACKS'},
+  {name:'The Stores',x0:110,x1:120,cellar:true,sign:'SOCIETY STORES',cam:STORES_CAM},
+  {name:'The Stores',x0:120,x1:130,cellar:true,cam:STORES_CAM},
   {name:'Foot of the Stairs',x0:130,x1:140,cellar:true,sign:'ARCHIVES · BASEMENT',doors:[{x:500,label:'OFFICES',sub:'Stairs up'}]}];
 const LODGE_ROOMS=[
   {name:'Mrs. Hanlon’s kitchen',x0:400,x1:410,wp:4,win:300},
@@ -1467,7 +1520,7 @@ const NICKEL_ROOMS=[
 const AREAS={
   museum:{id:'museum',x0:-20,x1:20,parts:[-10,0,10],rooms:ROOMS,gas:[-17.2,-13.55,-7.05,-0.42,5.5,9.45,10.6]},
   office:{id:'office',x0:60,x1:90,parts:[70,80],rooms:OFFICE_ROOMS,gas:[63.55,67.65,75,80.45,89.1]},
-  basement:{id:'basement',x0:120,x1:140,parts:[130],rooms:BASE_ROOMS,gas:[120.9,126.7,132.6,139.1]},
+  basement:{id:'basement',x0:100,x1:140,parts:[110,130],rooms:BASE_ROOMS,gas:[100.9,106.7,115.4,124.6,132.6,139.1]},
   // outdoors: no walls or gas sconces; a camera set further back and higher, so the building fits; a thinner, bluer fog
   street:{id:'street',x0:170,x1:230,parts:[],rooms:[{name:'Union Street',x0:170,x1:230}],gas:[],outdoor:true,
     cam:{h:8.6,back:21,look:7.4,ahead:2,m:14},fog:[32,95,mix(P.far,P.skyBot,0.4)],fogDay:[18,80,'#8f979c']},
@@ -1522,9 +1575,10 @@ const THINGS=[
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
   {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
   {id:'books',kind:'books',area:'library',at:[723.4,-3.2],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
-  {id:'shelf-a-f',kind:'shelf',area:'basement',at:[122.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
-  {id:'shelf-g-o',kind:'shelf',area:'basement',at:[125.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
-  {id:'shelf-p-z',kind:'shelf',area:'basement',at:[128,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
+  {id:'shelf-a-f',kind:'shelf',area:'basement',at:[102.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
+  {id:'shelf-g-o',kind:'shelf',area:'basement',at:[105.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
+  {id:'shelf-p-z',kind:'shelf',area:'basement',at:[108,-2.9],labelY:4.4,verb:'Look at shelf P – Z',shelf:'p-z'},
+  {id:'keeper',kind:'talk',area:'basement',at:[132.3,-2.1],labelY:3.2,verb:'Talk to Mr. Cobb'},
   {id:'hanlon',kind:'talk',area:'lodgings',at:[403.9,-0.6],labelY:3.4,verb:'Talk to Mrs. Hanlon'},
   {id:'bed',kind:'bed',area:'lodgings',at:[416.4,-2.6],labelY:2.6,verb:'Go to bed'},
   {id:'trunk',kind:'look',area:'lodgings',at:[418.4,0.3],labelY:1.8,verb:'Look at the old trunk'},
@@ -1604,8 +1658,8 @@ function build(){
   TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
-  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(1000,650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
-  TX.stoneFloor=T(1024,512,drawStoneFloor,{border:0,repeat:[6,2]});
+  Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(r.cellar?1600:1000,r.cellar?1040:650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
+  TX.stoneFloor=T(2048,1024,drawStoneFloor,{border:0,grain:false,repeat:[5,2.5]});
   TX.partD=T(1000,650,drawPartition(true),{border:4,seed:700});TX.poche=T(128,128,drawPoche,{border:0,grain:false,repeat:[1,1]});TX.partE=T(1000,650,drawPartition(false),{border:4,seed:701});
   TX.vMin=T(300,260,drawVitrine('minerals'));TX.vIns=T(300,260,drawVitrine('insects'));TX.vTri=T(300,260,drawVitrine('trilobites'));
   TX.cabRocks=T(300,560,drawCabinet('rocks'));TX.cabBirds=T(300,560,drawCabinet('birds'));
@@ -1615,6 +1669,8 @@ function build(){
   TX.bench=T(300,120,drawBench,{border:5});TX.stand=T(90,180,drawStand,{border:4});TX.rug=T(640,400,drawRug,{border:0});TX.clock=T(120,300,drawClock,{border:5});TX.pend=T(40,110,drawPendulum,{border:3});
   TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,(ctx,w,h)=>drawHarHead(ctx,w,h,true),{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
   TX.bigDesk=T(440,300,drawBigDesk);TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
+  // the stores' props (Codex's js/basement-props.js): already cut paper with their own outline, so no margin or grain
+  TX.bprops={};for(const p of window.BasementProps||[])TX.bprops[p.id]={tex:T(p.w,p.h,(ctx,W,H)=>p.draw(ctx,W,H),{border:0,grain:false}),ppu:p.ppu||110,anchor:p.anchor};
   TX.shelves={};for(const[id,n] of [['a-f','A – F'],['g-o','G – O'],['p-z','P – Z']])TX.shelves[id]=T(300,560,drawShelfUnit(n),{seed:900+id.charCodeAt(0)});
   TX.sconce=T(140,210,drawSconce,{border:4});TX.glow=T(256,256,drawGlow,{border:0,grain:false});TX.moth=T(120,90,drawMoth,{border:4});TX.blob=T(128,64,drawBlob,{border:0,grain:false});
 
@@ -1642,6 +1698,10 @@ function build(){
     for(const x of a.gas){const sc=S(TX.sconce,120,70,176);sc.position.set(x,3.5,-4.93);scene.add(sc);
       const gl=S(TX.glow,256/1.5,128,128,{add:true,fog:false,opacity:0.6});gl.position.set(x,3.5+(176-60)/120,-4.9);scene.add(gl);W.gas.push(gl);
       const ww=plane(TX.glow,3.4,3.4,{add:true,opacity:0.22,order:-6});ww.position.set(x,4.3,-4.95);scene.add(ww);}}
+  /* the stores' back wall: iron pipes, and shelves on brackets loaded with boxes and jars (above your head: no collision).
+     The shelves keep clear of the gas sconces (115.4, 124.6) and the room sign over 115. */
+  if(window.Basement3D){const B3=window.Basement3D;scene.add(B3.dressWall(THREE,[[110.15,129.85]]));
+    for(const[x0,x1,y] of [[110.5,113.4,3.0],[117.3,119.9,2.95],[120.1,123.6,3.05],[125.8,129.5,3.0],[111.2,114.2,3.85],[126.4,129.2,3.9]])scene.add(B3.wallShelf(THREE,x0,x1,y));}
   /* Gesner room */
   const ex=id=>EXHIBITS.find(e=>e.id===id);
   // Layout rule for every gallery (2026-12-04): each thing on the back wall has its own stretch of wall (nothing
@@ -1704,6 +1764,7 @@ function build(){
   /* Mrs. Hanlon's boarding house, and the townspeople (placeCast puts them where the stage wants them) */
   buildLodgings();buildNickel();buildLibrary();buildHall();
   W.gage=makePerson(GAGE,'gage');W.hanlon=makePerson(HANLON,'hanlon');W.folk=FOLK.filter(f=>!PATRON_IDS.includes(f.id)).map(f=>makePerson(f,f.id));W.patrons=Object.fromEntries(PATRON_IDS.map(id=>[id,makePerson(FOLK.find(f=>f.id===id),id)]));
+  {const k=W.keeper=makePerson(COBB,'keeper'),[x,z]=COBB_AT;k.g.visible=k.shadow.visible=true;k.g.position.set(x,0,z);k.shadow.position.set(x+0.05,0.015,z+0.05);Object.assign(k.solid,{x,z});}
   W.benchReader=W.folk.find(f=>f.id==='folk2');
   TX.seatedReader=T(240,480,drawBenchReader(FOLK.find(f=>f.id==='folk2').body),{seed:1535});
   W.nickelPatrons=[
@@ -1877,7 +1938,7 @@ function buildGrid(){GW=Math.round((AREA.x1-AREA.x0)/GS);GRID=new Uint8Array(GW*
 const cellOf=(x,z)=>[clamp(Math.floor((x-AREA.x0)/GS),0,GW-1),clamp(Math.floor((z+5)/GS),0,GH-1)];
 const cellPt=(i,j)=>[AREA.x0+(i+0.5)*GS,-5+(j+0.5)*GS];
 function freeNear(i,j){if(!GRID[j*GW+i])return[i,j];for(let r=1;r<12;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH&&!GRID[b*GW+a])return[a,b];}return null;}
-function lineFree(x0,z0,x1,z1){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/0.08);for(let k=1;k<n;k++){const u=k/n;if(blocked(lerp(x0,x1,u),lerp(z0,z1,u),0.05))return false;}return!blocked(x1,z1);}
+function lineFree(x0,z0,x1,z1,pad=0.05){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/0.08);for(let k=1;k<n;k++){const u=k/n;if(blocked(lerp(x0,x1,u),lerp(z0,z1,u),pad))return false;}return!blocked(x1,z1);}
 function astar(s,g){const N=GW*GH,gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);const si=s[1]*GW+s[0],gi=g[1]*GW+g[0];gs[si]=0;const open=[si];
   const h=k=>{const dx=Math.abs(k%GW-g[0]),dz=Math.abs((k/GW|0)-g[1]);return Math.max(dx,dz)+0.414*Math.min(dx,dz);};
   while(open.length){let bi=0,bf=1e9;for(let q=0;q<open.length;q++){const f=gs[open[q]]+h(open[q]);if(f<bf){bf=f;bi=q;}}const cur=open[bi];open[bi]=open[open.length-1];open.pop();
@@ -1886,8 +1947,12 @@ function astar(s,g){const N=GW*GH,gs=new Float32Array(N).fill(1e9),from=new Int3
       if(di&&dj&&(GRID[cj*GW+a]||GRID[b*GW+ci]))continue;const ng=gs[cur]+(di&&dj?1.414:1);if(ng<gs[k]){gs[k]=ng;from[k]=cur;open.push(k);}}}
   if(from[gi]<0&&si!==gi)return null;const out=[];for(let k=gi;k!==-1&&k!==si;k=from[k])out.push(cellPt(k%GW,k/GW|0));return out.reverse();}
 function routeTo(x,z){if(!GRID)buildGrid();ME.stuck=0;const s=freeNear(...cellOf(ME.x,ME.z)),g=freeNear(...cellOf(x,z));if(!s||!g){ME.target=[];return;}
-  const raw=astar(s,g);if(!raw){ME.target=[];return;}if(!blocked(x,z))raw.push([x,z]);
-  const pts=[];let cx=ME.x,cz=ME.z,i=0;while(i<raw.length){let far=i;for(let k=raw.length-1;k>i;k--)if(lineFree(cx,cz,raw[k][0],raw[k][1])){far=k;break;}pts.push(raw[far]);[cx,cz]=raw[far];i=far+1;}
+  let raw=astar(s,g);if(!raw){ME.target=[];return;}if(!blocked(x,z))raw.push([x,z]);
+  // the stores' aisles are one cell wide, with only a hand's breadth to spare: walk down the middle of each cell and
+  // keep well clear of crate corners, or the walk catches a corner at a turn and gives up (2026-12-04)
+  const maze=AREA.id==='basement',inMaze=(px)=>px>110.2&&px<129.8;let pad=0.05;
+  if(maze){pad=0.13;raw=raw.map(([px,pz])=>{if(inMaze(px)){const c=[Math.floor(px)+0.5,Math.floor(pz)+0.5];if(!blocked(...c))return c;}return[px,pz];}).filter((q,k,a)=>!k||q[0]!==a[k-1][0]||q[1]!==a[k-1][1]);}
+  const pts=[];let cx=ME.x,cz=ME.z,i=0;while(i<raw.length){let far=i;for(let k=raw.length-1;k>i;k--)if(lineFree(cx,cz,raw[k][0],raw[k][1],pad)){far=k;break;}pts.push(raw[far]);[cx,cz]=raw[far];i=far+1;}
   ME.target=pts;}
 const base=v=>v.mode!=='side'?0:(v.facing<0?Math.PI:0);
 function wantView(vx,vz){const sp=Math.hypot(vx,vz);if(sp<1e-4)return ME.view;if(Math.abs(vx)>0.38*sp)return{mode:'side',facing:Math.sign(vx)};return{mode:vz<0?'back':'front',facing:ME.view.facing};}
@@ -1961,7 +2026,7 @@ function renderObj(){
   if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
 
 /* areas and doors */
-const CAM0={h:4.8,back:10.6,look:2.3,ahead:1.9,m:3.8},CAMV=()=>AREA.cam||CAM0;
+const CAM0={h:4.8,back:10.6,look:2.3,ahead:1.9,m:3.8},CAMV=()=>roomAt(ME.x).cam||AREA.cam||CAM0;
 const camX=x=>clamp(x,AREA.x0+CAMV().m,AREA.x1-CAMV().m);
 function snapCamera(){const c=CAMV();camPos.set(camX(ME.x),c.h,ME.z+c.back);camLook.set(camX(ME.x),c.look,ME.z-c.ahead);}
 function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pending=null;
@@ -1969,7 +2034,7 @@ function enterArea(id){AREA=AREAS[id];GRID=null;near=null;ME.target=[];ME.pendin
   applyTime();renderObj();}
 const FADE={on:false};
 function fade(mid,done){FADE.on=true;ui.fade.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{ui.fade.classList.remove('on');setTimeout(()=>{FADE.on=false;done&&done();},160);},80);},170);}
-function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&G.ticket){G.ticket=false;persist();}fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);});}
+function useDoor(d){MuseumAudio.play('creak',0.35);if(d===DOORS['to-carleton']&&G.ticket){G.ticket=false;persist();}fade(()=>{enterArea(d.to[0]);ME.x=d.to[1];ME.z=d.to[2];ME.view={mode:d.face==='back'?'back':'front',facing:1};ME.flip=null;snapCamera();const s=window.STORY.onEnter?.(G.stage,d.to[0]);if(s)setStage(s);},()=>{if(d.to[0]==='basement')cobbGreets();});}
 function stopWalking(){ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;}
 
 /* Mr. Harrow stands in his office, or beside your desk while you work through your first stack */
@@ -1977,13 +2042,13 @@ function stopWalking(){ME.target=[];ME.pending=null;for(const k in keys)keys[k]=
 function harrowTick(dt){const w=W.harWalk;if(!w)return;const p=W.har.position,[tx,tz]=w.path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),st=w.v*dt;
   if(d<=st){p.x=tx;p.z=tz;w.path.shift();if(!w.path.length){W.harWalk=null;p.y=0;return;}}else{p.x+=dx/d*st;p.z+=dz/d*st;}
   p.y=0.035*Math.abs(Math.sin(TM*5.5));}
-const HARROW_AT={home:[67.6,-2.7],desk:[86.6,-2.3],stacks:[129.3,-2.5],square:[320.6,-0.6]};
+const HARROW_AT={home:[67.6,-2.7],desk:[86.6,-2.3],stacks:[109.3,-2.5],square:[320.6,-0.6]};
 function placeHarrow(){if(!W.har)return;const where=STAGE().harrow||'home',[x,z]=HARROW_AT[where];W.har.position.set(x,0,z);const h=thing('harrow');h.at=[x,z+1.25];h.area=where==='stacks'?'basement':where==='square'?'square':'office';Object.assign(W.harSolid,{x,z});GRID=null;}
 // a speaker's face as an image, for the coaching bubbles inside the desk and the stacks
 const FACES={};function faceURL(who){if(FACES[who])return FACES[who];const sp=SPEAKERS[who],src=TX[sp.face]?.image;if(!src)return'';const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a2c33';x.fillRect(0,0,96,96);const[a,b,w,h]=sp.crop;x.drawImage(src,a,b,w,h,0,0,96,96);return FACES[who]=c.toDataURL();}
 
 /* dialogue */
-const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},tom:{name:'Tom · a pupil in Miss Lyle’s class',face:'head_tom',crop:[24,20,152,152]},fiske:{name:'Mr. Fiske · a visitor from Boston',face:'head_fiske',crop:[24,20,152,152]},rowe:{name:'Captain Rowe · sells charts on Water Street',face:'head_rowe',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
+const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},keeper:{name:'Mr. Cobb · keeper of the collections',face:'head_keeper',crop:[24,20,152,152]},tom:{name:'Tom · a pupil in Miss Lyle’s class',face:'head_tom',crop:[24,20,152,152]},fiske:{name:'Mr. Fiske · a visitor from Boston',face:'head_fiske',crop:[24,20,152,152]},rowe:{name:'Captain Rowe · sells charts on Water Street',face:'head_rowe',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
 const DLG={open:false,lines:[],i:0,reply:null,end:null,who:null};
 function say(lines,end){if(!lines||!lines.length){end&&end();return;}stopWalking();if(cardOpen)closeCard();DLG.open=true;DLG.lines=lines;DLG.i=0;DLG.reply=null;DLG.end=end;if(!CUT.lockView)faceFront();showLine();}
 function showLine(){const L=DLG.lines[DLG.i];if(!L)return endDlg();
@@ -2032,7 +2097,7 @@ const DO={
   toOffice:(L,next)=>fade(()=>{setStage(L.stage);enterArea('office');ME.x=84.6;ME.z=0.2;ME.view={mode:'front',facing:1};ME.flip=null;snapCamera();},next),
   harrowHome:(L,next)=>fade(()=>setStage(L.stage),next),
   // the Curator takes you down to the stacks
-  toStacks:(L,next)=>fade(()=>{setStage(L.stage);enterArea('basement');ME.x=126.4;ME.z=-1.1;ME.view={mode:'front',facing:1};ME.flip=null;snapCamera();},next),
+  toStacks:(L,next)=>fade(()=>{setStage(L.stage);enterArea('basement');ME.x=106.4;ME.z=-1.1;ME.view={mode:'front',facing:1};ME.flip=null;snapCamera();},next),
   // he shows you how to file the paper, at shelf P – Z (the dialogue goes on when the shelf closes)
   tutorShelf:(L,next)=>{if(!ACT())return next();ACT().shelf({shelfId:'p-z',mode:'file',carrying:G.carrying.slice(),have:[],tutor:true,face:faceURL('harrow'),
     onFile:d=>{G.carrying=G.carrying.filter(x=>x!==d);persist();renderObj();},onClose:()=>{vp.focus({preventScroll:true});next();}});},
@@ -2601,6 +2666,39 @@ function patronsTick(dt){const all=Object.values(W.patrons||{});for(const p of a
   if(!w.path.length){p.walk=null;p.g.scale.x=Math.abs(p.g.scale.x);const t=thing(p.id);
     if(w.out){patronShow(p,false);if(AREA.id==='office')MuseumAudio.play('creak',0.25);}
     else{if(t)t.off=false;Object.assign(p.solid,{x:q.x,z:q.z});GRID=null;}}}}
+/* ================= THE STORES: the basement floor between the stairs and the stacks =================
+   docs/BASEMENT_FETCH.md. Mr. Cobb (invented, like Mr. Harrow; a placeholder townsman for now) keeps the collections
+   and moves things about, so each fetch day has its own layout (js/basement-layouts.js, checked by
+   scripts/check-basement.mjs) built from Codex's cut-paper props. A fetch is timed from the first step into the
+   stores to the stacks; after HELP_AFTER seconds Mr. Cobb walks you through. No failing, nothing hurts. */
+const COBB={scale:1.0,body:{lower:'trousers',trou:'#3a3833',coat:'#8a8268',hem:372,shirt:'#c9c2b0',both:true},head:{hair:'grey',must:'walrus',mustC:'#c4bcae',specs:true,fw:46,blush:0.3}};
+const COBB_AT=[132.3,-3.3],HELP_AFTER=75;
+const STORES={id:null,stage:null,group:null,solids:[],tall:[],say:null,t:0,on:false,helped:false};
+function placeStores(){const B=window.BasementLayouts;if(!B||!TX.bprops)return;
+  if(STORES.stage!==G.stage){STORES.stage=G.stage;STORES.on=false;STORES.helped=false;}
+  const id=B.forStage(G.stage,Object.keys(window.STORY.stages));if(STORES.id===id)return;
+  if(STORES.group)scene.remove(STORES.group);for(const b of STORES.solids){const i=BOXES.indexOf(b);if(i>=0)BOXES.splice(i,1);}
+  const lay=B.parse(id),g=new THREE.Group();STORES.tall=[];
+  // boxes, barrels and racks are solid (js/basement-3d.js); the landmarks stay Codex's cut paper
+  const B3=window.Basement3D;
+  for(const p of lay.pieces){const b3=B3&&B3.build(THREE,p);if(b3){g.add(b3.group);if(p.tall&&!p.y)STORES.tall.push({mats:b3.mats,x0:p.x,x1:p.x+Math.max(1,p.cells),z:p.z,k:1});
+      else if(p.tall&&p.y){const t=STORES.tall.find(t=>t.x0===p.x&&t.z===p.z);if(t)t.mats.push(...b3.mats);}continue;}
+    const pr=TX.bprops[p.prop];if(!pr)continue;const sp=S(pr.tex,pr.ppu,pr.anchor[0],pr.anchor[1]);
+    // a crate stacked on another sits in the same plane: nudge it forward so it covers the lower one's lid
+    sp.position.set(p.x,p.y,p.z+(p.y?0.004:0));if(p.y)sp.art.renderOrder=1;g.add(sp);
+    if(p.tall)STORES.tall.push({sp,x0:p.x,x1:p.x+Math.max(1,p.cells),z:p.z,k:1});}
+  scene.add(g);STORES.group=g;STORES.id=id;STORES.say=lay.say;STORES.solids=lay.solids.map(b=>({...b}));BOXES.push(...STORES.solids);GRID=null;}
+// Mr. Cobb says why things moved, the first time you come down to a new layout
+function cobbGreets(){if(!STORES.say||G.cobbSaid===STORES.id||busy())return;G.cobbSaid=STORES.id;say(STORES.say.map(text=>({who:'keeper',text})));}
+function storesTick(dt){if(AREA.id!=='basement')return;
+  // tall things (racks, crates two high, the sheeted mount) go see-through while you're behind them
+  for(const t of STORES.tall){const hide=ME.z<t.z-0.05&&t.z-ME.z<3.4&&ME.x>t.x0-0.6&&ME.x<t.x1+0.6;t.k+=((hide?0.32:1)-t.k)*Math.min(1,dt*8);if(t.mats)for(const m of t.mats)m.opacity=t.k;else t.sp.mat.opacity=t.k;}
+  const st=window.STORY.stages[G.stage]||{};if(!st.fetch||STORES.id==='open'||busy())return;
+  const runs=G.stores||(G.stores={});if(runs[G.stage]?.done)return;
+  if(!STORES.on){if(ME.x>110&&ME.x<130){STORES.on=true;STORES.t=0;}return;}
+  STORES.t+=dt;
+  if(ME.x<110){STORES.on=false;const s=Math.round(STORES.t);runs[G.stage]={done:true,s,helped:STORES.helped};if(!STORES.helped)say(window.STORY.stores.through(s));return;}
+  if(STORES.t>HELP_AFTER&&!STORES.helped){STORES.helped=true;say(window.STORY.stores.help,()=>routeTo(108.4,-0.5));}}
 function placeCast(live){if(!W.gage)return;const st=G.stage;
   const at=(p,xz,area)=>{const on=!!xz,t=thing(p.id);p.g.visible=on;p.shadow.visible=on;if(t)t.off=!on;if(!on){p.solid.x=-1e4;return;}
     p.g.position.set(xz[0],0,xz[1]);p.shadow.position.set(xz[0]+0.05,0.015,xz[1]+0.05);Object.assign(p.solid,{x:xz[0],z:xz[1]});if(t){t.at=[xz[0]+(p.id==='hanlon'?1.5:0),xz[1]+1.2];t.area=area;}};
@@ -2615,6 +2713,7 @@ function placeCast(live){if(!W.gage)return;const st=G.stage;
   at(W.nickelPatrons[1],st!=='comet'&&[614.35,-4.1],'carleton');
   W.nickelPatrons[1].g.rotation.z=0.08;
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
+  placeStores();
   GRID=null;}
 // night or a foggy day: the stage says which. Outdoors, the sky, the moon, the fog and the gas lamps follow it.
 const isNight=()=>TITLE.on||(CUT.on&&!G.opening)||!!(window.STORY.stages[G.stage]||{}).night;
@@ -2816,10 +2915,16 @@ function interactionDistance(e){
   }
 }
 
+function cornerHelp(ix,iz,sp){const d=ix||iz,at=(a,b)=>ix?[a,b]:[b,a];// (along, side) -> (x, z)
+  const a0=ix?ME.x:ME.z,s0=ix?ME.z:ME.x;if(!blocked(...at(a0+d*sp,s0)))return;
+  // the nearest sideways position (within about half a cell) from which this way is open
+  for(let k=1;k<=13;k++)for(const sgn of [1,-1]){const sc=s0+sgn*k*0.05;
+    if(blocked(...at(a0,sc))||blocked(...at(a0+d*0.3,sc)))continue;
+    const st=sgn*Math.min(k*0.05,sp),[nx,nz]=at(a0,s0+st);if(!blocked(nx,nz)){ME.x=nx;ME.z=nz;}return;}}
 /* ---------- frame ---------- */
 const v3=new THREE.Vector3();let last=performance.now(),TM=0,hintT=0;const camPos=new THREE.Vector3(-6.8,4.8,13.2),camLook=new THREE.Vector3(-6.8,2.3,0.7);
 function step(dt){
-  TM+=dt;harrowTick(dt);patronsTick(dt);
+  TM+=dt;harrowTick(dt);patronsTick(dt);storesTick(dt);
   let ix=0,iz=0,manual=false;
   // in the opening you can't steer, but you still walk where the scene sends you (ME.target)
   if(!busy()||(CUT.on&&!DLG.open&&!FADE.on)){if(!CUT.on){ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);manual=!!(ix||iz);}
@@ -2830,6 +2935,9 @@ function step(dt){
   const speed=manual?lerp(3.1,4.7,ME.pace):3.1;
   const len=Math.hypot(ix,iz);let moved=0;
   if(len>0){ix/=len;iz/=len;const sp=speed*dt;const ox=ME.x,oz=ME.z;
+    // corner help in the stores (aisles one cell wide): an arrow key that is blocked slides you toward the nearest cell
+    // middle where that way is open, so turning into a side aisle doesn't need pixel-perfect lining up
+    if(manual&&AREA.id==='basement'&&ME.x>110&&ME.x<130&&!ix!==!iz)cornerHelp(ix,iz,sp);
     if(!blocked(ME.x+ix*sp,ME.z))ME.x+=ix*sp;if(!blocked(ME.x,ME.z+iz*sp))ME.z+=iz*sp;moved=Math.hypot(ME.x-ox,ME.z-oz);ME.dist+=moved;
     if(ME.target.length){if(moved<sp*0.25){ME.stuck+=dt;if(ME.stuck>0.35){const p=ME.pending;ME.target=[];ME.pending=null;if(p&&Math.hypot(p.at[0]-ME.x,p.at[1]-ME.z)<2.4)interact(p);}}else ME.stuck=0;}
     if(!ME.flip&&moved>sp*0.35){const want=wantView(ME.x-ox,ME.z-oz);if(want.mode!==ME.view.mode||want.facing!==ME.view.facing)ME.flip={from:ME.view,to:want,u:0};}}

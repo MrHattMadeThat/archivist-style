@@ -3,6 +3,7 @@
 import { SOURCES, BOXES, SHELVES } from '../js/desk/sources.js';
 import { CASES } from '../js/desk/cases.js';
 import { prepareAll, matches } from '../js/desk/text.js';
+import { checkBasement } from './check-basement.mjs';
 
 const docs = prepareAll(SOURCES);
 const errs = [];
@@ -127,5 +128,6 @@ for (const c of CASES) {
   if (c.fetch) for (const d of used) if (!c.fetch.includes(SOURCES[d].box)) err(c.id, `uses "${d}" but doesn't fetch its box "${SOURCES[d].box}"`);
 }
 
+errs.push(...checkBasement().errs);
 if (errs.length) { console.log(errs.join('\n')); console.log(`\n${errs.length} problem(s).`); process.exit(1); }
 console.log(`OK: ${Object.keys(SOURCES).length} papers, ${CASES.length} cases, ${CASES.reduce((n, c) => n + c.tasks.length, 0)} tasks.`);
