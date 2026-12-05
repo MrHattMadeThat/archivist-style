@@ -203,6 +203,25 @@ function drawCase(ctx){
   for(const x of [46,136]){const st=box(x,38,18,126,1);fill(ctx,st,mix(P.case,P.ink,0.4));ink(ctx,st,1.8);const bk=box(x-3,90,24,18,1);cel(ctx,bk,P.brass,{s:3,hatch:false});ink(ctx,bk,1.8);}
   ctx.save();ctx.translate(100,98);ctx.rotate(-0.1);const sk=box(-28,-18,56,34,1.2);fill(ctx,sk,P.scarfB);txt(ctx,'LOST',0,8,20,{font:FT,maxW:48});ink(ctx,sk,1.8);ctx.restore();ink(ctx,b,4);}
 
+// the hand lantern for the cellar (2026-12-04): a tin "tubular" kerosene lantern of the kind sold by the thousand
+// around 1910: wire bail, vented top, glass globe in a wire guard, the side tubes that feed air to the burner, the
+// oil fount at the bottom with its wick knob. Hung from the bail at (60,10); the flame is at (60,104).
+function drawHandLantern(ctx){const tin='#7e7f76',tinD=mix(tin,P.ink,0.35);
+  line(ctx,[[22,70],[24,30],[60,7],[96,30],[98,70]],3.4,P.ink);line(ctx,[[23,66],[26,32],[60,10]],1.2,P.paper,0.35);
+  // the globe first: warm glass, the flame, the wire guard
+  const glob=path([[44,58],[76,58],[86,78],[87,104],[80,124],[40,124],[33,104],[34,78]],{jit:0.4});
+  ctx.save();ctx.clip(glob);const g=ctx.createRadialGradient(60,100,4,60,94,44);g.addColorStop(0,'#fff3c8');g.addColorStop(0.3,P.glow);g.addColorStop(1,mix(P.glowDim,P.ink,0.35));ctx.fillStyle=g;ctx.fillRect(0,40,120,100);ctx.restore();
+  const fl=path([[60,84],[66,98],[65,108],[60,112],[55,108],[54,98]],{jit:0.3});fill(ctx,fl,'#fffbe6');ink(ctx,fl,1.2,mix(P.glow,P.ink,0.2));
+  line(ctx,[[40,66],[42,116]],1.6,'#fff1c8',0.55);// a highlight down the glass
+  ink(ctx,glob,2.6);for(const x of [47,60,73])line(ctx,[[x,58],[x+(x-60)*0.25,90],[x,124]],2.2,P.ink,0.9);line(ctx,[[33,92],[87,92]],2.4,P.ink,0.9);
+  // the side tubes, the top plate and vent cap, the fount
+  for(const x of [24,96]){const t=box(x-4,52,8,96,0.4);cel(ctx,t,tin,{s:2,hatch:false,ra:0.35});ink(ctx,t,2);}
+  const plate=path([[30,44],[90,44],[100,58],[20,58]],{smooth:false,jit:0.5});cel(ctx,plate,tin,{s:4,hatch:false});ink(ctx,plate,2.8);
+  const cap=path([[46,44],[48,32],[60,26],[72,32],[74,44]],{jit:0.4});cel(ctx,cap,tinD,{s:3,hatch:false});for(const y of [34,39])line(ctx,[[50,y],[70,y]],1.2,P.ink,0.6);ink(ctx,cap,2.4);
+  const collar=box(42,122,36,10,0.4);cel(ctx,collar,P.brass,{s:2,hatch:false});ink(ctx,collar,2);
+  const fount=path([[22,134],[98,134],[102,150],[98,166],[22,166],[18,150]],{jit:0.5});cel(ctx,fount,tin,{s:6,ha:0.25});stitch(ctx,[[24,140],[96,140]],P.paper,0.35);ink(ctx,fount,3);
+  dot(ctx,84,128,5,P.brass);ink(ctx,path(ell(84,128,5,5,10)),1.6);line(ctx,[[78,128],[72,128]],2,P.ink);}
+
 /* ---- the attendant: a 1910 shirtwaist behind the counter ---- */
 function drawAttBody(ctx,W,H){
   const bl=mix(mix(P.paper,P.scarfA,0.16),P.glowDim,0.08),sk=mix(P.scarfA,P.ink,0.55);
@@ -1655,7 +1674,7 @@ function drawPoche(ctx,W,H){ctx.fillStyle=mix(P.plaster,P.paper,0.35);ctx.fillRe
 function build(){
   for(const v of ['side','back','front']){const k=v[0].toUpperCase()+v.slice(1);TX['leg'+k]=T(126,250,drawLeg(v),{border:5});TX['coat'+k]=T(320,470,drawCoat(v));}
   TX.headS=T(260,260,drawSoftFace,{seed:101+7919*70});TX.headF=T(260,260,drawHead('front'),{cut:{b:214}});TX.headB=T(260,260,drawHead('back'),{cut:{b:214}});TX.hat=T(190,220,drawHat);
-  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});
+  TX.upperArm=T(90,126,drawUpperArm(true),{border:5,cut:{b:112}});TX.upperArmPlain=T(90,126,drawUpperArm(false),{border:5,cut:{b:112}});TX.forearm=T(100,140,drawForearm(false),{border:5,cut:{t:18}});TX.forearmGrip=T(100,140,drawForearm(true),{border:5,cut:{t:18}});TX.scarf=T(230,100,drawScarf,{border:5});TX.case=T(200,170,drawCase,{border:5});TX.handLantern=T(120,176,drawHandLantern,{border:4});
   TX.attBody=T(260,260,drawAttBody);TX.attHead=T(200,214,(ctx,w,h)=>drawAttHead(ctx,w,h,true));TX.attEyes=T(80,24,drawAttEyes,{border:0});TX.attArm=T(124,70,drawAttArm,{border:4});
   TX.floor=T(1024,512,drawFloor,{border:0,repeat:[8,2]});TX.cut=T(512,90,drawCut,{border:0,repeat:[10,1]});
   Object.values(AREAS).filter(a=>!a.outdoor).forEach((a,ai)=>a.rooms.forEach((r,i)=>{r.wallTex=T(r.cellar?1600:1000,r.cellar?1040:650,(r.draw||drawBackWall)(r),{border:0,seed:r.seed??(500+ai*10+i)});if(r.sign)r.signTex=T(1000,110,drawSign(r.sign,54),{border:4,seed:800+ai*10+i});}));
@@ -1692,11 +1711,12 @@ function build(){
     for(const r of a.rooms){const wl=plane(r.wallTex,10,6.5,{});wl.position.set((r.x0+r.x1)/2,3.25,-5);scene.add(wl);
       if(r.signTex){const sg=S(r.signTex,150,500,55);sg.position.set((r.x0+r.x1)/2,5.85,-4.97);scene.add(sg);}
       if(r.dark)continue;
+      if(r.cam===STORES_CAM){const wash=plane(TX.glow,6,5,{add:true,opacity:0.05,order:-6});wash.position.set((r.x0+r.x1)/2,3.6,-4.96);scene.add(wash);continue;}// the stores are dark (LIT): no pool of lamplight
       const pool=plane(TX.glow,9,7,{add:true,opacity:a.id==='basement'?0.14:0.2,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set((r.x0+r.x1)/2,0.01,-1.0);scene.add(pool);
       const wash=plane(TX.glow,12,7,{add:true,opacity:0.12,order:-6});wash.position.set((r.x0+r.x1)/2,3.6,-4.96);scene.add(wash);}
     for(const x of [a.x0,...a.parts,a.x1])scene.add(thickWall(x,!(x===a.x0||x===a.x1)));
     for(const x of a.gas){const sc=S(TX.sconce,120,70,176);sc.position.set(x,3.5,-4.93);scene.add(sc);
-      const gl=S(TX.glow,256/1.5,128,128,{add:true,fog:false,opacity:0.6});gl.position.set(x,3.5+(176-60)/120,-4.9);scene.add(gl);W.gas.push(gl);
+      const gl=S(TX.glow,256/1.5,128,128,{add:true,fog:false,opacity:0.6});gl.position.set(x,3.5+(176-60)/120,-4.9);scene.add(gl);W.gas.push(gl);if(a.id==='basement'&&x>110&&x<130)gl.dayK=0.45;// turned low
       const ww=plane(TX.glow,3.4,3.4,{add:true,opacity:0.22,order:-6});ww.position.set(x,4.3,-4.95);scene.add(ww);}}
   /* the stores' back wall: iron pipes, and shelves on brackets loaded with boxes and jars (above your head: no collision).
      The shelves keep clear of the gas sconces (115.4, 124.6) and the room sign over 115. */
@@ -1896,6 +1916,10 @@ function buildRig(){const ppu=RIG_PPU;
   RIG.hat=new THREE.Group();RIG.neck.add(RIG.hat);RIG.hatS=S(TX.hat,ppu,90,204);RIG.hat.add(RIG.hatS);RIG.scarf=S(TX.scarf,ppu,206,18);RIG.torso.add(RIG.scarf);
   RIG.armF=makeArm(false);RIG.armN=makeArm(true);RIG.torso.add(RIG.armF);RIG.torso.add(RIG.armN);
   RIG.caseH=S(TX.case,ppu,100,16);RIG.caseH.position.set(0,-(108-6)/ppu,-0.006);RIG.armN.el.add(RIG.caseH);
+  // the cellar lantern, in the free (right) hand: held out in front when walking sideways (LIT, the basement)
+  RIG.lamp=S(TX.handLantern,ppu,60,10);RIG.lamp.position.set(0,-(106-6)/ppu,0.004);RIG.armF.el.add(RIG.lamp);RIG.lamp.visible=false;
+  RIG.lampGlow=S(TX.glow,256/1.1,128,128,{add:true,fog:false,opacity:0.5});RIG.lampGlow.position.set(0,-(104-10)/ppu,0.01);RIG.lamp.add(RIG.lampGlow);
+  RIG.lampFlame=new THREE.Object3D();RIG.lampFlame.position.set(0,-(104-10)/ppu,0);RIG.lamp.add(RIG.lampFlame);RIG.hold=0;
   RIG.shadow=plane(TX.blob,1.3,0.45,{alpha:true,order:-4});RIG.shadow.rotation.x=-Math.PI/2;scene.add(RIG.shadow);
   setBodyMode('side',1);}
 function setBodyMode(m,facing){RIG.mode=m;RIG.facing=facing;
@@ -2687,7 +2711,35 @@ function placeStores(){const B=window.BasementLayouts;if(!B||!TX.bprops)return;
     // a crate stacked on another sits in the same plane: nudge it forward so it covers the lower one's lid
     sp.position.set(p.x,p.y,p.z+(p.y?0.004:0));if(p.y)sp.art.renderOrder=1;g.add(sp);
     if(p.tall)STORES.tall.push({sp,x0:p.x,x1:p.x+Math.max(1,p.cells),z:p.z,k:1});}
-  scene.add(g);STORES.group=g;STORES.id=id;STORES.say=lay.say;STORES.solids=lay.solids.map(b=>({...b}));BOXES.push(...STORES.solids);GRID=null;}
+  scene.add(g);litAll(g);STORES.group=g;STORES.id=id;STORES.say=lay.say;STORES.solids=lay.solids.map(b=>({...b}));BOXES.push(...STORES.solids);GRID=null;}
+/* LIT: light in the dark basement (2026-12-04). The game is unlit (MeshBasicMaterial, the light painted in), so the
+   dark is a small patch on every material's shader: after the fog, the colour is multiplied by a cold dim ambient plus
+   a few warm round lights (world position, soft edge). Off everywhere but the basement (lmOn 0, one branch).
+   The gas jets at the stacks and the stairs light their rooms; the two in the stores are turned low; the Archivist's
+   lantern lights a few cells round him, so the far end of the maze stays in the dark. Additive glows are not patched
+   (they are light themselves). Tuning: LIT.amb, LIT.lantern, the gas radii in litTick. */
+const LIT={max:8,amb:[0.1,0.11,0.19],lantern:{r:3.5,k:[1.2,1.0,0.72]},u:null,done:new WeakSet()};
+LIT.u={lmOn:{value:0},lmN:{value:0},lmPos:{value:Array.from({length:LIT.max},()=>new THREE.Vector4())},lmCol:{value:Array.from({length:LIT.max},()=>new THREE.Vector3())},lmAmb:{value:new THREE.Vector3(...LIT.amb)}};
+function litPatch(mat){if(!mat||!mat.isMeshBasicMaterial||LIT.done.has(mat)||mat.blending===THREE.AdditiveBlending)return;LIT.done.add(mat);
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,LIT.u);
+    sh.vertexShader='varying vec3 vLmW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_INSTANCING\nvLmW=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n#else\nvLmW=(modelMatrix*vec4(transformed,1.0)).xyz;\n#endif');
+    sh.fragmentShader=`uniform float lmOn;uniform int lmN;uniform vec4 lmPos[${LIT.max}];uniform vec3 lmCol[${LIT.max}];uniform vec3 lmAmb;varying vec3 vLmW;\n`+sh.fragmentShader.replace('#include <fog_fragment>',
+      `#include <fog_fragment>
+      if(lmOn>0.5){vec3 lmL=lmAmb;for(int i=0;i<${LIT.max};i++){if(i>=lmN)break;vec3 d=vLmW-lmPos[i].xyz;d.y*=0.6;float r=min(1.0,dot(d,d)/(lmPos[i].w*lmPos[i].w));float k=(1.0-r)*(1.0-r);lmL+=lmCol[i]*k;}
+        gl_FragColor.rgb*=min(lmL,vec3(1.3));}`);};
+  mat.customProgramCacheKey=()=>'lit1';mat.needsUpdate=true;}
+function litAll(root=scene){root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))litPatch(m);});}
+const litV=new THREE.Vector3();
+function litTick(){const on=AREA.id==='basement'&&!TITLE.on;LIT.u.lmOn.value=on?1:0;if(!on)return;
+  const P_=LIT.u.lmPos.value,C_=LIT.u.lmCol.value;let n=0;
+  const add=(x,y,z,r,c)=>{if(n>=LIT.max)return;P_[n].set(x,y,z,r);C_[n].set(...c);n++;};
+  // the lantern, flickering a little
+  if(RIG.lamp.visible){RIG.root.updateMatrixWorld(true);RIG.lampFlame.getWorldPosition(litV);
+    const fk=1+0.035*Math.sin(TM*13.1)*Math.sin(TM*4.7)+0.02*Math.sin(TM*29);add(litV.x,litV.y,litV.z,LIT.lantern.r*fk,LIT.lantern.k.map(v=>v*fk));
+    RIG.lampGlow.mat.opacity=0.45*fk;}
+  // the gas: full at the stacks and the stairs, turned low in the stores
+  for(const x of AREA.gas){const low=x>110&&x<130;add(x,4.2,-4.4,low?3.2:8.5,low?[0.55,0.42,0.28]:[0.95,0.8,0.58]);}
+  LIT.u.lmN.value=n;}
 // Mr. Cobb says why things moved, the first time you come down to a new layout
 function cobbGreets(){if(!STORES.say||G.cobbSaid===STORES.id||busy())return;G.cobbSaid=STORES.id;say(STORES.say.map(text=>({who:'keeper',text})));}
 function storesTick(dt){if(AREA.id!=='basement')return;
@@ -2988,6 +3040,16 @@ function pose(){
   RIG.neck.rotation.z=s.head+s.lean*0.6;RIG.neck.rotation.y=0;
   RIG.scarf.rotation.z=RIG.scarfBase+s.scarf;
   RIG.caseH.rotation.z=s.lean-RIG.armN.rotation.z-RIG.armN.el.rotation.z+Math.sin(TM*2.1)*0.03;
+  // the lantern (in the basement): walking sideways, the arm goes straight out in front so the light leads the way;
+  // standing, or seen from the front or back, it hangs at the side, held a little clear of the coat. It always
+  // hangs plumb from the bail and swings a little with the step.
+  const lamp=AREA.id==='basement'&&!TITLE.on&&!CUT.hideMe;RIG.lamp.visible=lamp;
+  if(lamp!==!!RIG.lampOn){RIG.lampOn=lamp;RIG.armF.fa.mat.map=lamp?TX.forearmGrip:TX.forearm;}
+  if(lamp){const out=side?a:0;RIG.hold=lerp(RIG.hold,out,0.16);const h=RIG.hold;
+    const f1=side?lerp(0.2,1.5+s.lean+0.025*Math.sin(ph*2),h):0.36,f2=side?lerp(0.1,0.05,h):0;
+    RIG.armF.rotation.z=side?f1:o.F*f1;RIG.armF.el.rotation.z=side?f2:-o.F*f2;RIG.armF.scale.y=1;
+    RIG.lamp.rotation.z=s.lean-RIG.armF.rotation.z-RIG.armF.el.rotation.z-0.09*a*Math.sin(ph*2)+Math.sin(TM*1.9)*0.025;
+    RIG.lamp.position.z=side?0.004:0.03;}
   RIG.shadow.position.set(ME.x+0.05,0.015,ME.z+0.05);
 }
 function world(){
@@ -3013,6 +3075,7 @@ function world(){
     if(i<4){const a=TM*(0.9+i*0.25)+i*1.6;m.position.set(16.4+Math.cos(a)*(0.9+i*0.15),3.2+Math.sin(a*1.6)*1.1,-3.6+Math.sin(a)*0.5);}
     else{const cx=i===4?-7.05:5.5,a=TM*(1.4+i*0.2)+i;m.position.set(cx+Math.cos(a)*0.6,4.7+Math.sin(a*1.7)*0.25,-4.4+Math.sin(a)*0.3);}
     m.scale.set(flap,1,1);});
+  litTick();
   const pa=W.motePts.geometry.attributes.position;for(let i=0;i<W.motes.N;i++){const[x,y,z,ph,sp]=W.motes.seed[i];pa.array[i*3]=x+Math.sin(TM*0.3*sp+ph)*0.5;pa.array[i*3+1]=(y+TM*0.08*sp)%6.5;pa.array[i*3+2]=z+Math.cos(TM*0.25*sp+ph)*0.4;}pa.needsUpdate=true;
 }
 function placeCamera(dt){
@@ -3314,7 +3377,7 @@ function setupMenus(){
   pauseMenu.addEventListener('close',()=>{last=performance.now();if(titleScreen.hidden)vp.focus({preventScroll:true});});}
 async function boot(){
   try{await Promise.race([Promise.all(['40px "IM Fell English SC"','40px "IM Fell English"','20px "Special Elite"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
-  build();for(const e of TEXS){compose(e);e.t.needsUpdate=true;}renderCat();resize();placeHarrow();placeCast();renderObj();
+  build();for(const e of TEXS){compose(e);e.t.needsUpdate=true;}renderCat();resize();placeHarrow();placeCast();litAll();renderObj();
   window.addEventListener('activities-ready',renderObj);
   ui.prompt.addEventListener('click',()=>interact(near));ui.dlg.addEventListener('click',e=>{if(!e.target.closest('button,.dlg-cardslot'))dlgNext();});ui.dlgBack.onclick=e=>{e.stopPropagation();dlgBack();};ui.dlgNextBtn.onclick=e=>{e.stopPropagation();dlgNext();};
   ui.marker=window.HAND.make(vp,'quest',130);
@@ -3324,7 +3387,7 @@ async function boot(){
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk,patrons:W.patrons}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
-    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
+    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)
   requestAnimationFrame(frame);

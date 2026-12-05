@@ -558,6 +558,19 @@ Read `README.md` first. This file is for agents working in the repo.
 - Verified 2026-12-04 in the preview (800 × 600): every layout rendered, tap-to-walk through p1fetch and the help walk
   through fetch4 (hardest), Mr. Cobb's greeting at the real door, the fade, the arrow keys in the real frame loop
   stopped by a crate wall, the stacks with the normal camera; no console errors. Not checked: phone sizes, a student.
+- **The lantern and the dark (2026-12-04, late; the user)**: in the basement the Archivist carries a 1910 tin tubular
+  kerosene lantern (`drawHandLantern`, `TX.handLantern`, `RIG.lamp` on `armF`, the free right hand, which switches to
+  the gripping forearm). **The user asked**: walking left or right, the arm goes **straight out in front** (`RIG.hold`
+  blends in with the walk); front/back view and standing still were left to Claude: the lantern hangs at the side,
+  held a little clear of the coat. It always hangs plumb from the bail and swings with the step. The basement is dark
+  through **LIT** (world.js, before `cobbGreets`): every MeshBasicMaterial gets an `onBeforeCompile` patch
+  (`litPatch`, applied once at boot by `litAll()` and to each new stores group) that, after the fog, multiplies the
+  colour by a cold ambient (`LIT.amb`) plus up to 8 warm round lights by world position (`litTick`, from `world()`):
+  the lantern (`LIT.lantern`, r 3.5, flickers), full gas at the stacks and the stairs (r 8.5), and the two stores
+  jets turned low (r 3.2, their glows `dayK` 0.45). The stores rooms lost their additive floor pool. Off elsewhere
+  (`lmOn` 0). Additive glows are never patched. `museum.lit` exposes it for tuning. No oil timer (step 6's other
+  option): try the dark with a class first. Verified in the preview with `frame()` shots both ways and front, the
+  maze, the stacks and the galleries unchanged; no console errors. Not seen on a lab PC (one extra loop per pixel).
 
 ## Patrons: people bring the questions (2026-12-04)
 

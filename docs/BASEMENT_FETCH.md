@@ -89,6 +89,10 @@ everywhere and A* is flat.
 
 ### 6. The pressure (pick one, only after the maze works)
 
+**Built 2026-12-04 (late):** the dark plus a lantern with no oil timer: the gas jets in the stores are turned low and
+the Archivist's lantern lights a few cells round him (CLAUDE.md, "The lantern and the dark"). The oil running down is
+still not built.
+
 - **The gas jet:** the light pool around you is all you see clearly, and the far floor fades into blue. No timer.
   The suspense is in not seeing far. Cheapest, and kind.
 - **The lantern** (from the first brainstorm): the oil runs down and the light shrinks. Running out means the
