@@ -23,7 +23,7 @@
 // Console while the desk is open: desk.solve() answers the current task, desk.next() moves on, desk.state, and
 // desk.fits() checks this screen size (no button off the screen, nothing scrolls sideways, the paper's width).
 import { el, button, tick } from './dom.js';
-import { renderDoc } from './doc.js';
+import { renderDoc } from './doc.js?v=2026-12-06-pass3';
 import { TASKS, papersOf, MARK_ASK } from './tasks.js';
 import { prepareAll, matches, lookup, paraOf } from './text.js';
 import { startCoach } from './coach.js';

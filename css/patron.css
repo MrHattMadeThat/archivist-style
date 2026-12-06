@@ -1,68 +1,84 @@
-/* Patrons (js/desk/patron.js): the notebook of quote cards and the answer card. Same cut-paper look as the desk:
-   pale paper, hard shadow, the Gaslight dark behind. Colours come from css/desk.css's :root. */
+/* Patrons (js/desk/patron.js): the notebook of quote cards and the answer card. Styled as a 1910 stitched field
+   notebook and cut-paper answer slip, matching the redesigned source desk. Colours come from css/desk.css's :root. */
 .patron-wrap{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;
-  background:rgba(8,10,16,.72);box-sizing:border-box;font-family:var(--f-read);color:var(--ink)}
+  background:radial-gradient(ellipse 68% 72% at 50% 48%,rgba(255,179,75,.12),rgba(6,8,14,.84) 76%);
+  box-sizing:border-box;font-family:var(--f-read);color:var(--ink);animation:deskin .15s ease-out}
 .patron-wrap *{box-sizing:border-box}
 
-/* ---- the notebook ---- */
-.nb-book{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--card2);
-  background-image:var(--grain),repeating-linear-gradient(transparent 0 31px,rgba(63,107,139,.22) 31px 32px);
-  border-left:10px solid var(--red);filter:drop-shadow(5px 6px 0 rgba(0,0,0,.45))}
-.nb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;border-bottom:2px solid var(--ink)}
-.nb-head h2{margin:0;font-family:var(--f-type);font-size:22px;letter-spacing:.06em;text-transform:uppercase}
-.nb-close{font:inherit;font-size:15px;background:var(--ink);color:var(--card2);border:0;padding:7px 12px;cursor:pointer}
-.nb-close:hover,.nb-close:focus-visible{background:var(--red)}
-.nb-pages{overflow:auto;padding:14px 18px 20px}
-.nb-page{margin-bottom:22px}
-.nb-slip{margin-bottom:8px}
-.nb-who{font-family:var(--f-type);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
-.nb-answered{margin-left:10px;font-size:14px;color:var(--green);font-weight:600}
-.nb-rq{margin:2px 0 0;font-size:16px;font-style:italic}
-.nb-empty{font-size:17px;margin:12px 0}
+/* ---- the notebook: cloth spine, stitched binding, ruled ledger paper ---- */
+.nb-book{position:relative;width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--card2);
+  background-image:
+    var(--grain),
+    linear-gradient(90deg,rgba(168,67,47,.32) 0,rgba(168,67,47,.32) 1.5px,transparent 1.5px),
+    repeating-linear-gradient(transparent 0 30px,rgba(63,107,139,.2) 30px 31px);
+  background-position:0 0,40px 0,0 56px;
+  border:2px solid #2a1c12;border-left:22px solid #5a261e;border-radius:3px 6px 6px 3px;
+  box-shadow:inset 8px 0 14px -8px rgba(0,0,0,.45),8px 9px 0 rgba(0,0,0,.55)}
+.nb-book::before{content:"";position:absolute;left:-14px;top:16px;bottom:16px;width:4px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(240,220,180,.45) 0 8px,transparent 8px 18px)}
+.nb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 10px 48px;border-bottom:2px solid var(--red);background:rgba(248,243,230,.65)}
+.nb-title{display:flex;flex-direction:column;gap:1px}
+.nb-kicker{font-family:var(--f-type);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.nb-head h2{margin:0;font-family:var(--f-display,"IM Fell English SC"),serif;font-weight:400;font-size:28px;line-height:1.05;letter-spacing:.02em}
+.nb-close{font-family:var(--f-type);font-size:14px;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:7px 13px;box-shadow:2px 2px 0 rgba(0,0,0,.35);cursor:pointer;transition:transform .08s ease,background .12s ease}
+.nb-close:hover,.nb-close:focus-visible{background:var(--brass)}
+.nb-close:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.nb-pages{overflow:auto;padding:16px 22px 22px 48px}
+.nb-page{margin-bottom:24px;padding-bottom:14px;border-bottom:1.5px dashed rgba(21,24,32,.25)}
+.nb-page:last-child{border-bottom:0;margin-bottom:4px}
+.nb-slip{margin-bottom:10px}
+.nb-who{font-family:var(--f-type);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.nb-answered{margin-left:10px;font-family:var(--f-type);font-size:12px;letter-spacing:.06em;color:var(--green);padding:1px 7px;border:1.5px solid var(--green);background:#eef3e4}
+.nb-rq{margin:3px 0 0;font-size:16.5px;font-style:italic;color:#2b2822}
+.nb-empty{font-size:17px;margin:16px 0;font-style:italic;color:var(--soft);max-width:44ch}
 
-/* ---- a quote card ---- */
-.quote{margin:8px 0;padding:10px 14px 9px;background:#fbf7ec;border:1.5px solid var(--ink);position:relative;
-  filter:drop-shadow(3px 3px 0 rgba(0,0,0,.2))}
-.quote blockquote{margin:0;font-size:17px;line-height:1.4}
+/* ---- a quote card: cut-paper index slip ---- */
+.quote{margin:10px 0;padding:11px 15px 10px;background:var(--pale) var(--grain);border:1.5px solid var(--ink);border-top:4px solid var(--brass);position:relative;
+  box-shadow:3px 4px 0 rgba(0,0,0,.22)}
+.quote blockquote{margin:0;font-size:17px;line-height:1.42}
 .quote figcaption{margin-top:6px;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 14px}
-.q-stamp{display:inline-block;margin-top:6px;font-family:var(--f-type);font-size:12px;letter-spacing:.06em;padding:2px 7px;
-  border:2px solid currentColor;transform:rotate(-2deg)}
+.q-stamp{display:inline-block;margin-top:7px;font-family:var(--f-type);font-size:12px;letter-spacing:.07em;padding:2px 8px;
+  border:2px solid currentColor;transform:rotate(-1.8deg);background:rgba(255,255,255,.35)}
 .q-stamp.primary{color:var(--red)}
 .q-stamp.secondary{color:var(--blue)}
 .q-shown{display:block;margin-top:4px;font-size:12px;color:var(--soft);font-style:italic}
 
 /* ---- the answer card ---- */
-.ans-sheet{width:min(640px,100%);max-height:100%;overflow:auto;background:var(--card2);background-image:var(--grain);
-  padding:18px 22px 16px;border:2px solid var(--ink);filter:drop-shadow(6px 7px 0 rgba(0,0,0,.45))}
-.ans-who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.ans-face{width:52px;height:auto;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4))}
-.ans-name{font-family:var(--f-type);font-size:20px;letter-spacing:.06em;text-transform:uppercase}
-.ans-tag{display:block;font-family:var(--f-type);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.ans-rq{margin:2px 0 12px;font-size:18px;font-style:italic}
-.ans-fact{margin-bottom:10px}
-.ans-fact .quote{margin:6px 0;padding:7px 12px 6px}
+.ans-sheet{width:min(650px,100%);max-height:100%;overflow:auto;background:var(--card2) var(--grain);
+  padding:20px 24px 18px;border:3px solid var(--pale);border-top:6px solid var(--red);box-shadow:7px 8px 0 rgba(0,0,0,.58)}
+.ans-who{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid rgba(21,24,32,.2)}
+.ans-face{width:56px;height:auto;transform:rotate(-1.5deg);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}
+.ans-name{font-family:var(--f-display,"IM Fell English SC"),serif;font-size:26px;line-height:1.05;letter-spacing:.02em}
+.ans-tag{display:block;font-family:var(--f-type);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.ans-rq{margin:3px 0 12px;font-size:18px;font-style:italic}
+.ans-fact{margin-bottom:12px}
+.ans-fact .quote{margin:6px 0;padding:8px 13px 7px}
 .ans-fact .quote blockquote{font-size:16px}
-.ans-ask{margin:6px 0 8px;font-size:18px;font-weight:600}
-.ans-pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans-ask{margin:8px 0 9px;font-size:18px;font-weight:600}
+.ans-pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){.ans-pads{grid-template-columns:1fr}}
-.ans-pad{font:inherit;color:var(--ink);text-align:left;padding:10px 12px;background:#fbf7ec;border:2px solid var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.ans-pad{font:inherit;color:var(--ink);text-align:left;padding:11px 13px;background:var(--pale) var(--grain);border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.28);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .08s ease,box-shadow .08s ease,background .12s ease}
 .ans-pad b{font-family:var(--f-type);font-size:17px;letter-spacing:.08em}
 .ans-pad span{font-size:14px;line-height:1.35;color:var(--ink)}
 .ans-pad.primary b{color:var(--red)}
 .ans-pad.secondary b{color:var(--blue)}
-.ans-pad:hover:not(:disabled),.ans-pad:focus-visible{background:#fff;outline:3px solid var(--brass);outline-offset:1px}
+.ans-pad:hover:not(:disabled),.ans-pad:focus-visible{background:#fff;outline:3px solid var(--brass);outline-offset:1px;transform:translateY(-2px)}
+.ans-pad:active:not(:disabled){transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.28)}
 .ans-pad:disabled{cursor:default}
-.ans-pad.no{opacity:.45;text-decoration:line-through}
-.ans-pad.yes{background:#eef3e4;border-color:var(--green)}
-.ans-say{min-height:1.4em;margin:12px 0 4px;font-size:17px}
+.ans-pad.no{opacity:.45;text-decoration:line-through;box-shadow:none}
+.ans-pad.yes{background:#eef3e4;border-color:var(--green);animation:anspop .22s ease-out}
+@keyframes anspop{0%{transform:scale(.97)}50%{transform:scale(1.02)}100%{transform:none}}
+.ans-say{min-height:1.4em;margin:12px 0 6px;font-size:17px}
 .ans-say.push{color:var(--red)}
 .ans-say.ok{color:var(--green);font-weight:600}
 .ans-foot{display:flex;justify-content:flex-end}
-.ans-give{font-family:var(--f-type);font-size:17px;letter-spacing:.06em;padding:9px 16px;background:var(--brass);color:var(--ink);
-  border:2px solid var(--ink);cursor:pointer}
+.ans-give{font-family:var(--f-type);font-size:17px;letter-spacing:.06em;padding:9px 18px;background:var(--brass);color:var(--ink);
+  border:2.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.4);cursor:pointer;transition:transform .08s ease,background .12s ease}
 .ans-give:hover,.ans-give:focus-visible{background:var(--amber)}
+.ans-give:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.4)}
 
 /* the Notebook button, beside Pause (top right) */
-.menubtn.notebtn{right:calc(138px + env(safe-area-inset-right,0px))}
-@media (prefers-reduced-motion:reduce){.patron-wrap *{transition:none!important;animation:none!important}}
+.menubtn.notebtn{right:calc(142px + env(safe-area-inset-right,0px))}
+.menubtn.notebtn.has-new::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:1px;box-shadow:0 0 6px rgba(255,179,75,.85)}
+@media (prefers-reduced-motion:reduce){.patron-wrap,.patron-wrap *{transition:none!important;animation:none!important}}
 body.cutscene .notebtn{display:none!important}

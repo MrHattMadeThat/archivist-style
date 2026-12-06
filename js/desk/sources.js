@@ -12,7 +12,7 @@
 //   printedIn  the words are one maker's, but this copy is printed in another's book, so it is filed in THAT box
 //              (Pagan's 1797 statement lives in Kilby's 1888 book). The stacks say so.
 //   pages  Champlain only: scans of the 1613 book
-import { CHAMPLAIN } from './champlain.js';
+import { CHAMPLAIN } from './champlain.js?v=2026-12-06-pass3';
 
 const PARKMAN_CREDIT = 'Francis Parkman, Pioneers of France in the New World, chapter 3 (preface dated Boston, 1 January 1865). Text from the Project Gutenberg e-text, via the Internet Archive. Public domain.';
 const GANONG_CREDIT = 'W. F. Ganong, Dochet (St. Croix) Island: A Monograph. Transactions of the Royal Society of Canada, 1902. Ottawa: J. Hope & Sons. Scan via Canadiana and the Internet Archive. Public domain.';

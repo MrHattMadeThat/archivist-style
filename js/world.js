@@ -890,6 +890,87 @@ function drawBookcase(ctx,W,H){
     const sh=box(14,y1,W-28,8,0.6);fill(ctx,sh,P.wood);ink(ctx,sh,1.6);}}
 function drawFiling(ctx,W,H){const c=box(6,6,W-12,H-12,1.5);fill(ctx,c,P.wood);shade(ctx,c,W,0,0,0,0.35);ink(ctx,c,3);
   for(let r=0;r<6;r++)for(let k=0;k<3;k++){const d=box(18+k*((W-36)/3),18+r*((H-50)/6),(W-36)/3-6,(H-50)/6-6,0.6);fill(ctx,d,mix(P.wood,P.woodLight,0.25));ink(ctx,d,1.5);const cx=18+k*((W-36)/3)+((W-36)/3-6)/2,cy=18+r*((H-50)/6);const lb=box(cx-12,cy+6,24,10,0.4);fill(ctx,lb,P.paper);ink(ctx,lb,1);dot(ctx,cx,cy+26,3,P.brass);}}
+/* Pass 1 (docs/POLISH_PLAN.md, 2026-12-06): things your work leaves in the world.
+   Captain Rowe's chart of Saint John Harbour, pinned over your desk after his visit. Drawn as a sea chart of the
+   period: land buff and hatched, the sea pale with depths in fathoms, a compass rose, Partridge Island at the mouth.
+   Schematic, not a copy of a real chart: the shapes are only roughly the harbour's. */
+function drawHarbourChart(ctx,W,H){const sh=box(8,8,W-16,H-16,1);fill(ctx,sh,'#e4dfc9');
+  ctx.save();ctx.clip(sh);
+  const shoal='#c9d5cd',land='#d6c08c';
+  // shallows along the shores, then the land over them
+  const west=[[0,0],[118,0],[124,40],[110,78],[92,108],[70,128],[40,140],[0,146]],east=[[176,0],[W,0],[W,112],[262,104],[232,96],[210,78],[196,48],[184,18]];
+  for(const pts of [west,east]){const sp=path(pts.map(([x,y])=>[x+(x<150?8:-8),y+10]),{jit:2});fill(ctx,sp,shoal);}
+  for(const pts of [west,east]){const lp=path(pts,{jit:1.5});fill(ctx,lp,land);hatch(ctx,lp,{gap:6,lw:1,a:0.22,ang:-0.6});ink(ctx,lp,2.2);}
+  // the river comes out between them, at the top
+  line(ctx,[[132,4],[142,30],[150,60]],1.2,'#5d7a86',0.6);line(ctx,[[160,4],[166,30],[164,60]],1.2,'#5d7a86',0.6);
+  // Partridge Island, at the harbour mouth
+  const pi=path(ell(150,162,15,9,14,0.12));fill(ctx,pi,shoal);const pl=path(ell(150,162,10,6,12,0.1));fill(ctx,pl,land);ink(ctx,pl,1.8);
+  txt(ctx,'PARTRIDGE I.',150,182,10,{font:FT,a:0.8});
+  txt(ctx,'CARLETON',52,70,10,{font:FT,a:0.75});txt(ctx,'ST. JOHN',246,46,11,{font:FT,a:0.8});
+  // soundings, in fathoms
+  for(const[n,x,y] of [['3',128,92],['5',150,104],['7',176,120],['9',122,128],['12',196,150],['10',104,160],['15',176,192],['14',226,196],['6',140,74],['18',88,196]])txt(ctx,n,x,y,10,{font:FT,a:0.62});
+  // compass rose, and its lines across the sea
+  const cx=248,cy=160;for(let k=0;k<8;k++){const a=k/8*TAU;line(ctx,[[cx,cy],[cx+Math.cos(a)*120,cy+Math.sin(a)*120]],0.7,P.ink,0.14);}
+  const rose=path(ell(cx,cy,20,20,20,0));ink(ctx,rose,1.4);
+  for(let k=0;k<4;k++){const a=k/4*TAU-Math.PI/2,b=a+Math.PI/4;const pt=path([[cx+Math.cos(a)*20,cy+Math.sin(a)*20],[cx+Math.cos(b)*5,cy+Math.sin(b)*5],[cx,cy],[cx+Math.cos(a-Math.PI/4)*5,cy+Math.sin(a-Math.PI/4)*5]],{smooth:false});fill(ctx,pt,k?P.paper:'#7a2a1d');ink(ctx,pt,1);}
+  txt(ctx,'N',cx,cy-26,11,{font:FT});
+  ctx.restore();
+  txt(ctx,'SAINT JOHN HARBOUR',100,206,15,{font:FD,maxW:170});
+  ink(ctx,sh,2.2);const inner=box(14,14,W-28,H-28,0.6);ink(ctx,inner,1);
+  for(const[x,y] of [[16,16],[W-16,16],[16,H-16],[W-16,H-16]]){dot(ctx,x,y,4.5,P.brass);dot(ctx,x-1,y-1,1.6,'#fff4c8');}}
+/* The Recent Accessions case in the Entrance Hall: a small table case on turned legs. One thing lies under the glass
+   for each entry in STORY.accessions (keys: drawing, pills, column, receipt, report); placeEarned redraws it. */
+function drawAccessionsCase(keys){return(ctx,W,H)=>{
+  // legs and the stretcher
+  for(const[x,y0,c] of [[44,96,P.woodDark],[W-56,96,P.woodDark],[22,128,P.wood],[W-34,128,P.wood]]){const l=box(x,y0,12,H-8-y0,0.8);fill(ctx,l,c);ink(ctx,l,2);}
+  const st=box(28,172,W-56,8,0.6);fill(ctx,st,P.woodDark);ink(ctx,st,1.6);
+  // the frame (a trapezoid: the back edge is further away), the felt bed and what lies on it
+  const frame=path([[34,32],[W-34,32],[W-12,112],[12,112]],{smooth:false,jit:0.8});fill(ctx,frame,P.wood);ink(ctx,frame,2.6);
+  const bed=path([[44,40],[W-44,40],[W-24,104],[24,104]],{smooth:false,jit:0.5});fill(ctx,bed,P.felt);shade(ctx,bed,0,40,0,104,0.25);
+  ctx.save();ctx.clip(bed);
+  const slots=[[64,80],[100,62],[124,86],[156,60],[184,82]];
+  keys.forEach((k,i)=>{const[x,y]=slots[i%slots.length];ctx.save();ctx.translate(x,y);ctx.scale(1,0.72);ctx.rotate([-0.12,0.08,-0.05,0.1,-0.08][i%5]);
+    if(k==='drawing'){const p=box(-17,-13,34,26,0.6);fill(ctx,p,P.paper);ink(ctx,p,1.2);line(ctx,[[-13,4],[-4,0],[6,5],[13,1]],2,'#4a6e9a',0.8);const is=path(ell(-1,-3,6,4,10,0.2));fill(ctx,is,'#6f9a4a');ink(ctx,is,0.9);}
+    else if(k==='pills'){const b=path(ell(0,2,14,9,16,0));fill(ctx,b,'#e8e0cc');ink(ctx,b,1.2);const lid=path(ell(0,-3,14,9,16,0));fill(ctx,lid,'#9a2b22');ink(ctx,lid,1.2);txt(ctx,'PILLS',0,-1,7,{font:FT,c:P.paper});}
+    else if(k==='column'){const p=box(-13,-17,26,34,0.5);fill(ctx,p,'#e2d9bd');ink(ctx,p,1);line(ctx,[[-9,-11],[9,-11]],2.4,P.ink,0.8);for(let r=0;r<5;r++)line(ctx,[[-9,-4+r*4.5],[r===4?2:9,-4+r*4.5]],1,P.ink,0.5);}
+    else if(k==='receipt'){const p=box(-18,-9,36,18,0.5);fill(ctx,p,'#ece6d2');ink(ctx,p,1);txt(ctx,'$1',-6,4,11,{font:FT});line(ctx,[[4,2],[14,0]],1,P.ink,0.6);}
+    else if(k==='report'){const p=box(-16,-13,32,26,0.6);fill(ctx,p,'#9c8a5a');ink(ctx,p,1.2);const m=box(-10,-8,20,14,0.4);fill(ctx,m,P.paper);line(ctx,[[-8,2],[-2,-3],[4,1],[8,-4]],1,'#4a6e9a',0.8);}
+    ctx.restore();});
+  ctx.restore();
+  // the glass: a faint sheen and two glints
+  const glass=path([[44,40],[W-44,40],[W-24,104],[24,104]],{smooth:false});fill(ctx,glass,hexA('#b8d0e0',0.1));
+  line(ctx,[[70,46],[52,96]],2,'#ffffff',0.22);line(ctx,[[84,46],[68,90]],1,'#ffffff',0.16);
+  // the apron, with its brass plate
+  const ap=box(12,110,W-24,22,0.8);fill(ctx,ap,P.wood);shade(ctx,ap,0,110,0,132,0.35);ink(ctx,ap,2.4);
+  const pl=box(W/2-58,114,116,14,0.5);fill(ctx,pl,P.brass);ink(ctx,pl,1.4);txt(ctx,'RECENT ACCESSIONS',W/2,125,10,{font:FT,maxW:104});};}
+/* The Archivist's Curio Shelf on your office back wall: wooden cubbies that fill with tiny coloured curios as you find them */
+function drawCurioShelf(found){return(ctx,W,H)=>{
+  const fr=box(8,8,W-16,H-16,1.2);fill(ctx,fr,P.woodDark);ink(ctx,fr,3);
+  const back=box(16,16,W-32,H-38,0.8);fill(ctx,back,'#221912');ink(ctx,back,1.6);
+  // two shelves dividing 7 cubby slots
+  for(const y of [82,146]){const sh=box(14,y,W-28,8,0.5);fill(ctx,sh,P.woodLight);ink(ctx,sh,1.6);}
+  const slots=[
+    ['comet-tin',46,66,'#a8432f'],['foghorn-reed',104,66,'#d1a14b'],['fern-fossil',162,66,'#68707a'],['clay-pipe',220,66,'#e8dfc9'],
+    ['scallop-shell',72,130,'#d7b892'],['nickel-stub',136,130,'#e8c46a'],['tull-tag',200,130,'#c9963a'],
+  ];
+  for(const[id,x,y,col] of slots){
+    if(found.includes(id)){
+      const ob=box(x-16,y-22,32,26,0.7);fill(ctx,ob,col);ink(ctx,ob,2);
+      dot(ctx,x-6,y-14,2.4,'#fff4cc');
+    } else {
+      ctx.save();ctx.strokeStyle='rgba(226,218,198,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+      ctx.strokeRect(x-13,y-19,26,22);ctx.restore();
+    }
+  }
+  const pl=box(W/2-48,H-24,96,16,0.5);fill(ctx,pl,P.brass);ink(ctx,pl,1.4);txt(ctx,'CURIOS',W/2,H-12,11,{font:FT,maxW:86});
+};}
+function drawCurioToken(col){return(ctx,W,H)=>{
+  // subtle brass-glinted paper parcel/specimen sitting in the room
+  const sh=path(ell(W/2,H-14,24,8,12,0.05));fill(ctx,sh,'rgba(0,0,0,.35)');
+  const b=box(18,22,W-36,H-38,1);cel(ctx,b,col,{s:5,hatch:false,ra:0.55});ink(ctx,b,2.8);
+  const tag=box(26,30,W-52,18,0.5);fill(ctx,tag,P.paper);ink(ctx,tag,1.5);
+  dot(ctx,W/2,20,5,P.amber);dot(ctx,W/2,20,2,'#fff8dc');
+};}
 function drawLetterRack(ctx,W,H){const c=box(6,6,W-12,H-12,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);
   for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=18+k*48,y=18+r*56;const h=box(x,y,42,50,0.6);fill(ctx,h,mix(P.woodDark,P.ink,0.4));ink(ctx,h,1.4);if(R()<0.65){const l=box(x+4,y+18,34,30,0.5);fill(ctx,l,mix(P.paper,P.glowDim,rr(0,0.4)));ink(ctx,l,1.1);}}
   txt(ctx,'LETTERS',W/2,H-2,14,{font:FT,c:P.paper,maxW:W-30});}
@@ -1561,7 +1642,7 @@ const EXHIBITS=[
   {id:'attendant',room:1,no:'H-1',name:'The attendant',at:[-5,-2.1],labelY:3.4,
    label:'INQUIRIES.',
    body:['“Good evening. You must be the new archivist. The Society moved everything into this building in 1906, and nobody has catalogued it properly since.”','“The keys are yours. Mind the moths in Birds & Mammals.”'],talk:true},
-  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-8.45,-3.4],labelY:4.6,
+  {id:'notice',room:1,no:'H-2',name:'The Society’s notice board',at:[-8.45,-3.15],labelY:4.6,
    label:'NATURAL HISTORY SOCIETY OF NEW BRUNSWICK. Museum. Founded 1862.',
    body:['A group of Saint John naturalists formed the Society in 1862 to study the province’s rocks, plants and animals.','In 1906 the Society bought this building on Union Street and moved its collections in.'],
    now:'In 1929 the Society handed its collections to the province. They became the New Brunswick Museum, which opened on Douglas Avenue in the early 1930s.'},
@@ -1680,6 +1761,16 @@ const THINGS=[
   {id:'harrow',kind:'talk',area:'office',at:[67.6,-1.4],labelY:3.2,verb:'Talk to Mr. Harrow'},
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
   {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
+  {id:'rowechart',kind:'look',area:'office',at:[82.4,-1.9],labelY:3.6,verb:'Look at Captain Rowe’s chart',off:true},
+  {id:'curioshelf',kind:'curioshelf',area:'office',at:[86.2,-2.2],labelY:3.6,verb:'Look at your Curio Shelf'},
+  {id:'curio:comet-tin',kind:'curio',curio:'comet-tin',area:'square',at:[314.8,-2.1],labelY:1.4,verb:'Pick up: shiny red tin'},
+  {id:'curio:foghorn-reed',kind:'curio',curio:'foghorn-reed',area:'street',at:[189.2,-1.3],labelY:1.4,verb:'Pick up: brass foghorn reed'},
+  {id:'curio:fern-fossil',kind:'curio',curio:'fern-fossil',area:'museum',at:[5.2,-3.1],labelY:1.4,verb:'Pick up: fossil shale fragment'},
+  {id:'curio:clay-pipe',kind:'curio',curio:'clay-pipe',area:'square',at:[355.5,-1.5],labelY:1.4,verb:'Pick up: white clay pipe bowl'},
+  {id:'curio:scallop-shell',kind:'curio',curio:'scallop-shell',area:'hall',at:[776.2,-1.1],labelY:1.4,verb:'Pick up: giant scallop shell'},
+  {id:'curio:nickel-stub',kind:'curio',curio:'nickel-stub',area:'nickel',at:[663.6,-1.9],labelY:1.4,verb:'Pick up: 1907 Nickel ticket stub'},
+  {id:'curio:tull-tag',kind:'curio',curio:'tull-tag',area:'basement',at:[136.4,-3.1],labelY:1.4,verb:'Pick up: bent brass tag'},
+  {id:'accessions',kind:'look',area:'museum',at:[-8.35,-3.05],labelY:2.25,verb:'Look at the Recent Accessions'},
   {id:'books',kind:'books',area:'library',at:[723.4,-3.2],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[102.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
   {id:'shelf-g-o',kind:'shelf',area:'basement',at:[105.2,-2.9],labelY:4.4,verb:'Look at shelf G – O',shelf:'g-o'},
@@ -1787,7 +1878,7 @@ function build(){
   TX.caribou=T(520,460,drawCaribou,{border:7});TX.moose=T(240,220,drawMoose);TX.mothTable=T(180,250,drawMothTable,{border:5});
   TX.bench=T(300,120,drawBench,{border:5});TX.stand=T(90,180,drawStand,{border:4});TX.rug=T(640,400,drawRug,{border:0});TX.clock=T(120,300,drawClock,{border:5});TX.pend=T(40,110,drawPendulum,{border:3});
   TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,(ctx,w,h)=>drawHarHead(ctx,w,h,true),{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
-  TX.bigDesk=T(440,300,drawBigDesk);TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
+  TX.bigDesk=T(440,300,drawBigDesk);TX.roweChart=T(300,220,drawHarbourChart,{border:4});TX.curioShelf=T(266,184,drawCurioShelf([]),{border:4});TX.accCase=T(240,210,drawAccessionsCase([]),{border:5});TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
   // the stores' props (Codex's js/basement-props.js): already cut paper with their own outline, so no margin or grain
   TX.bprops={};for(const p of window.BasementProps||[])TX.bprops[p.id]={tex:T(p.w,p.h,(ctx,W,H)=>p.draw(ctx,W,H),{border:0,grain:false}),ppu:p.ppu||110,anchor:p.anchor};
   TX.shelves={};for(const[id,n] of [['a-f','A – F'],['g-o','G – O'],['p-z','P – Z']])TX.shelves[id]=T(300,560,drawShelfUnit(n),{seed:900+id.charCodeAt(0)});
@@ -1853,6 +1944,8 @@ function build(){
   put(TX.lectern,100,70,260,-8.3,0,1.9,ex('book'));solid(-8.3,1.9,0.45,0.35);
   put(TX.clock,120,60,150,-3.65,3.3,-4.93);W.pend=S(TX.pend,120,20,0);W.pend.position.set(-3.65,3.3+0.15*100/120,-4.92);scene.add(W.pend);
   put(TX.stand,100,45,180,-0.55,0,-4.5);solid(-0.55,-4.5,0.4,0.3);
+  // the Recent Accessions case: under the notice board, left of Miss Doucet's desk, filling up as work is done (placeEarned)
+  put(TX.accCase,105,120,204,-8.35,0,-4.3,thing('accessions'));solid(-8.35,-4.3,1.05,0.45);
   /* Fossils: the insects' case under the Fern Ledges slab they came from, the trilobites' case under the window */
   put(TX.fern,100,200,150,2.9,3.6,-4.94,ex('fern'));
   put(TX.vIns,110,150,260,2.9,0,1.4,ex('insects'));solid(2.9,1.2,1.3,0.45);
@@ -1872,7 +1965,20 @@ function build(){
   put(TX.letters,110,110,200,75,1.0,-4.94);put(TX.bench,110,150,120,75,0,-4.55);solid(75,-4.6,1.4,0.35);
   put(TX.filing,100,90,300,81.3,0,-4.6);solid(81.3,-4.6,0.9,0.4);
   put(TX.myDesk,150,210,320,84.2,0,-2.6,thing('mydesk'));solid(84.2,-2.8,1.45,0.55);
-  put(TX.lamp,100,70,320,89.2,0,2.8);solid(89.2,2.7,0.4,0.35);// front corner: it used to stand in front of the window
+  put(TX.lamp,100,70,320,89.2,0,2.8);solid(89.2,2.7,0.4,0.35);
+  W.roweChart=put(TX.roweChart,200,150,220,83.55,2.5,-4.94,thing('rowechart'));// Captain Rowe's chart, pinned up after his visit (placeEarned)
+  W.curioShelf=put(TX.curioShelf,150,133,184,86.35,2.45,-4.93,thing('curioshelf'));// your office Curio Shelf
+  // 7 hidden 1910 Saint John curios around the museum and town (js/desk/curios.js)
+  W.curios={};
+  const CURIO_WORLD=[
+    ['comet-tin',314.8,-2.5,'#a8432f'],['foghorn-reed',189.2,-1.6,'#d1a14b'],['fern-fossil',5.2,-3.6,'#565a62'],
+    ['clay-pipe',355.5,-1.8,'#e8dfc9'],['scallop-shell',776.2,-1.4,'#d7b892'],['nickel-stub',663.6,-2.2,'#e8c46a'],
+    ['tull-tag',136.4,-3.5,'#d1a14b'],
+  ];
+  for(const[id,cx,cz,col] of CURIO_WORLD){
+    const tx=T(84,84,drawCurioToken(col),{border:3,seed:1950+id.length*13});
+    W.curios[id]=put(tx,145,42,76,cx,0,cz,thing('curio:'+id));
+  }
   // Mr. Harrow: a standing rig (body, head, eyes, the arm that holds the letter). He gestures while he talks.
   W.har=new THREE.Group();W.har.scale.setScalar(0.95);scene.add(W.har);const hb=S(TX.harBody,215,120,470);W.har.add(hb);hb.art.userData.ex=thing('harrow');PICK.push(hb.art);
   const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});TX.harNeck=harNeck;
@@ -2153,7 +2259,7 @@ function setStage(s){G.stage=s;persist();placeHarrow();placeCast(AREA.id==='offi
 const ACT=()=>window.Activities;
 function boxName(id){const b=ACT()?.BOXES[id];return b?`${b.maker.split(',')[0]} ${b.year}`:id;}
 function renderObj(){
-  const st=STAGE(),el=ui.obj;if(!el)return;let h=`<b>To do</b>${esc(typeof st.obj==='function'?st.obj(AREA.id):st.obj||'')}`;
+  const st=STAGE(),el=ui.obj;if(!el)return;let h=`<b>To do</b>${esc(typeof st.obj==='function'?st.obj(AREA.id,G):st.obj||'')}`;
   const c=st.case||st.fetch||st.file;const cs=c&&ACT()?.caseById(c);
   if(st.fetch&&cs){const got=cs.fetch.filter(b=>G.have.includes(b)).length;h+=`<span class="obj-rq">Boxes fetched: ${got} of ${cs.fetch.length} · ${cs.fetch.map(b=>(G.have.includes(b)?'✓ ':'')+boxName(b)).join(', ')}</span>`;}
   if(st.file&&G.carrying.length)h+=`<span class="obj-rq">Papers in your arms: ${G.carrying.length}</span>`;
@@ -2292,7 +2398,21 @@ const DO={
   // Percy Gage goes off down the aisle, selling
   gageGo:(L,next)=>{if(W.gage)W.gage.walk={to:W.gage.g.position.x+9,v:2.2};next();},
   // the morning paper opens; the story goes on when it is folded up
-  paper:(L,next)=>{if(!ACT())return next();MuseumAudio.play('whoosh',0.3);ACT().paper({onClose:()=>{vp.focus({preventScroll:true});G.readPaper=true;persist();placeCast();next();}});},
+  paper:(L,next)=>{if(!ACT())return next();MuseumAudio.play('whoosh',0.3);ACT().paper({clip:'blake',clipped:hasClip('blake'),onClip:id=>{addClip(id);MuseumAudio.play('whoosh',0.18);},
+    onClose:()=>{vp.focus({preventScroll:true});G.readPaper=true;persist();placeCast();next();}});},
+  // ---- pass 1 (docs/POLISH_PLAN.md, 2026-12-06): clippings, flags, the Gage showdown, chapter cards
+  // keep a clipping; if it is new, say so (L.line, the narrator) right after this line
+  clip:(L,next)=>{if(!hasClip(L.clip)){addClip(L.clip);if(L.line)DLG.lines.splice(DLG.i+1,0,{who:'narrator',text:L.line});}next();},
+  // a clipping to read (js/desk/paper.js): Mr. Mott's column prints your first answer to case 4's "who was better placed?"
+  clipping:(L,next)=>{if(!ACT())return next();MuseumAudio.play('whoosh',0.3);
+    ACT().paper({clipping:L.clip,wrong:L.clip==='mott'&&G.desk?.c4?.results?.[3]?.first!=null,onClose:()=>{vp.focus({preventScroll:true});addClip(L.clip);placeCast();next();}});},
+  // a story flag (G.flags, saved): e.g. a Box 17 clue heard
+  flag:(L,next)=>{(G.flags||(G.flags={}))[L.flag]=true;persist();next();},
+  // Percy Gage packs up and goes, beaten by Professor Blake's clipping (he walks off right, then vanishes)
+  gageGone:(L,next)=>{(G.flags||(G.flags={})).gage=true;persist();const g=W.gage,t=thing('gage');if(t)t.off=true;
+    if(g&&g.g.visible){g.walk={to:g.g.position.x+9,v:2.2};g.solid.x=-1e4;}renderObj();placeCast();next();},
+  // the chapter card: #optitle over a dark veil, about two seconds; any key or click skips it
+  chapter:(L,next)=>chapterCard(L,next),
   // patrons (docs/PATRONS.md): hand the patron your answer, the fact you proved + primary or secondary (js/desk/patron.js)
   answer:(L,next)=>{if(!ACT()?.answer)return next();stopWalking();MuseumAudio.play('whoosh',0.22);
     ACT().answer({caseId:L.case,save:G.desk[L.case]||(G.desk[L.case]={}),persist,face:faceURL(L.who||'you'),onDone:()=>{vp.focus({preventScroll:true});next();}});},
@@ -2305,7 +2425,39 @@ const DO={
   // the next morning, in Mr. Harrow's office
   toHarrowOffice:(L,next)=>fade(()=>{setStage(L.stage);enterArea('office');ME.x=67.6;ME.z=0.8;ME.view={mode:'back',facing:1};ME.flip=null;snapCamera();},next),
 };
-function talk(who){const lines=window.STORY.talk[who]?.(G.stage);say(lines);}
+/* ---- pass 1 (docs/POLISH_PLAN.md, 2026-12-06): clippings you keep, what your work leaves in the world, chapter cards */
+// a save from before clippings existed: past breakfast, you have Professor Blake's story
+function hasClip(id){if((G.clips||[]).includes(id))return true;const o=Object.keys(window.STORY.stages);
+  return id==='blake'&&o.indexOf(G.stage)>o.indexOf('breakfast');}
+function addClip(id){const c=G.clips||(G.clips=[]);if(!c.includes(id)){c.push(id);persist();}}
+// Captain Rowe's chart goes up after his visit; the accessions case shows one thing for each entry so far
+function placeEarned(){const o=Object.keys(window.STORY.stages),at=o.indexOf(G.stage);
+  const chart=at>=o.indexOf('letter5');if(W.roweChart)W.roweChart.visible=chart;const t=thing('rowechart');if(t)t.off=!chart;
+  const keys=(window.STORY.accessions?.(G.stage,G)||[]).map(a=>a.key),k=keys.join();
+  if(TX.accCase&&W.accKeys!==k){W.accKeys=k;const e=TEXS.find(x=>x.t===TX.accCase);if(e){e.fn=drawAccessionsCase(keys);compose(e);e.t.needsUpdate=true;}}
+  const cf=G.curios||[],ck=cf.join();
+  if(TX.curioShelf&&W.curioKeys!==ck){W.curioKeys=ck;const e=TEXS.find(x=>x.t===TX.curioShelf);if(e){e.fn=drawCurioShelf(cf);compose(e);e.t.needsUpdate=true;}}
+  if(W.curios)for(const[id,sp] of Object.entries(W.curios)){const has=cf.includes(id);sp.visible=!has;const ct=thing('curio:'+id);if(ct)ct.off=has;}}
+// The chapter card reuses #optitle (the opening's "72 Union Street" card): its words swapped for the chapter's, over a
+// dark veil, for about two seconds. Any key, click or tap skips it. Fades in only when motion is welcome.
+function chapterCard(L,next){const el=document.getElementById('optitle'),card=el?.querySelector('.title-card');if(!card)return next();
+  if(!document.getElementById('chapter-style')){const st=document.createElement('style');st.id='chapter-style';
+    st.textContent='#optitle.chapter{top:50%;transform:translate(-50%,-50%);z-index:40;box-shadow:0 0 0 200vmax rgba(6,9,18,.88)}'+
+      '#optitle.chapter .chap-n{font-family:var(--f-type,Georgia,serif);font-size:15px;letter-spacing:.32em;text-transform:uppercase;margin-top:10px}'+
+      '@media (prefers-reduced-motion:no-preference){#optitle.chapter{animation:chap-in .45s ease-out both}}@keyframes chap-in{from{opacity:0}to{opacity:1}}';
+    document.head.append(st);}
+  const old=card.innerHTML,t0=performance.now();
+  card.innerHTML=`<small>${esc(L.when||'')}</small><div class="chap-n">Chapter ${esc(String(L.n))}</div><h1>${esc(L.title)}</h1>`;
+  el.classList.add('chapter');el.hidden=false;el.setAttribute('aria-hidden','false');el.setAttribute('role','status');
+  MuseumAudio.play('title_phrase',0.5);
+  let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);removeEventListener('keydown',key,true);removeEventListener('pointerdown',tap,true);
+    el.hidden=true;el.classList.remove('chapter');el.setAttribute('aria-hidden','true');el.removeAttribute('role');card.innerHTML=old;next();};
+  // a key still held from the line before must not skip it at once
+  const key=e=>{e.preventDefault();e.stopPropagation();if(!e.repeat&&performance.now()-t0>250)end();};
+  const tap=e=>{e.preventDefault();e.stopPropagation();if(performance.now()-t0>250)end();};
+  addEventListener('keydown',key,true);addEventListener('pointerdown',tap,true);
+  const tm=setTimeout(end,2300);}
+function talk(who){const lines=window.STORY.talk[who]?.(G.stage,G);say(lines);}
 /* The evening train (area 'train', x 258..282): one coach, three bays long. The back wall has its windows cut out; behind
    them the country and the telegraph poles slide past (their textures scroll while CUT.train is on). The seats are
    side-on: a plush back and cushion behind you, the carved end on the aisle in front of you, which hides your legs. */
@@ -2788,8 +2940,9 @@ function buildLodgings(){
   put(TX.trunk,100,115,150,418.6,0,-0.9,thing('trunk'));solid(418.6,-0.9,1.1,0.4);}
 // the townspeople: a body, a head (pinned at the neck, swapped for a looking-up head on the comet night), maybe an arm
 function makePerson(sp,id){
-  const tb=T(240,480,drawPerson(sp.body),{seed:1500+id.length*7}),th=T(200,220,drawPersonHead(sp.head),{cut:{b:192},seed:1530+id.length*7}),tu=T(200,220,drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192},seed:1560+id.length*7});
-  TX['head_'+id]=th;TX['body_'+id]=tb;const ta=sp.arm?T(96,220,drawPersonArm(sp.arm),{border:4,seed:1590+id.length}):null;
+  const C=window.CastArt?.[id];
+  const tb=T(240,480,C?C.body:drawPerson(sp.body),{seed:1500+id.length*7}),th=T(200,220,C?C.head:drawPersonHead(sp.head),{cut:{b:192},seed:1530+id.length*7}),tu=T(200,220,C?(C.headUp||C.head):drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192},seed:1560+id.length*7});
+  TX['head_'+id]=th;TX['body_'+id]=tb;const ta=C?.arm?T(96,220,C.arm,{border:4,seed:1590+id.length}):(sp.arm?T(96,220,drawPersonArm(sp.arm),{border:4,seed:1590+id.length}):null);
   const g=new THREE.Group();g.scale.setScalar(0.95*(sp.scale||1));scene.add(g);const ex=thing(id);
   const b=S(tb,215,120,470);g.add(b);if(ex){b.art.userData.ex=ex;PICK.push(b.art);}
   const hg=new THREE.Group();hg.position.set(0,(470-92)/215,-0.004);hg.scale.setScalar(1.12);g.add(hg);const h=S(th,215,100,212);hg.add(h);if(ex){h.art.userData.ex=ex;PICK.push(h.art);}
@@ -2805,9 +2958,9 @@ function artCanvas(key,w,h,fn,o={}){if(ART[key])return ART[key];const c=cv(w,h);
 function artApi(){return{
   // a townsperson from a description (the same o as makePerson): body 240 x 480 (boots at 474), head 200 x 220 pinned at
   // its (100, 212) to the body's (120, 92) and scaled 1.12, arm 96 x 220 pinned at its (40, 10) to the body's (176, 92)
-  person:(sp,id)=>({body:artCanvas(id+':b',240,480,drawPerson(sp.body)),head:artCanvas(id+':h',200,220,drawPersonHead(sp.head),{cut:{b:192}}),
-    up:artCanvas(id+':u',200,220,drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192}}),
-    arm:sp.arm?artCanvas(id+':a',96,220,drawPersonArm(sp.arm),{border:4}):null,scale:sp.scale||1}),
+  person:(sp,id)=>{const C=window.CastArt?.[id];return{body:artCanvas(id+':b',240,480,C?C.body:drawPerson(sp.body)),head:artCanvas(id+':h',200,220,C?C.head:drawPersonHead(sp.head),{cut:{b:192}}),
+    up:artCanvas(id+':u',200,220,C?(C.headUp||C.head):drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192}}),
+    arm:C?.arm?artCanvas(id+':a',96,220,C.arm,{border:4}):(sp.arm?artCanvas(id+':a',96,220,drawPersonArm(sp.arm),{border:4}):null),scale:sp.scale||1};},
   cast:{gage:GAGE,hanlon:HANLON,folk:FOLK},
   harrow:()=>({body:TX.harBody.image,head:TX.harHead.image,arm:TX.harArm.image,eyes:TX.harEyes.image,
     neck:artCanvas('harNeck',200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0})}),
@@ -2916,7 +3069,7 @@ function storesTick(dt){if(AREA.id!=='basement')return;
 function placeCast(live){if(!W.gage)return;const st=G.stage;
   const at=(p,xz,area)=>{const on=!!xz,t=thing(p.id);p.g.visible=on;p.shadow.visible=on;if(t)t.off=!on;if(!on){p.solid.x=-1e4;return;}
     p.g.position.set(xz[0],0,xz[1]);p.shadow.position.set(xz[0]+0.05,0.015,xz[1]+0.05);Object.assign(p.solid,{x:xz[0],z:xz[1]});if(t){t.at=[xz[0]+(p.id==='hanlon'?1.5:0),xz[1]+1.2];t.area=area;}};
-  if(!W.gage.inTrain&&!W.gage.walk)at(W.gage,CAST_AT.gage[st],'square');
+  if(!W.gage.inTrain&&!W.gage.walk)at(W.gage,st==='comet'&&G.flags?.gage?null:CAST_AT.gage[st],'square');
   at(W.hanlon,CAST_AT.hanlon,'lodgings');for(const[id,p] of Object.entries(W.patrons||{}))placePatron(p,CAST_AT.patrons[id][st],live,at);
   W.folk.forEach((f,i)=>{at(f,(CAST_AT.folk[st]||[])[i],'square');f.headS.mat.map=st==='comet'?f.upTex:f.headTex;});
   const reader=W.benchReader,seated=st==='towork';
@@ -2927,6 +3080,7 @@ function placeCast(live){if(!W.gage)return;const st=G.stage;
   at(W.nickelPatrons[1],st!=='comet'&&[614.35,-4.1],'carleton');
   W.nickelPatrons[1].g.rotation.z=0.08;
   const pp=thing('paper');if(pp)pp.off=!G.readPaper;
+  placeEarned();
   placeStores();applyItems();
   const desk=thing('mydesk');if(desk)desk.off=!(STAGE().case||window.STORY.deskEvent?.(st)||window.STORY.deskIdle(st));
   GRID=null;}
@@ -3066,6 +3220,9 @@ function openNotebook(){if(!ACT()?.notebook||busy()||paused()||document.body.dat
 document.getElementById('notebtn')?.addEventListener('click',()=>openNotebook());
 // Miss Lyle's picture books: optional, for anyone who wants the why behind the work
 function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({onClose:()=>vp.focus({preventScroll:true})});}
+function useCurioShelf(){if(!ACT()?.curioShelf)return;stopWalking();ACT().curioShelf({found:G.curios||[],onClose:()=>vp.focus({preventScroll:true})});}
+function takeCurio(id){const cf=G.curios||(G.curios=[]);if(!cf.includes(id)){cf.push(id);persist();placeEarned();}
+  if(!ACT()?.curioInspect)return;stopWalking();ACT().curioInspect({id,found:G.curios,fresh:true,onClose:()=>vp.focus({preventScroll:true})});}
 // the Nickel: a nickel buys a ticket; the ticket lets you sit and watch (js/desk/film.js). You leave it at the door.
 function useTicket(){const L=window.STORY.nickel;if(G.ticket)return say(L.haveTicket);G.ticket=true;persist();MuseumAudio.play('box',0.3);say(L.buy);}
 function useFilms(){const L=window.STORY.nickel;if(!G.ticket)return say(L.noTicket);
@@ -3084,7 +3241,7 @@ function progress(){const st=STAGE();
    leads toward it. Off the side of the screen, it points along the edge. */
 const DOOR_TOWARD={museum:{office:'to-offices',basement:'to-offices',street:'to-street'},office:{museum:'to-galleries',basement:'to-stacks',street:'to-galleries'},
   basement:{office:'to-upstairs',museum:'to-upstairs',street:'to-upstairs'},street:{museum:'to-museum',office:'to-museum',basement:'to-museum'}};
-function questGoal(){const st=STAGE(),A=ACT();let id=st.goal;if(!id)return null;
+function questGoal(){const st=STAGE(),A=ACT();let id=typeof st.goal==='function'?st.goal(AREA.id,G):st.goal;if(!id)return null;
   // choosing the box is the student's job: lead them down to the stacks, but don't point at a shelf
   if(id==='shelf'&&st.fetch&&A?.caseById(st.fetch)?.pick)return AREA.id==='basement'?null:thing(doorToward(AREA.id,'basement'));
   if(id==='shelf'){if(!A)return null;let box=null;if(st.fetch)box=A.caseById(st.fetch).fetch.find(b=>!G.have.includes(b));else if(st.file&&G.carrying.length)box=A.SOURCES[G.carrying[0]].box;if(!box)return null;id='shelf-'+A.shelfOf(box).id;}
@@ -3101,11 +3258,13 @@ function interact(x){if(!x||GRAB||busy())return;
   if(x.kind==='desk')return useDesk();
   if(x.kind==='shelf')return useShelf(x.shelf);
   if(x.kind==='books')return useBooks();
+  if(x.kind==='curioshelf')return useCurioShelf();
+  if(x.kind==='curio')return takeCurio(x.curio);
   if(x.kind==='ticket')return useTicket();
   if(x.kind==='films')return useFilms();
   if(x.folk!=null)return say(window.STORY.talk.folk(G.stage,x.folk));
   if(x.kind==='bed')return say(G.stage==='sleep'?window.STORY.sleep:window.STORY.look('bed',G.stage));
-  if(x.kind==='look'){const l=window.STORY.look(x.id,G.stage);return l?say(l):undefined;}
+  if(x.kind==='look'){const l=window.STORY.look(x.id,G.stage,G);return l?say(l):undefined;}
   if(x.kind==='talk'||x.id==='attendant'){if(x.id==='attendant'){seen.add('attendant');renderCat();}return talk(x.id);}
   openCard(x);}
 
@@ -3582,7 +3741,7 @@ function setupMenuHands(){
       const i=bs.indexOf(document.activeElement),n=e.key==='ArrowDown'?(i+1)%bs.length:(i-1+bs.length)%bs.length;bs[i<0?0:n].focus();point(bs[i<0?0:n]);});}}
 /* ---------- start menu and pause menu ---------- */
 const $=id=>document.getElementById(id);
-const objText=()=>{const st=STAGE();return typeof st.obj==='function'?st.obj(AREA.id):st.obj||'';};
+const objText=()=>{const st=STAGE();return typeof st.obj==='function'?st.obj(AREA.id,G):st.obj||'';};
 const menuBtn=()=>$('menubtn');
 function haltPlayer(){stopWalking();drag.on=false;}
 /* The title screen shows one view at a time (#title's data-view): 'main' (the menu on the left), or a sheet in the

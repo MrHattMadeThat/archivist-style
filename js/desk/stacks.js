@@ -14,7 +14,7 @@ import { startCoach } from './coach.js';
 export function openShelf(root, { shelfId, mode, need = [], have = [], carrying = [], sources, onTake, onFile, onClose, coach, face, locked, pick: choose }) {
   const shelf = SHELVES.find((s) => s.id === shelfId);
   let pick = carrying[0] || null;
-  let say = null, tone = null, wrong = false;
+  let say = null, tone = null, wrong = false, actedBox = null;
   const wrap = el('div', 'stacks');
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-label', `Shelf ${shelf.name}`);
@@ -50,7 +50,7 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
     for (const id of shelf.boxes) {
       const b = BOXES[id];
       const taken = have.includes(id);
-      const box = button(`abox${taken ? ' taken' : ''}${mode === 'file' && pick ? ' target' : ''}`);
+      const box = button(`abox${taken ? ' taken' : ''}${mode === 'file' && pick ? ' target' : ''}${actedBox === id ? ' just-acted' : ''}`);
       box.dataset.box = id;
       const card = el('span', 'abox-card');
       card.append(el('b', null, b.maker), el('span', null, b.what), el('span', 'abox-year', `${b.place}, ${b.year}`));
@@ -92,7 +92,7 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
         // a paper printed inside someone else's book lives in that book's box
         if (s.printedIn) c.append(el('span', 'printed-in', `Printed in: ${s.printedIn}`));
         c.setAttribute('aria-pressed', pick === id);
-        c.onclick = () => { pick = id; say = null; render(); };
+        c.onclick = () => { pick = id; say = null; actedBox = null; window.MuseumAudio?.play?.('page', 0.2); render(); };
         row.append(c);
       }
       if (!carrying.length) row.append(el('p', 'small', 'Nothing left to file.'));
@@ -106,9 +106,10 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
 
   function clickBox(id) {
     const b = BOXES[id];
+    actedBox = null;
     if (mode === 'fetch') {
       if (have.includes(id)) { say = 'You already have that box.'; tone = 'warn'; }
-      else if (need.includes(id)) { have = [...have, id]; window.MuseumAudio.play('box', 0.4); onTake?.(id); say = `You take the box: ${b.maker}, ${b.year}.`; tone = 'good'; }
+      else if (need.includes(id)) { have = [...have, id]; actedBox = id; window.MuseumAudio.play('box', 0.42); onTake?.(id); say = `You take the box: ${b.maker}, ${b.year}.`; tone = 'good'; }
       else if (choose) { say = `${b.maker}, ${b.year}. ${b.what}. ${choose.why?.[id] || choose.none || 'Not what you need.'} Not this one.`; tone = 'warn'; }
       else { say = `Not this one: it holds ${b.what.toLowerCase()} (${b.maker}, ${b.year}). Check your request slip.`; tone = 'warn'; }
     } else if (mode === 'file') {
@@ -117,7 +118,8 @@ export function openShelf(root, { shelfId, mode, need = [], have = [], carrying 
         const s = sources[pick];
         wrong = s.box !== id;
         if (s.box === id) {
-          window.MuseumAudio.play('whoosh', 0.3);
+          actedBox = id;
+          window.MuseumAudio.play('whoosh', 0.32);
           onFile?.(pick);
           carrying = carrying.filter((x) => x !== pick);
           say = `Filed: “${s.title}” is back with ${b.maker}, ${b.year}.`;

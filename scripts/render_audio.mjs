@@ -585,6 +585,50 @@ function street() {
   add(out, secs(17), far(horn), 0.16, true);
   return out;
 }
+// A lighter notebook page turn: crisp rag paper flick, shorter than whoosh.
+function pageTurn() {
+  reseed(920);
+  const n = secs(0.24), out = new Float32Array(n), sw = biquad(noise(n), 'bp', 3100, 0.85);
+  for (let i = 0; i < n; i++) { const t = i / n; out[i] = sw[i] * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 1.3 * 0.32; }
+  for (let g = 0; g < 14; g++) { const at = secs(rand(0.02, 0.19)); add(out, at, biquad(burst(0.004, 0.00015, 0.0009), 'bp', rand(3600, 6800), 1.4), rand(0.08, 0.35)); }
+  return out;
+}
+// Fountain-pen nib scratch: a brief blot, a firm down-stroke, and a swift thinning upstroke across rag paper.
+function nibCheck() {
+  reseed(935);
+  const n = secs(0.42), out = new Float32Array(n);
+  const stroke = (at, len, f0, f1, amp) => {
+    const m = secs(len), nz = biquad(noise(m), 'bp', (f0 + f1) * 0.5, 1.4);
+    for (let i = 0; i < m; i++) {
+      const t = i / m, env = Math.sin(Math.PI * t) ** 0.7;
+      const grit = 0.7 + 0.3 * Math.sin(TAU * (f0 + (f1 - f0) * t) * 0.04 * (i / SR));
+      const j = at + i; if (j < n) out[j] += nz[i] * env * grit * amp;
+    }
+  };
+  add(out, secs(0.01), ring(burst(0.008, 0.0002, 0.0015), 2400, 0.008), 0.22); // nib touches paper
+  stroke(secs(0.03), 0.12, 2200, 3200, 0.42); // down-stroke
+  stroke(secs(0.16), 0.21, 3400, 5200, 0.36); // swift up-stroke
+  return out;
+}
+// Cellar ambience for the basement stores & stacks: low stone air, distant coal-furnace thump, a faint pipe creak.
+function cellarAir() {
+  reseed(1140);
+  const L = secs(24), out = new Float32Array(L), nz = loopNoise(L);
+  const low = biquad(biquad(nz, 'lp', 135), 'lp', 160), draft = biquad(nz, 'bp', 520, 0.9);
+  for (let i = 0; i < L; i++) {
+    const t = i / SR, breathe = 0.78 + 0.22 * Math.sin(TAU * t / 24 * 2 + 0.4);
+    out[i] = low[i + L] * 1.45 * breathe + draft[i + L] * 0.045;
+  }
+  // Distant coal furnace settle/thump twice per loop
+  for (const [at, g] of [[5.5, 0.26], [17.2, 0.2]]) {
+    const th = mixInto(ring(burst(0.06, 0.003, 0.018), 64, 0.16), ring(burst(0.04, 0.002, 0.01), 132, 0.08), 0.55);
+    add(out, secs(at), reverb(th, { rt: 1.4, size: 0.9, tone: 900 }), g, true);
+  }
+  // Faint cellar timber/pipe creak
+  const cr = biquad(creakPulse(0.45, 190, -35), 'bp', 1100, 6);
+  add(out, secs(11.8), reverb(cr, { rt: 1.2, size: 0.8, tone: 1600 }), 0.14, true);
+  return out;
+}
 // The title: a piano phrase answering the street waltz, rising to the tonic as the facade appears.
 function titlePhrase() {
   reseed(1200);
@@ -616,10 +660,10 @@ if (MAIN) for (const [name, cue] of Object.entries(CUES)) if (want(name)) render
 const FX = {
   // [render, loudness]: a loop's loudness is its RMS; a one-shot's ({win}) is its loudest 50 ms
   hoof_0: [() => hoof(0), { win: 0.2 }], hoof_1: [() => hoof(1), { win: 0.18 }], hoof_2: [() => hoof(2), { win: 0.2 }], hoof_3: [() => hoof(3), { win: 0.18 }],
-  cab_roll: [cabRoll, { rms: 0.11 }], rail_wheels: [rail, { rms: 0.115 }], street_air: [street, { rms: 0.1 }],
+  cab_roll: [cabRoll, { rms: 0.11 }], rail_wheels: [rail, { rms: 0.115 }], street_air: [street, { rms: 0.1 }], cellar_air: [cellarAir, { rms: 0.075 }],
   wood_0: [() => step('wood', 0), { win: 0.09 }], wood_1: [() => step('wood', 1), { win: 0.085 }], wood_2: [() => step('wood', 2), { win: 0.09 }], wood_3: [() => step('wood', 3), { win: 0.085 }],
   stone_0: [() => step('stone', 0), { win: 0.07 }], stone_1: [() => step('stone', 1), { win: 0.065 }], stone_2: [() => step('stone', 2), { win: 0.07 }], stone_3: [() => step('stone', 3), { win: 0.065 }],
-  creak: [door, { win: 0.13 }], whoosh: [paper, { win: 0.2 }], stamp: [stamp, { win: 0.23 }], box: [box, { win: 0.16 }], title_phrase: [titlePhrase, { rms: 0.13 }],
+  creak: [door, { win: 0.13 }], whoosh: [paper, { win: 0.2 }], page: [pageTurn, { win: 0.16 }], nib: [nibCheck, { win: 0.14 }], stamp: [stamp, { win: 0.23 }], box: [box, { win: 0.16 }], title_phrase: [titlePhrase, { rms: 0.13 }],
 };
 for (const [name, f] of Object.entries(FX)) {
   if (!MAIN || !want(name)) continue;

@@ -69,10 +69,15 @@ export function renderDoc(p, opts = {}) {
   sheet.append(label);
 
   // while proof is wanted, a pencil note says so (lines also get a faint underline: they look clickable before a hover)
+  const hasMapSpots = version === 'page' && src.pages?.some((pg) => pg.spots?.length);
   if (opts.pointing) {
     const note = el('p', 'pencil');
     if (version === 'plain') note.append('✎ Click any line, in the label or the words below, to use it as your proof.');
-    else {
+    else if (hasMapSpots) {
+      const back = button('linkish', 'Easy words');
+      back.onclick = () => opts.onVersion?.('plain');
+      note.append('✎ Sweep the magnifying glass over the map and click a lettered landmark as your proof, or switch to ', back, '.');
+    } else {
       const back = button('linkish', 'Easy words');
       back.onclick = () => opts.onVersion?.('plain');
       note.append('✎ To use a line of the text as proof, go back to ', back, '. The label works from any tab.');
@@ -109,8 +114,9 @@ export function renderDoc(p, opts = {}) {
       body.append(pe);
     });
   } else if (version === 'page') {
+    const chosen = [].concat(opts.selected).filter(Boolean);
     for (const pg of src.pages) {
-      const fig = el('figure', 'scan');
+      const fig = el('figure', `scan${pg.spots?.length ? ' scan-map' : ''}`);
       const wrap = el('div', 'scan-wrap');
       const img = el('img');
       img.src = pg.src;
@@ -123,7 +129,72 @@ export function renderDoc(p, opts = {}) {
         band.style.height = `${b - a}%`;
         wrap.append(band);
       }
-      fig.append(wrap, el('figcaption', null, pg.label + (pg.marks?.length ? ' · the shaded bands mark the passage' : '')));
+      if (pg.spots?.length) {
+        // Brass magnifying glass + clickable landmarks on the real 1613 engraving
+        let lensOn = true;
+        const bar = el('div', 'map-bar');
+        const toggle = button('map-toggle on', '🔍 Magnifying glass: On');
+        toggle.setAttribute('aria-pressed', 'true');
+        const tip = el('span', 'map-hint', 'Move over the engraving to inspect details; click a lettered spot.');
+        bar.append(toggle, tip);
+        fig.append(bar);
+
+        const glass = el('div', 'map-glass');
+        glass.hidden = true;
+        glass.style.backgroundImage = `url("${pg.src}")`;
+        wrap.append(glass);
+
+        const noteEl = el('p', 'map-note');
+        noteEl.setAttribute('aria-live', 'polite');
+
+        const moveGlass = (e) => {
+          if (!lensOn) { glass.hidden = true; return; }
+          const r = img.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          if (x < 0 || y < 0 || x > r.width || y > r.height) { glass.hidden = true; return; }
+          const zoom = 2.25;
+          const bw = r.width * zoom, bh = r.height * zoom;
+          const rad = glass.offsetWidth / 2 || 82;
+          glass.hidden = false;
+          glass.style.left = `${x}px`;
+          glass.style.top = `${y}px`;
+          glass.style.backgroundSize = `${bw}px ${bh}px`;
+          glass.style.backgroundPosition = `${rad - x * zoom}px ${rad - y * zoom}px`;
+        };
+        wrap.addEventListener('pointermove', moveGlass);
+        wrap.addEventListener('pointerdown', moveGlass);
+        wrap.addEventListener('pointerleave', () => { glass.hidden = true; });
+        toggle.onclick = () => {
+          lensOn = !lensOn;
+          toggle.classList.toggle('on', lensOn);
+          toggle.setAttribute('aria-pressed', String(lensOn));
+          toggle.textContent = lensOn ? '🔍 Magnifying glass: On' : '🔍 Magnifying glass: Off';
+          if (!lensOn) glass.hidden = true;
+        };
+
+        for (const sp of pg.spots) {
+          const hit = chosen.includes(sp.key);
+          const b = button(`map-spot${hit ? ' chosen' : ''}${opts.pointing ? ' pointable' : ''}`, sp.id === 'depths' ? '10' : sp.id);
+          b.style.left = `${sp.x}%`;
+          b.style.top = `${sp.y}%`;
+          b.title = sp.label;
+          b.setAttribute('aria-label', `${sp.label}${opts.pointing ? ' — use as proof' : ''}`);
+          if (hit) b.setAttribute('aria-pressed', 'true');
+          b.addEventListener('pointerenter', () => { noteEl.textContent = sp.note; });
+          b.addEventListener('focus', () => { noteEl.textContent = sp.note; });
+          b.onclick = (e) => {
+            e.stopPropagation();
+            noteEl.textContent = sp.note;
+            window.MuseumAudio?.play?.('page', 0.18);
+            if (opts.pointing && sp.key) opts.onPoint?.(sp.key);
+          };
+          wrap.append(b);
+        }
+        fig.append(wrap, noteEl, el('figcaption', null, pg.label + ' · 1613 copperplate engraving'));
+      } else {
+        fig.append(wrap, el('figcaption', null, pg.label + (pg.marks?.length ? ' · the shaded bands mark the passage' : '')));
+      }
       body.append(fig);
     }
   } else {

@@ -87,7 +87,13 @@
     file3: { obj: 'File the papers back in the stacks.', goal: 'shelf', file: 'c3', next: 'report3' },
     report3: { obj: 'Tell Mr. Harrow what you found.', goal: 'harrow' },
     // ---- the comet night: Wednesday 18 May, about nine o'clock
-    comet: { night: true, obj: 'Find Mr. Harrow in the crowd in King Square.', goal: 'harrow', harrow: 'square' },
+    // first Percy Gage, selling pills to the crowd: answer him with Professor Blake's clipping (game.flags.gage), then
+    // Mr. Harrow. (obj and goal may be functions of the area and the game.)
+    comet: {
+      night: true, harrow: 'square',
+      obj: (area, game) => (game?.flags?.gage ? 'Find Mr. Harrow in the crowd in King Square.' : 'Percy Gage is selling comet pills to the crowd. Show him the proof!'),
+      goal: (area, game) => (game?.flags?.gage ? 'harrow' : 'gage'),
+    },
     // ---- chapter 2: two accounts (Thursday 19 May)
     fetch4: { obj: 'Fetch three boxes from the stacks: Champlain, Lescarbot and Ganong.', goal: 'shelf', fetch: 'c4', next: 'case4' },
     case4: { obj: 'At your desk: compare the two accounts for Mr. Mott.', goal: 'mydesk', case: 'c4', next: 'file4' },
@@ -339,6 +345,7 @@
         { do: 'answer', case: 'p3', who: 'rowe' },
         R_('E, the cemetery, right there with the houses and the chapel. Ha! I knew it.'),
         R_('Here: a chart of the harbour, for your wall. Fair’s fair.'),
+      Y('Thank you! I’ll pin it up over my desk.'),
         N('Captain Rowe goes off down the stairs, whistling. His answer is in your notebook (N).'),
         { do: 'stage', stage: 'letter5' },
         Y('And that is Mr. Harrow, calling from his office.'),
@@ -348,8 +355,34 @@
   };
 
   // ------------------------------------------------------------------ the comet night, then chapter 2
+  // The Gage showdown (docs/PATRONS.md): he is selling pills to the crowd, and you answer him with what you carry.
+  // A wrong thing lets him wriggle out, and he tries again; Professor Blake's clipping from breakfast beats him.
+  // The first time a piece of proof beats somebody in public: chapter 1's payoff.
+  const COMET_GAGE_FIRST = [
+    H('There you are! And look who is here: Mr. Gage, selling pills to the crowd.'),
+    H('You have the professor’s words in your pocket, I think. Go and answer him!'),
+  ];
+  const F = (text) => ({ who: 'folk', text });
+  const GAGE_SHOWDOWN = [
+    G('Comet pills! The tail is full of poison gas! The papers say so! A quarter a box!'),
+    F('Is that true? Do the papers say so?'),
+    G('Every paper in the land! Unless somebody here can show me different?', {
+      choices: [
+        { label: 'Show Mr. Tull’s index card.', who: 'gage', reply: '“Box 17 is not on the bottom shelf”? Lost your luggage, friend? That proves nothing about comets!' },
+        { label: 'Tell him about the Portland story in the Standard.', who: 'gage', reply: '“Comet works destruction at Portland!” Ha! Even YOUR paper is on my side!' },
+        { label: 'Show Professor Blake’s clipping.', ok: true, who: 'you', reply: '“It will scarcely be noticed.” Professor Blake, of the Toronto Observatory. His job is watching the sky.' },
+        { label: 'Show your sandwich card.', who: 'gage', reply: '“SANDWICH. Ham.” …Is that it? Put it away before the crowd gets hungry.' },
+      ],
+    }),
+    G('A… a professor! And what does a professor know about…'),
+    F('More than a man who sells pills out of a suitcase, I should think!'),
+    N('The crowd laughs. A woman marches up and holds out her hand. Mr. Gage gives her back her quarter.'),
+    G('Well! I know when I’m not wanted. They’ll appreciate me in St. Stephen!'),
+    { do: 'gageGone' },
+    Y('Who said it, and were they in a position to know? Even out here, it works.'),
+  ];
   const COMET = [
-    H('Nine o’clock. If Professor Blake is right, we are passing through the tail of a comet at this very moment.'),
+    H('Proof, in public! Mr. Gage won’t forget that. Nine o’clock: if Professor Blake is right, we are in the comet’s tail now.'),
     Y('I don’t feel anything.'),
     H('“It will scarcely be noticed,” he said. The astronomer was in a position to know.'),
     N('Everybody in King Square looks up. There is fog, and a few stars, and nothing else at all.'),
@@ -361,7 +394,8 @@
     }),
     H('Go home, archivist. Tomorrow there will be letters.'),
     N('Nothing happened that night. The comet’s tail passed over, the pills went unswallowed, and the fog came in from the harbour.'),
-    N('Chapter 2 · Two accounts'),
+    // the chapter card (world.js DO.chapter: #optitle, about two seconds, skippable)
+    { do: 'chapter', n: 2, title: 'Two accounts', when: 'Thursday, 19 May 1910' },
     { do: 'toHarrowOffice', stage: 'mott' },
     H('Good morning. The post has brought a letter, and not a friendly one.'),
     H('A Mr. Mott, who writes for a newspaper. I once told his readers that 35 men died on St. Croix Island. He has found a book that says 36.', { card: 'rq', case: 'c4' }),
@@ -370,13 +404,22 @@
     { do: 'stage', stage: 'fetch4' },
   ];
 
-  const REPORT4 = [
+  // Chapter 2 ends, and chapter 3 opens the next morning with Mr. Mott's column (js/desk/paper.js, the 'mott' clipping).
+  // If your FIRST answer to "who was in a better position to know?" was wrong, he printed that first, and a late
+  // correction under it (the case's `mail` made visible: docs/PATRONS.md). Friday 20 May 1910 is the King's funeral.
+  const mottWrong = (game) => game?.desk?.c4?.results?.[3]?.first != null;
+  const REPORT4 = (game) => [
     H('Well? Who was wrong?'),
     Y('Champlain was there, and counted 35. Lescarbot heard about it two years later, and wrote 36.'),
     H('One man different. So Champlain was in the better position to know, and I can sleep tonight.'),
-    H('But I will write to Mr. Mott kindly. Lescarbot was not lying. He passed on what the men told him, and one number slipped.'),
     H('When two accounts disagree, ask who was in a better position to know. When they agree, ask whether one learned it from the other.'),
-    N('Chapter 3 · The ruins that drew a border'),
+    { do: 'chapter', n: 3, title: 'The ruins that drew a border', when: 'Friday, 20 May 1910 · the King’s funeral' },
+    H('Good morning. The flags are at half mast for the King today. And Mr. Mott’s column is in the paper. Read it with me.'),
+    { do: 'clipping', clip: 'mott' },
+    ...(mottWrong(game)
+      ? [H('Ah. He printed your first answer, and then a correction underneath. A little red in the face, but the record is right now.'),
+        H('That is what a correction is for. A good newspaper fixes its mistakes in public.')]
+      : [H('“Thirty-five, and how we know it.” He even apologized for his letter! Well done.')]),
     H('Now, you have a visitor. A sea captain, by your desk, with a bet to settle. Go and see him.'),
     { do: 'stage', stage: 'p3ask' },
   ];
@@ -396,14 +439,14 @@
     { do: 'stage', stage: 'free' },
   ];
 
-  const harrow = (stage) => {
+  const harrow = (stage, game) => {
     if (stage === 'meet' || stage === 'arrive' || stage === 'upstairs') return MEET;
     if (stage === 'towork') return MORNING;
     if (stage === 'report1') return REPORT1;
     if (stage === 'report2') return REPORT2;
     if (stage === 'report3') return REPORT3;
-    if (stage === 'comet') return COMET;
-    if (stage === 'report4') return REPORT4;
+    if (stage === 'comet') return game?.flags?.gage ? COMET : COMET_GAGE_FIRST;
+    if (stage === 'report4') return REPORT4(game);
     if (stage === 'letter5') return LETTER5;
     if (stage === 'report5') return REPORT5;
     const short = {
@@ -438,7 +481,24 @@
     return [H(short || 'Yes?')];
   };
 
-  const attendant = (stage) => {
+  // Box 17, chapter 3's clue (optional): Mr. Tull's last night in the visitors' book, and the key that never came
+  // back. Grounded on purpose: a late signature and a missing key, nothing more. What Box 17 held stays open.
+  const TULL_BOOK = {
+    tag: 'The visitors’ book · April 1910',
+    lines: ['18th April. E. Tull. In at 10.50 p.m. “To the stacks.”', '(Nobody signed out.)'],
+  };
+  const CH3 = ['p3ask', 'p3fetch', 'p3desk', 'p3answer', 'letter5', 'fetch5', 'case5', 'file5', 'report5'];
+  const attendant = (stage, game) => {
+    if (CH3.includes(stage)) {
+      return game?.flags?.tullBook
+        ? [A('Mr. Tull’s keys? All on Mr. Harrow’s desk the next morning, except the stacks key. I’d remember.')]
+        : [
+          A('I found something for you. Mr. Tull’s last night here is in the visitors’ book.', { card: 'note', note: TULL_BOOK }),
+          A('He never stayed past six. And the next morning his keys were on Mr. Harrow’s desk. All but the stacks key.'),
+          Y('A missing box, a missing key, and a man who left in a hurry. I’ll write that down.'),
+          { do: 'flag', flag: 'tullBook' },
+        ];
+    }
     if (stage === 'arrive') {
       return [
         A('Good evening! You must be the new archivist. I’m Miss Doucet.'),
@@ -470,6 +530,8 @@
         M('Morning! Porridge, tea, and the Standard. Everyone in Saint John is talking about one thing.'),
         M('My sister says the tail is poison. My husband says it’s nonsense. Read it and tell me who’s right.'),
         { do: 'paper' },
+        // keeps Professor Blake's story if it was not cut out in the paper (a narrator line says so): it is needed tonight
+        { do: 'clip', clip: 'blake', line: 'You tear Professor Blake’s story out of the paper, and put it in your pocket. Who knows when proof will come in handy?' },
         Y('“I don’t expect any great change… it will scarcely be noticed.” Professor Blake, of the Toronto Observatory.'),
         Y('And Mr. Gage’s “scientist in Paris, or Portland”? The only Portland in here is about people falling off porches.'),
         M('So the astronomer says no, and the pill man says yes. I know which one I’d believe. Off to work with you!'),
@@ -482,7 +544,7 @@
   };
 
   // Percy Gage (invented), selling comet pills in King Square
-  const gage = (stage) => {
+  const gage = (stage, game) => {
     if (stage === 'towork') {
       return [
         G('My friend from the train! Changed your mind? Only a few boxes left!'),
@@ -492,7 +554,7 @@
         G('…Pills! Comet pills!'),
       ];
     }
-    if (stage === 'comet') return [G('Any minute now, folks! Any minute! …Any minute.')];
+    if (stage === 'comet') return game?.flags?.gage ? [G('…St. Stephen. Lovely town. Very trusting.')] : GAGE_SHOWDOWN;
     return [G('Pills! Comet pills!')];
   };
 
@@ -514,8 +576,35 @@
     return set[n % set.length];
   };
 
+  // The Recent Accessions case in the Entrance Hall (world.js draws one thing in it for each entry): what your work
+  // has brought into the museum. The Society printed lists of donations like this; these donors are all invented.
+  // An entry is { key (the drawing in the case), text }. In story order; `after` = the first stage it shows at.
+  const ACCESSIONS = [
+    { key: 'drawing', after: 'file1', text: 'A drawing of St. Croix Island, in coloured pencil. Given by Tom, a pupil in Miss Lyle’s class.' },
+    { key: 'pills', after: 'fetch4', flag: 'gage', text: 'One box of comet pills, unopened. Given by a gentleman in King Square, who says he no longer needs them.' },
+    { key: 'column', after: 'p3ask', text: 'Mr. Mott’s column, 20 May 1910, cut from the paper: the 35 men of St. Croix Island.' },
+    { key: 'receipt', after: 'letter5', text: 'A receipt for one dollar: a fisherman’s bet, paid to Captain Rowe. Given by Capt. Rowe, “for the record.”' },
+    { key: 'report', after: 'free', text: 'How we know Dochet Island is St. Croix Island: a report with a map, by Miss Lyle’s class.' },
+  ];
+  const accessions = (stage, game) => {
+    const order = Object.keys(stages), at = order.indexOf(stage);
+    return ACCESSIONS.filter((a) => at >= order.indexOf(a.after) && (!a.flag || game?.flags?.[a.flag]));
+  };
+  const accessionsLines = (stage, game) => {
+    const list = accessions(stage, game);
+    if (!list.length) return [Y('RECENT ACCESSIONS. The case is empty, and freshly dusted.'), Y('Things people give the museum go in here. Nothing yet. Give it time.')];
+    return [Y(list.length === 1 ? 'RECENT ACCESSIONS. Something new is in the case.' : 'RECENT ACCESSIONS. The case is filling up.', {
+      card: 'note', note: { tag: 'Recent accessions · given to the Museum', lines: list.map((a) => a.text) },
+    })];
+  };
+
   // things to look at that are not catalogue cards
-  const look = (id, stage) => ({
+  const look = (id, stage, game) => ({
+    rowechart: [
+      Y('Captain Rowe’s chart of Saint John Harbour. Partridge Island, the depths in fathoms, every rock marked.'),
+      Y('In pencil, in the corner: “E = the cemetery. ON the island. Settled. R.”'),
+    ],
+    accessions: accessionsLines(stage, game),
     trunk: [Y('A battered trunk. The initials E. T. are painted on the lid.'), Y('It is locked. Mr. Tull left it behind, and never came back for it.')],
     bed: stage === 'sleep' ? null : [Y(stage === 'breakfast' || stage === 'towork' ? 'No time for that! Breakfast, then work.' : 'Not yet. It has been a long day, but not that long.')],
     paper: [Y('The Standard. I will read it again.'), { do: 'paper' }],
@@ -563,10 +652,18 @@
 
   // Mr. Cobb keeps the collections in the basement stores (docs/BASEMENT_FETCH.md). His line for each day's new
   // layout is in js/basement-layouts.js; these are for talking to him, lost students and getting through.
-  const keeper = () => [
+  // Box 17, chapter 2's clue (optional): Mr. Tull borrowed Mr. Cobb's key in April, because his own had gone missing.
+  const CH2 = ['mott', 'fetch4', 'case4', 'file4', 'report4'];
+  const keeper = (stage, game) => (CH2.includes(stage) && !game?.flags?.tullKey ? [
+    K('You’re in Mr. Tull’s old job, then. He came down here at night, in April. With a candle!'),
+    K('Asked to borrow my key to the stacks. Said his own had gone missing.'),
+    Y('Missing? Did he ever find it?'),
+    K('Not that he said. He gave mine back the next morning, and that’s the last I saw of him.'),
+    { do: 'flag', flag: 'tullKey' },
+  ] : [
     K('The stacks are past the stores, on the far left. The shelf letters are painted on top.'),
     K('Lost? Say so. I know where everything is. Today, anyway.'),
-  ];
+  ]);
   const stores = {
     help: [K('Lost? Stop there. Now go where I tell you. Round the crates... left... left again. There!')],
     through: (s) => [Y(s <= 40 ? `Through the stores in ${s} seconds. Not one shin barked.` : `Through the stores in ${s} seconds. Found the way myself.`)],
@@ -581,6 +678,6 @@
 
   window.STORY = {
     stages, talk: { harrow, attendant, hanlon, gage, folk, tom, rowe, keeper }, stores, afterCase, afterFetch, afterFile, deskIdle, deskEvent, onEnter,
-    opening, look, sleep, nickel, waitHarrow: WAIT_HARROW,
+    opening, look, sleep, nickel, waitHarrow: WAIT_HARROW, accessions,
   };
 })();

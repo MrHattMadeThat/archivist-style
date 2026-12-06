@@ -17,7 +17,7 @@
   const buses = {}, buffers = new Map(), loops = new Map();
   // sounds rendered by scripts/render_audio.mjs; footsteps and hooves come in four takes each
   const effects = ['wood', 'stone', 'hoof'].flatMap(n => [0, 1, 2, 3].map(i => n + '_' + i))
-    .concat(['creak', 'whoosh', 'stamp', 'box', 'title_phrase']);
+    .concat(['creak', 'whoosh', 'page', 'nib', 'stamp', 'box', 'title_phrase']);
   function load(name) {
     if (!buffers.has(name)) {
       buffers.set(name, fetch('audio/' + name + '.wav')
@@ -68,12 +68,22 @@
   // an overlay can choose the music itself (the Nickel's pianist, js/desk/film.js): it wins over the area's score
   let override = '';
   const cast = {
-    narrator:  { f0: 147, rate: 1.02, female: 0.45, breathiness: 0.20, tension: 0.43 },
-    conductor: { f0: 125, rate: 1.12, female: 0.05, breathiness: 0.08, tension: 0.68 },
-    harrow:    { f0: 102, rate: 0.97, female: 0.03, breathiness: 0.18, tension: 0.46 },
-    lyle:      { f0: 210, rate: 0.94, female: 0.95, breathiness: 0.2, tension: 0.46 }, // reads her picture books, slowly
-    attendant: { f0: 190, rate: 1.04, female: 0.95, breathiness: 0.17, tension: 0.52 },
-    you:       { f0: 156, rate: 1.09, female: 0.49, breathiness: 0.14, tension: 0.50 }
+    narrator:  { f0: 147, rate: 1.02, female: 0.45, child: 0,    breathiness: 0.20, tension: 0.43 },
+    conductor: { f0: 125, rate: 1.12, female: 0.05, child: 0,    breathiness: 0.08, tension: 0.68 },
+    harrow:    { f0: 102, rate: 0.97, female: 0.03, child: 0,    breathiness: 0.18, tension: 0.46 },
+    lyle:      { f0: 210, rate: 0.94, female: 0.95, child: 0,    breathiness: 0.20, tension: 0.46 }, // reads her picture books, slowly
+    attendant: { f0: 190, rate: 1.04, female: 0.95, child: 0,    breathiness: 0.17, tension: 0.52 },
+    gage:      { f0: 138, rate: 1.16, female: 0.05, child: 0,    breathiness: 0.09, tension: 0.72 }, // brisk, theatrical pill salesman
+    hanlon:    { f0: 184, rate: 1.01, female: 0.92, child: 0,    breathiness: 0.19, tension: 0.48 }, // warm, brisk landlady
+    cabman:    { f0: 108, rate: 0.96, female: 0.02, child: 0,    breathiness: 0.24, tension: 0.58 }, // gruff Saint John cabbie
+    tom:       { f0: 245, rate: 1.09, female: 0.35, child: 0.72, breathiness: 0.12, tension: 0.56 }, // eager schoolboy
+    newsboy:   { f0: 255, rate: 1.18, female: 0.30, child: 0.68, breathiness: 0.10, tension: 0.65 }, // bright street boy
+    rowe:      { f0: 94,  rate: 0.95, female: 0.02, child: 0,    breathiness: 0.22, tension: 0.60 }, // weathered sea captain
+    keeper:    { f0: 112, rate: 0.94, female: 0.04, child: 0,    breathiness: 0.26, tension: 0.44 }, // fussy cellar collections keeper
+    ticket:    { f0: 175, rate: 1.08, female: 0.70, child: 0,    breathiness: 0.14, tension: 0.54 },
+    usher:     { f0: 132, rate: 1.00, female: 0.10, child: 0,    breathiness: 0.18, tension: 0.48 },
+    folk:      { f0: 162, rate: 1.05, female: 0.55, child: 0,    breathiness: 0.16, tension: 0.52 },
+    you:       { f0: 156, rate: 1.09, female: 0.49, child: 0,    breathiness: 0.14, tension: 0.50 }
   };
   let dialogue;
 
@@ -92,9 +102,9 @@
       onState: on => window.dispatchEvent(new CustomEvent('museum:voice', { detail: { on } })),
       onError: error => console.warn('Dialogue synthesis failed', error)
     });
-    const { f0, rate, female, breathiness, tension } = Object.hasOwn(cast, who) ? cast[who] : cast.you;
+    const { f0, rate, female, child = 0, breathiness, tension } = Object.hasOwn(cast, who) ? cast[who] : cast.you;
     dialogue?.speak(text, {
-      f0, rate, body: { female, child: 0 }, source: { breathiness, tension }
+      f0, rate, body: { female, child }, source: { breathiness, tension }
     });
   }
 
@@ -105,13 +115,13 @@
     buses.master.gain.setTargetAtTime(active ? levels.master ** 2 : 0, context.currentTime, 0.015);
     if (!active) stopVoice();
     const score = override || (scene === 'desk' ? 'bench_keys' : scene);
-    const beds = ['rail_wheels', 'street_air'];
-    const bed = override ? null : scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : null;
+    const beds = ['rail_wheels', 'street_air', 'cellar_air'];
+    const bed = override ? null : scene === 'train' ? 'rail_wheels' : scene === 'street' ? 'street_air' : scene === 'stacks' ? 'cellar_air' : null;
     for (const name of [...beds, ...scores]) {
       const ambience = beds.includes(name);
       const wanted = ambience ? name === bed : name === score;
       const bus = ambience ? 'effects' : 'music';
-      const volume = name === 'street_air' ? 0.34 : ambience ? 0.27 : 0.48;
+      const volume = name === 'street_air' ? 0.34 : name === 'cellar_air' ? 0.28 : ambience ? 0.27 : 0.48;
       if (active && wanted && !loops.has(name)) {
         load(name).then(buffer => {
           if (buffer && current === revision) loops.set(name, source(buffer, bus, volume, 1, true));

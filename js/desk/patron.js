@@ -81,20 +81,22 @@ function overlay(root, cls, name, close) {
 export function openNotebook(root, { desk = {}, onClose } = {}) {
   const o = overlay(root, 'notebook', 'notebook', () => close());
   function close() { o.done(); delete window.notebook; onClose?.(); }
-  window.MuseumAudio?.play?.('whoosh', 0.22);
+  document.getElementById('notebtn')?.classList.remove('has-new');
+  window.MuseumAudio?.play?.('page', 0.28);
 
   const book = el('div', 'nb-book');
   const head = el('header', 'nb-head');
-  const shut = button('nb-close', 'Close the notebook');
+  const shut = button('nb-close', 'Close');
   shut.onclick = close;
-  head.append(el('h2', null, 'Your notebook'), shut);
   const pages = el('div', 'nb-pages');
   let any = 0;
+  let sections = 0;
   for (const c of CASES) {
     const progress = desk[c.id];
     const cards = cardsOf(c, progress);
     if (!cards.length) continue;
     any += cards.length;
+    sections++;
     const page = el('section', 'nb-page');
     const who = c.patron ? `For ${c.patron.name}` : c.title;
     const top = el('div', 'nb-slip');
@@ -104,6 +106,10 @@ export function openNotebook(root, { desk = {}, onClose } = {}) {
     page.append(top, ...cards);
     pages.append(page);
   }
+  const title = el('div', 'nb-title');
+  const kicker = any ? `${any} checked ${any === 1 ? 'card' : 'cards'} · ${sections} ${sections === 1 ? 'enquiry' : 'enquiries'}` : 'Archivist’s field notebook · 72 Union Street';
+  title.append(el('span', 'nb-kicker', kicker), el('h2', null, 'Your notebook'));
+  head.append(title, shut);
   if (!any) pages.append(el('p', 'nb-empty', 'Nothing here yet. Every line you prove at your desk is copied in here, so you can show it to the person who asked.'));
   book.append(head, pages);
   o.wrap.append(book);
@@ -171,7 +177,7 @@ export function openAnswer(root, { caseId, save, persist, face, onDone } = {}) {
     b.classList.add('yes');
     say.className = 'ans-say ok';
     say.textContent = a.right;
-    window.MuseumAudio?.play?.('box', 0.3);
+    window.MuseumAudio?.play?.('stamp', 0.34);
     give.hidden = false;
     give.focus({ preventScroll: true });
     give.scrollIntoView({ block: 'nearest' });

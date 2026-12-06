@@ -190,7 +190,20 @@ export const CHAMPLAIN = {
       {
         "src": "sources/champlain-1613-island-map.webp",
         "label": "The map",
-        "marks": []
+        "marks": [],
+        "spots": [
+          { "id": "A", "x": 65.2, "y": 39.0, "label": "A · The houses", "note": "A — The habitation courtyard on St. Croix Island, where the French built their houses.", "key": "ch-map:1.0" },
+          { "id": "B", "x": 57.5, "y": 44.0, "label": "B · Gardens (island)", "note": "B — Gardens planted on the island.", "key": "ch-map:1.1" },
+          { "id": "C", "x": 39.8, "y": 50.5, "label": "C · Cannon islet", "note": "C — A little islet at the southern end with a cannon.", "key": "ch-map:1.2" },
+          { "id": "D", "x": 66.8, "y": 36.4, "label": "D · Cannon platform", "note": "D — A platform with cannon overlooking the river.", "key": "ch-map:1.3" },
+          { "id": "E", "x": 56.2, "y": 41.2, "label": "E · The cemetery", "note": "E — The cemetery (with tiny crosses), right on St. Croix Island.", "key": "ch-map:1.4" },
+          { "id": "F", "x": 53.8, "y": 43.8, "label": "F · The chapel", "note": "F — The chapel on the island, beside the cemetery.", "key": "ch-map:1.5" },
+          { "id": "H", "x": 11.2, "y": 39.6, "label": "H · Little islet", "note": "H — A small wooded islet out in the river.", "key": "ch-map:1.7" },
+          { "id": "I", "x": 12.6, "y": 16.5, "label": "I · Water mill", "note": "I — On the mainland shore, where de Mons began a water mill.", "key": "ch-map:2.0" },
+          { "id": "M", "x": 35.8, "y": 18.0, "label": "M · West shore gardens", "note": "M — Gardens cleared on the western mainland shore.", "key": "ch-map:2.2" },
+          { "id": "N", "x": 71.0, "y": 74.0, "label": "N · East shore gardens", "note": "N — Gardens cleared on the eastern mainland shore.", "key": "ch-map:2.3" },
+          { "id": "depths", "x": 42.0, "y": 65.0, "label": "Depths in fathoms", "note": "Numbers in the river show water depth in fathoms (about 1.6 m each).", "key": "ch-map:0.0" }
+        ]
       }
     ],
     "pageFirst": true,

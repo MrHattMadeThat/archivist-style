@@ -3,15 +3,16 @@
 //
 // The source desk is ONE activity. Other social studies activities can sit beside it: add a module and a method here,
 // and an interactable in the world that opens it.
-import { openDesk } from './desk.js';
+import { openDesk } from './desk.js?v=2026-12-06-pass3';
 import { openShelf } from './stacks.js';
 import { openPaper } from './paper.js';
 import { openBook } from './book.js';
 import { openFilms } from './film.js';
 import { openNotebook, openAnswer, reactionsOf } from './patron.js';
+import { CURIOS, openCurioInspect, openCurioShelf } from './curios.js?v=2026-12-06-pass3';
 import { BOOKS } from './books.js';
 import { BILL, programmeItem } from './films.js';
-import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js';
+import { SOURCES, SHELVES, BOXES, shelfOf } from './sources.js?v=2026-12-06-pass3';
 import { CASES } from './cases.js';
 import { papersOf } from './tasks.js';
 import { SAMPLE_COACH, SHELF_COACH } from './tutorial.js';
@@ -40,6 +41,10 @@ window.Activities = {
   // patron ({ caseId, save, persist, face, onDone })
   notebook(opts) { openNotebook(root(), opts || {}); },
   answer(opts) { openAnswer(root(), opts || {}); },
+  // the Archivist's Curio Shelf & specimen inspector (js/desk/curios.js)
+  CURIOS,
+  curioInspect(opts) { openCurioInspect(root(), opts || {}); },
+  curioShelf(opts) { openCurioShelf(root(), opts || {}); },
   // what the patron says about each line you handed over: [text, ...]
   reactions: reactionsOf,
   shelf(opts) { openShelf(root(), { ...opts, sources: SOURCES, coach: opts.tutor ? SHELF_COACH : null, locked: opts.tutor }); },

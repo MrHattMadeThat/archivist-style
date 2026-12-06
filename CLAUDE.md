@@ -2,6 +2,8 @@
 
 Read `README.md` first. This file is for agents working in the repo.
 
+> **Active Parallel Polish Plan (2026-12-06):** See `docs/POLISH_PLAN.md` for the 3-pass studio polish roadmap and **strict file-ownership boundaries** while Pass 1 (Cohesion & Payoff) and Pass 2 (Studio Presentation) run in parallel. Respect the lane boundaries so `world.js`, `index.html`, and `css/desk.css` stay conflict-free.
+
 ## Direction from the user (keep to these)
 
 - Educational game. Setting: **Saint John, N.B., around 1910**, the Natural History Society of New Brunswick's museum on Union Street.

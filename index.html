@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=Oswald:wght@500;700&family=Special+Elite&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/desk.css?v=2026-12-05-listen">
+<link rel="stylesheet" href="css/desk.css?v=2026-12-06-pass3">
 <style>
 /* Layout: the game fills the whole screen; a small HUD sits in the corners, cards open over the play. */
 :root{
@@ -24,16 +24,16 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
 .viewport{position:fixed;inset:0;background:var(--wall);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
 .viewport>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
-.hud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));font-family:var(--f-type);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper);background:rgba(8,10,14,.6);padding:5px 9px;border:1px solid rgba(226,218,198,.18);pointer-events:none}
-.hud.left{left:calc(14px + env(safe-area-inset-left,0px))}
-.hud.right{right:calc(14px + env(safe-area-inset-right,0px));color:var(--dim);text-transform:none;letter-spacing:.02em;transition:opacity .8s ease}
-.hud .count{color:var(--dim);margin-left:10px}
-.prompt{position:absolute;transform:translate(-50%,-100%);font-family:var(--f-type);font-size:14px;background:var(--paper);color:var(--ink);padding:6px 11px;box-shadow:3px 3px 0 rgba(0,0,0,.6);cursor:pointer;white-space:nowrap}
-.prompt kbd{font-family:var(--f-type);border:1.5px solid var(--ink);padding:0 5px;margin-right:6px}
+.hud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));font-family:var(--f-type);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper);background:rgba(10,13,20,.74);padding:6px 11px;border:1px solid rgba(209,161,75,.34);box-shadow:2px 2px 0 rgba(0,0,0,.45);pointer-events:none}
+.hud.left{left:calc(14px + env(safe-area-inset-left,0px));border-left:3px solid #d1a14b}
+.hud.right{right:calc(14px + env(safe-area-inset-right,0px));color:#b8b2a2;text-transform:none;letter-spacing:.03em;font-size:11.5px;background:rgba(10,13,20,.58);border-color:rgba(226,218,198,.16);box-shadow:none;transition:opacity .8s ease}
+.hud .count{color:#d1a14b;margin-left:10px;padding-left:10px;border-left:1px solid rgba(226,218,198,.22)}
+.prompt{position:absolute;transform:translate(-50%,-100%);font-family:var(--f-type);font-size:14px;background:var(--paper);color:var(--ink);padding:6px 12px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.6);cursor:pointer;white-space:nowrap}
+.prompt kbd{font-family:var(--f-type);background:#151820;color:var(--paper);border:1.5px solid var(--ink);padding:0 5px;margin-right:6px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-type);color:var(--dim);letter-spacing:.1em;background:var(--wall)}
 /* the catalogue card that opens on an exhibit */
-.cardwrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,9,.45);padding:12px}
-.icard{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);padding:18px 22px 22px;box-shadow:5px 6px 0 rgba(0,0,0,.6);
+.cardwrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,9,.52);padding:12px}
+.icard{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);padding:18px 22px 22px;border:3px solid #f6f1e4;box-shadow:6px 7px 0 rgba(0,0,0,.62);
   background-image:linear-gradient(var(--red),var(--red)),repeating-linear-gradient(to bottom,transparent 0 25px,rgba(125,147,168,.35) 25px 26px);background-size:100% 2px,100% 100%;background-position:0 50px,0 56px;background-repeat:no-repeat}
 .icard .no{font-family:var(--f-type);font-size:12px;letter-spacing:.08em;display:flex;justify-content:space-between;gap:8px;padding-right:34px}
 .icard h3{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,3vw,30px);line-height:1.05;margin:14px 0 10px}
@@ -51,7 +51,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
   <canvas id="c"></canvas>
   <div class="vignette" aria-hidden="true"></div>
   <div class="hud left"><span id="room">Entrance Hall</span><span class="count" id="count"></span></div>
-  <div class="hud right" id="keyhint" aria-hidden="true">WASD, arrows, or tap to walk &middot; Shift to hurry &middot; E to examine &middot; Q put down &middot; H hat &middot; C coat</div>
+  <div class="hud right" id="keyhint" aria-hidden="true">WASD / tap to walk &middot; E examine &middot; N notebook &middot; Esc pause &amp; controls</div>
   <div class="obj" id="obj" aria-live="polite"></div>
   <div class="prompt" id="prompt" hidden></div>
   <button class="menubtn skipbtn" id="skipbtn" type="button" hidden>Skip the opening &#9654;&#9654;</button>
@@ -204,8 +204,12 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
       <dl>
         <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>Walk (or click the floor)</dd>
         <dt><kbd>Shift</kbd> + movement</dt><dd>Speed-walk</dd>
-        <dt><kbd>E</kbd> or <kbd>Enter</kbd></dt><dd>Look, talk, open a door</dd>
-        <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Back and next in a conversation</dd>
+        <dt><kbd>E</kbd> or <kbd>Enter</kbd></dt><dd>Look, talk, open a door, pick up or hang</dd>
+        <dt><kbd>Q</kbd></dt><dd>Put down a carried item</dd>
+        <dt><kbd>H</kbd> / <kbd>C</kbd></dt><dd>Hat on or off &middot; Coat on or off</dd>
+        <dt><kbd>N</kbd></dt><dd>Open your notebook of quote cards</dd>
+        <dt><kbd>L</kbd></dt><dd>Listen to the current box aloud</dd>
+        <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>1</kbd>&ndash;<kbd>9</kbd></dt><dd>Back, next, and choices in conversation</dd>
         <dt><kbd>Esc</kbd></dt><dd>Pause, or close a card</dd>
       </dl>
     </fieldset>
@@ -221,16 +225,17 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
   if(el&&!el.hidden)el.innerHTML='Something didn&rsquo;t load.<br>Refresh the page (Ctrl+Shift+R) to get the newest version.';};
   addEventListener('error',e=>{if(e.target===window||e.target instanceof HTMLScriptElement)fail();},true);addEventListener('unhandledrejection',fail);})();
 </script>
-<script src="js/hand.js?v=2026-12-04f"></script>
-<script src="js/story.js?v=2026-12-05-desk"></script>
-<script src="js/saves.js?v=2026-12-05-coat"></script>
-<script src="audio/voice/dialogue.js?v=2026-12-05-listen"></script>
-<script src="js/audio.js?v=2026-12-05-listen"></script>
-<script src="js/read-aloud.js?v=2026-12-05-listen"></script>
-<script src="js/character-motion.js?v=2026-12-04f"></script>
-<script src="js/museum-pieces.js?v=2026-12-04f"></script>
-<script src="js/basement-props.js?v=2026-12-04g"></script>
-<script src="js/basement-3d.js?v=2026-12-04i"></script>
-<script src="js/basement-layouts.js?v=2026-12-04i"></script>
-<script src="js/world.js?v=2026-12-05-listen"></script>
-<script type="module" src="js/desk/main.js?v=2026-12-04f"></script>
+<script src="js/hand.js?v=2026-12-06-polish"></script>
+<script src="js/story.js?v=2026-12-06-polish"></script>
+<script src="js/saves.js?v=2026-12-06-pass3"></script>
+<script src="audio/voice/dialogue.js?v=2026-12-06-polish"></script>
+<script src="js/audio.js?v=2026-12-06-polish"></script>
+<script src="js/read-aloud.js?v=2026-12-06-polish"></script>
+<script src="js/character-motion.js?v=2026-12-06-polish"></script>
+<script src="js/museum-pieces.js?v=2026-12-06-polish"></script>
+<script src="js/basement-props.js?v=2026-12-06-polish"></script>
+<script src="js/basement-3d.js?v=2026-12-06-polish"></script>
+<script src="js/basement-layouts.js?v=2026-12-06-polish"></script>
+<script src="js/cast-art.js?v=2026-12-06-polish"></script>
+<script src="js/world.js?v=2026-12-06-pass3"></script>
+<script type="module" src="js/desk/main.js?v=2026-12-06-pass3"></script>

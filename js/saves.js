@@ -4,7 +4,7 @@ window.ArchivistSaves = (() => {
   const format = 'archivist-save';
   const legacyKey = 'archivist:save-v1';
   const slotKey = slot => `archivist:slot-${slot}`;
-  const newGame = () => ({ v: 1, stage: 'arrive', have: [], carrying: [], desk: {} });
+  const newGame = () => ({ v: 1, stage: 'arrive', have: [], carrying: [], desk: {}, clips: [], flags: {}, curios: [] });
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
   // stages that no longer exist, and where such a save picks up now
@@ -14,6 +14,9 @@ window.ArchivistSaves = (() => {
   // to filing too. Rowe's visit comes back in chapter 3.
   const visit = p => ['ask', 'fetch', 'desk', 'answer'].map(k => p + k);
   const STAGE_NOW = Object.fromEntries(['case1', ...visit('p2')].map(st => [st, 'file1']));
+  // 'mott' is only a moment (the comet night's end, in Mr. Harrow's office: js/story.js) and not a real stage; a file saved
+  // in it picks up at the fetch that follows (found 2026-12-06: it made the file unreadable).
+  STAGE_NOW.mott = 'fetch4';
   const C4_TASKS = 7; // case c4 (chapter 2) in js/desk/cases.js
   const beforeChapter3 = desk => !(record(desk?.c4) && desk.c4.task >= C4_TASKS);
   const stageNow = game => STAGE_NOW[game.stage] ||
@@ -56,7 +59,13 @@ window.ArchivistSaves = (() => {
       else if (typeof at.area === 'string' && Array.isArray(at.pos) && at.pos.length === 3 && at.pos.every(Number.isFinite))
         items[id] = { area: at.area, pos: at.pos, ...(typeof at.place === 'string' ? { place: at.place } : {}) };
     }
-    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper, items };
+    // newspaper clippings you kept (e.g. 'blake') and story flags (e.g. gage: the pill seller answered). Added
+    // 2026-12-06 (docs/POLISH_PLAN.md, pass 1). Lenient like items: older saves have neither, and anything unreadable is dropped.
+    const clips = Array.isArray(game.clips) ? [...new Set(game.clips.filter(c => typeof c === 'string' && /^[\w-]+$/.test(c)))] : [];
+    const flags = {};
+    if (record(game.flags)) for (const [k, v] of Object.entries(game.flags)) if (/^[\w-]+$/.test(k) && typeof v === 'boolean') flags[k] = v;
+    const curios = Array.isArray(game.curios) ? [...new Set(game.curios.filter(c => typeof c === 'string' && /^[\w-]+$/.test(c)))] : [];
+    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper, items, clips, flags, curios };
   }
 
   // 2026-12-04 (docs/PATRONS.md): Champlain's cider stamp moved out of case 1 into Tom's visit (p1). In a save made
