@@ -35,7 +35,7 @@
 .ans-sheet{width:min(640px,100%);max-height:100%;overflow:auto;background:var(--card2);background-image:var(--grain);
   padding:18px 22px 16px;border:2px solid var(--ink);filter:drop-shadow(6px 7px 0 rgba(0,0,0,.45))}
 .ans-who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.ans-face{width:52px;height:52px;border:2px solid var(--ink);background:#2a2c33}
+.ans-face{width:52px;height:auto;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4))}
 .ans-name{font-family:var(--f-type);font-size:20px;letter-spacing:.06em;text-transform:uppercase}
 .ans-tag{display:block;font-family:var(--f-type);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .ans-rq{margin:2px 0 12px;font-size:18px;font-style:italic}

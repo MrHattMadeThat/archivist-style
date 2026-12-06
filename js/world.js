@@ -1837,7 +1837,7 @@ function build(){
   put(TX.desk,160,210,300,-5,0,-3.1,ex('attendant'));solid(-5,-3.3,1.6,0.6);
   // the attendant is a small rig too: she writes in the ledger, and looks up when the Archivist comes near
   W.att=new THREE.Group();W.att.position.set(-5,0.85,-3.75);scene.add(W.att);const ab=S(TX.attBody,190,130,260);W.att.add(ab);ab.art.userData.ex=ex('attendant');PICK.push(ab.art);
-  const attNeck=T(200,214,drawNeck([[88,206],[89,156],[111,156],[112,206]]),{border:0});
+  const attNeck=T(200,214,drawNeck([[88,206],[89,156],[111,156],[112,206]]),{border:0});TX.attNeck=attNeck;
   W.attHead=new THREE.Group();W.attHead.position.set(0,(260-62)/190,0);W.att.add(W.attHead);const ah=S(TX.attHead,190,100,205);ah.position.z=0.012;W.attHead.add(ah);ah.art.userData.ex=ex('attendant');PICK.push(ah.art);
   const an=S(attNeck,190,100,205);an.position.z=-0.01;W.attHead.add(an);
   W.attEyes=S(TX.attEyes,190,40,12);W.attEyes.position.set(0,(205-116)/190,0.018);W.attHead.add(W.attEyes);
@@ -1875,7 +1875,7 @@ function build(){
   put(TX.lamp,100,70,320,89.2,0,2.8);solid(89.2,2.7,0.4,0.35);// front corner: it used to stand in front of the window
   // Mr. Harrow: a standing rig (body, head, eyes, the arm that holds the letter). He gestures while he talks.
   W.har=new THREE.Group();W.har.scale.setScalar(0.95);scene.add(W.har);const hb=S(TX.harBody,215,120,470);W.har.add(hb);hb.art.userData.ex=thing('harrow');PICK.push(hb.art);
-  const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});
+  const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});TX.harNeck=harNeck;
   W.harHead=new THREE.Group();W.harHead.position.set(0,(470-96)/215,0);W.harHead.scale.setScalar(1.18);W.har.add(W.harHead);const hh=S(TX.harHead,215,100,212);hh.position.z=0.012;W.harHead.add(hh);hh.art.userData.ex=thing('harrow');PICK.push(hh.art);
   const hn=S(harNeck,215,100,212);hn.position.z=-0.01;W.harHead.add(hn);
   W.harEyes=S(TX.harEyes,215,40,12);W.harEyes.position.set(0,(212-114)/215,0.018);W.harHead.add(W.harEyes);
@@ -2096,6 +2096,8 @@ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(paused()||d
   if(k==='escape'&&!cardOpen){e.preventDefault();openPause();return;}
   if(e.target.id==='menubtn')return;
   if(e.target.closest?.('.hear-word,.hear-sentence') && ['enter',' ','e','arrowleft','arrowright'].includes(k))return;
+  if(k==='l'&&!e.repeat&&(DLG.open&&!ui.dlg.hidden||cardOpen)){e.preventDefault();(DLG.open?ui.dlgListen:ui.cardListen).click();return;}
+  if(DLG.open&&/^[1-9]$/.test(k)){const b=ui.dlgChoices.querySelectorAll('.dlg-choice')[+k-1];if(b){e.preventDefault();b.click();}return;}
   if(DLG.open){if(k==='arrowleft'){e.preventDefault();dlgBack();return;}if(k==='arrowright'){e.preventDefault();dlgNext();return;}
     if((k==='e'||k==='enter'||k===' ')&&!(document.activeElement&&document.activeElement.closest('.dlg-choices,.dlg-nav'))){e.preventDefault();dlgNext();}return;}
   if(CUT.on)return;
@@ -2113,6 +2115,10 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 /* ---------- catalogue card ---------- */
 const ui={room:document.getElementById('room'),prompt:document.getElementById('prompt'),wrap:document.getElementById('cardwrap'),no:document.getElementById('cno'),croom:document.getElementById('croom'),title:document.getElementById('ctitle'),label:document.getElementById('clabel'),labelText:document.getElementById('clabeltext'),body:document.getElementById('cbody'),close:document.getElementById('close'),cat:document.getElementById('cat'),count:document.getElementById('count'),obj:document.getElementById('obj'),fade:document.getElementById('fade'),
   dlg:document.getElementById('dlg'),dlgFace:document.getElementById('dlgface'),dlgWho:document.getElementById('dlgwho'),dlgText:document.getElementById('dlgtext'),dlgCard:document.getElementById('dlgcard'),dlgChoices:document.getElementById('dlgchoices'),dlgMore:document.getElementById('dlgmore'),dlgBack:document.getElementById('dlgback'),dlgNextBtn:document.getElementById('dlgnext')};
+// one Listen button per box (js/read-aloud.js): the dialogue's reads the line, its card and its choices; the catalogue
+// card's reads the label and the notes
+ui.dlgListen=ReadAloud.listen(()=>dlgSpeech(),()=>DLG.who||'you');document.getElementById('dlglisten').replaceWith(ui.dlgListen);
+ui.cardListen=ReadAloud.listen(()=>ReadAloud.textOf(ui.title,ui.labelText,ui.body),()=>cardOpen?.talk?'attendant':'narrator');document.getElementById('clisten').replaceWith(ui.cardListen);
 let cardOpen=null,near=null;const seen=new Set();
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function openCard(ex){MuseumAudio.play('whoosh',0.22);cardOpen=ex;ME.target=[];ME.pending=null;for(const k in keys)keys[k]=false;
@@ -2175,8 +2181,52 @@ function harrowTick(dt){const w=W.harWalk;if(!w)return;const p=W.har.position,[t
   p.y=0.035*Math.abs(Math.sin(TM*5.5));}
 const HARROW_AT={home:[67.6,-2.7],desk:[86.6,-2.3],stacks:[109.3,-2.5],square:[320.6,-0.6]};
 function placeHarrow(){if(!W.har)return;const where=STAGE().harrow||'home',[x,z]=HARROW_AT[where];W.har.position.set(x,0,z);const h=thing('harrow');h.at=[x,z+1.25];h.area=where==='stacks'?'basement':where==='square'?'square':'office';Object.assign(W.harSolid,{x,z});GRID=null;}
-// a speaker's face as an image, for the coaching bubbles inside the desk and the stacks
-const FACES={};function faceURL(who){if(FACES[who])return FACES[who];const sp=SPEAKERS[who],src=TX[sp.face]?.image;if(!src)return'';const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a2c33';x.fillRect(0,0,96,96);const[a,b,w,h]=sp.crop;x.drawImage(src,a,b,w,h,0,0,96,96);return FACES[who]=c.toDataURL();}
+// PORTRAITS (2026-12-05; the user: "the portraits could use some work"). Each speaker is a cabinet card, the studio
+// photograph of the day: head and shoulders made from their OWN rig pieces, pinned as they are in the world (so Mr.
+// Harrow and Miss Doucet have their eyes, which are separate pieces), in an oval on a dark mount with a gilt rule.
+// Every face is framed the same way, from where the head actually is (its drawn pixels), not from hand-set crops.
+// portrait(who) is a 224 x 272 canvas; the dialogue box shows it at half size, so it is sharp on 2x screens.
+const PORTRAIT={w:224,h:272,cache:{}},BACKDROP={harrow:'#55654f',attendant:'#7d5f5c',gage:'#6f6040',hanlon:'#5f5570',
+  cabman:'#4e5a66',newsboy:'#5e6a52',keeper:'#5f5549',tom:'#526676',fiske:'#6e5a47',rowe:'#43606e',you:'#665643'};
+function inkBox(im){if(im._box)return im._box;const c=cv(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;
+  let x0=im.width,y0=im.height,x1=0,y1=0;for(let y=0;y<im.height;y++)for(let i=0;i<im.width;i++)if(d[(y*im.width+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+  return im._box=x1<x0?[0,0,im.width,im.height]:[x0,y0,x1+1,y1+1];}
+// the pieces in drawing order, in one pixel space: [image, x, y, scale, flip]; `frame` pieces are the head (and a hat)
+function bust(who){const parts=[],frame=[],tx=n=>TX[n]?.image;let room=[0.5,0.13];// room: [the head's share of the oval's height, the gap above it]
+  const put=(im,x,y,k=1,o={})=>{if(!im)return;parts.push([im,x,y,k,!!o.flip]);if(o.frame)frame.push([im,x,y,k]);};
+  if(who==='harrow'){const k=1.18,x=120-100*k,y=96-212*k;// body (120, 470), the head pinned at (120, 96), scaled 1.18
+    put(tx('harNeck'),x,y,k);put(tx('harBody'),0,0);put(tx('harArm'),178-40,90-10);put(tx('harHead'),x,y,k,{frame:true});put(tx('harEyes'),120+(60-100)*k,96+(102-212)*k,k);}
+  else if(who==='attendant'){const x=130-100,y=62-205;// body (130, 260), the head pinned at (130, 62)
+    put(tx('attNeck'),x,y);put(tx('attBody'),0,0);put(tx('attHead'),x,y,1,{frame:true});put(tx('attEyes'),130-40,62-(205-116)-12);}
+  else if(who==='you'){const on=COAT.on,hat=!ITEMS.hat||ITEMS.hat.head,nx=150,ny=300-1.08*RIG_PPU,sy=300-1.04*RIG_PPU;// the front rig (setBodyMode)
+    put(tx('headF'),nx-110,ny-250,1,{frame:true});put(tx(on?'coatFront':'vestFront'),0,0);
+    for(const side of [-1,1]){const ax=nx+side*0.33*RIG_PPU;put(tx(on?'upperArmPlain':'shirtUpper'),ax-45,sy-8,1,{flip:side<0});put(tx(on?'forearm':'shirtFore'),ax-48,sy+104-6,1,{flip:side<0});}
+    if(hat){put(tx('hat'),nx-90,ny-0.855*RIG_PPU-204);room=[0.4,0.36];}}// the top hat sits in the room above the head
+  else if(TX['body_'+who]){const k=1.12,x=120-100*k,y=92-212*k;// townsfolk (makePerson): body (120, 470), head at (120, 92) x 1.12
+    put(tx('head_'+who),x,y,k,{frame:true});put(tx('body_'+who),0,0);put(tx('arm_'+who),176-40,92-10);}
+  else if(who==='cabman'){put(tx('cabmanB'),0,0);put(tx('cabmanH'),60-35,30-70,1,{frame:true});}// buildCab: head (35, 70) at the body's (60, 30)
+  else{const sp=SPEAKERS[who];put(tx(sp?.face),0,0,1,{frame:true});}
+  return{parts,frame,room};}
+function portrait(who){const sp=SPEAKERS[who];if(!sp?.face)return null;
+  const key=who+(who==='you'?':'+COAT.on+':'+(!ITEMS.hat||ITEMS.hat.head):'');if(PORTRAIT.cache[key])return PORTRAIT.cache[key];
+  const{parts,frame,room}=bust(who);if(!frame.length)return null;
+  const{w:W0,h:H0}=PORTRAIT,c=cv(W0,H0),g=c.getContext('2d');
+  // the head's box in the bust's pixels
+  let b=[1e9,1e9,-1e9,-1e9];for(const[im,x,y,k]of frame){const[a0,b0,a1,b1]=inkBox(im);b=[Math.min(b[0],x+a0*k),Math.min(b[1],y+b0*k),Math.max(b[2],x+a1*k),Math.max(b[3],y+b1*k)];}
+  // the mount: dark card, a gilt rule, an oval window a little lower than the middle (cabinet cards leave room below)
+  g.fillStyle='#27201b';g.fillRect(0,0,W0,H0);g.strokeStyle='rgba(201,164,90,.55)';g.lineWidth=2;g.strokeRect(7,7,W0-14,H0-14);
+  const cx=W0/2,cy=H0*0.47,rx=W0*0.4,ry=H0*0.41,oval=()=>{g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,TAU);};
+  const tint=BACKDROP[who]||'#5d5448',bg=g.createRadialGradient(cx+rx*0.35,cy-ry*0.45,4,cx,cy,ry*1.1);
+  bg.addColorStop(0,mix(tint,'#f0c878',0.35));bg.addColorStop(0.55,tint);bg.addColorStop(1,mix(tint,'#16120f',0.55));
+  g.save();oval();g.clip();g.fillStyle=bg;g.fillRect(0,0,W0,H0);
+  // the head fills about half the oval's height and sits a little below its top (lower under a top hat)
+  const k=Math.min(ry*2*room[0]/(b[3]-b[1]),rx*2*0.74/(b[2]-b[0])),ox=cx-(b[0]+b[2])/2*k,oy=cy-ry+ry*2*room[1]-b[1]*k;
+  for(const[im,x,y,s,flip]of parts){const w=im.width*s*k,h=im.height*s*k;if(flip){g.save();g.translate(ox+x*k+w,oy+y*k);g.scale(-1,1);g.drawImage(im,0,0,w,h);g.restore();}else g.drawImage(im,ox+x*k,oy+y*k,w,h);}
+  const vig=g.createRadialGradient(cx,cy-ry*0.1,ry*0.6,cx,cy,ry*1.05);vig.addColorStop(0,'rgba(20,14,10,0)');vig.addColorStop(1,'rgba(20,14,10,.5)');g.fillStyle=vig;g.fillRect(0,0,W0,H0);g.restore();
+  oval();g.strokeStyle='#c9a45a';g.lineWidth=3;g.stroke();g.beginPath();g.ellipse(cx,cy,rx+5,ry+5,0,0,TAU);g.strokeStyle='rgba(201,164,90,.35)';g.lineWidth=1.2;g.stroke();
+  return PORTRAIT.cache[key]=c;}
+// a speaker's portrait as an image, for the coaching bubbles inside the desk and the stacks, and the answer card
+function faceURL(who){return portrait(who)?.toDataURL()||'';}
 
 /* dialogue */
 const SPEAKERS={narrator:{name:'',face:null},conductor:{name:'The conductor',face:null},harrow:{name:'Mr. Harrow · the Curator',face:'harHead',crop:[22,40,156,156]},attendant:{name:'Miss Doucet · the attendant',face:'attHead',crop:[34,22,132,132]},gage:{name:'Percy Gage · travelling salesman',face:'head_gage',crop:[22,8,156,156]},hanlon:{name:'Mrs. Hanlon · your landlady',face:'head_hanlon',crop:[22,18,156,156]},cabman:{name:'The cabman',face:'cabmanH',crop:[0,0,70,75]},newsboy:{name:'A newsboy',face:'head_newsboy',crop:[24,20,152,152]},keeper:{name:'Mr. Cobb · keeper of the collections',face:'head_keeper',crop:[24,20,152,152]},tom:{name:'Tom · a pupil in Miss Lyle’s class',face:'head_tom',crop:[24,20,152,152]},fiske:{name:'Mr. Fiske · a visitor from Boston',face:'head_fiske',crop:[24,20,152,152]},rowe:{name:'Captain Rowe · sells charts on Water Street',face:'head_rowe',crop:[24,20,152,152]},folk:{name:'Somebody in the crowd',face:null},ticket:{name:'The ticket seller',face:null},usher:{name:'The usher',face:null},you:{name:'You',face:'headF',crop:[40,36,170,170]}};
@@ -2194,22 +2244,25 @@ function card(L){
   if(L.card==='slip'){const c=ACT()?.caseById(L.case);return c?`<div class="dlg-card"><div class="rq-tag">Request slip · fetch these boxes from the stacks</div><ol>${c.fetch.map(b=>`<li>${esc(ACT().BOXES[b].maker)} · ${esc(ACT().BOXES[b].year)}</li>`).join('')}</ol></div>`:'';}
   return'';}
 function renderLine(L){const who=DLG.reply?.who||L.who,sp=SPEAKERS[who]||SPEAKERS.you;DLG.who=who;ui.dlg.classList.toggle('noface',!sp.face);ui.dlg.classList.toggle('narr',who==='narrator');
-  const fc=ui.dlgFace.getContext('2d'),src=TX[sp.face]?.image;fc.fillStyle='#2a2c33';fc.fillRect(0,0,96,96);if(src){const[x,y,w,h]=sp.crop;fc.drawImage(src,x,y,w,h,0,0,96,96);}
+  const fc=ui.dlgFace.getContext('2d'),pic=portrait(who);fc.clearRect(0,0,ui.dlgFace.width,ui.dlgFace.height);if(pic)fc.drawImage(pic,0,0);
   ui.dlgWho.textContent=sp.name;ui.dlgText.textContent=DLG.reply?DLG.reply.text:L.text;
   MuseumAudio.speak(who,ui.dlgText.textContent);
   ReadAloud.attach(ui.dlgText,who);
   ui.dlgCard.innerHTML=DLG.reply?'':card(L);ui.dlgCard.hidden=!ui.dlgCard.innerHTML;
   for(const block of ui.dlgCard.querySelectorAll('p,li'))ReadAloud.attach(block,who);
   ui.dlgChoices.replaceChildren();const ch=!DLG.reply&&L.choices;
-  if(ch)for(const c of L.choices){
-    const option=document.createElement('div'),label=document.createElement('span'),choose=document.createElement('button');
-    option.className='spoken-choice';label.textContent=c.label;ReadAloud.attach(label,'you');
-    choose.type='button';choose.textContent='Choose';choose.setAttribute('aria-label','Choose: '+c.label);
+  // a choice is ONE button, numbered: click it or press its number (Listen reads the choices with their numbers)
+  if(ch)L.choices.forEach((c,n)=>{
+    const choose=document.createElement('button'),num=document.createElement('span');
+    choose.type='button';choose.className='dlg-choice';num.className='dlg-num';num.textContent=n+1;choose.append(num,c.label);
+    choose.setAttribute('aria-keyshortcuts',String(n+1));
     choose.onclick=e=>{e.stopPropagation();DLG.reply={text:c.reply,again:!c.ok,who:c.who};renderLine(L);};
-    option.append(label,choose);ui.dlgChoices.append(option);}
+    ui.dlgChoices.append(choose);});
   ui.dlgMore.textContent=ch?'Choose an answer.':(matchMedia('(pointer: coarse)').matches?'':'E or → next · ← back');
   ui.dlgBack.disabled=!(DLG.reply||prevLine()>=0);ui.dlgNextBtn.hidden=!!ch;
   ui.dlg.hidden=false;(ch?ui.dlgChoices.querySelector('button'):ui.dlg).focus({preventScroll:true});}
+function dlgSpeech(){const choices=[...ui.dlgChoices.querySelectorAll('.dlg-choice')].map((b,n)=>(n+1)+'. '+b.textContent.replace(/^\d+/,'').trim().replace(/[^.!?]$/,'$&.'));
+  return [ReadAloud.textOf(ui.dlgText,ui.dlgCard),...choices].filter(Boolean).join(' ');}
 function dlgNext(){if(!DLG.open||ui.dlg.hidden)return;const L=DLG.lines[DLG.i];
   if(DLG.reply){const again=DLG.reply.again;DLG.reply=null;if(again)return renderLine(L);DLG.i++;return showLine();}
   if(L&&L.choices)return;DLG.i++;showLine();}
@@ -2736,11 +2789,11 @@ function buildLodgings(){
 // the townspeople: a body, a head (pinned at the neck, swapped for a looking-up head on the comet night), maybe an arm
 function makePerson(sp,id){
   const tb=T(240,480,drawPerson(sp.body),{seed:1500+id.length*7}),th=T(200,220,drawPersonHead(sp.head),{cut:{b:192},seed:1530+id.length*7}),tu=T(200,220,drawPersonHead({...sp.head,up:true,grin:false}),{cut:{b:192},seed:1560+id.length*7});
-  TX['head_'+id]=th;const ta=sp.arm?T(96,220,drawPersonArm(sp.arm),{border:4,seed:1590+id.length}):null;
+  TX['head_'+id]=th;TX['body_'+id]=tb;const ta=sp.arm?T(96,220,drawPersonArm(sp.arm),{border:4,seed:1590+id.length}):null;
   const g=new THREE.Group();g.scale.setScalar(0.95*(sp.scale||1));scene.add(g);const ex=thing(id);
   const b=S(tb,215,120,470);g.add(b);if(ex){b.art.userData.ex=ex;PICK.push(b.art);}
   const hg=new THREE.Group();hg.position.set(0,(470-92)/215,-0.004);hg.scale.setScalar(1.12);g.add(hg);const h=S(th,215,100,212);hg.add(h);if(ex){h.art.userData.ex=ex;PICK.push(h.art);}
-  let arm=null;if(ta){arm=S(ta,215,40,10);arm.position.set((176-120)/215,(470-92)/215,0.01);g.add(arm);}
+  TX['arm_'+id]=ta;let arm=null;if(ta){arm=S(ta,215,40,10);arm.position.set((176-120)/215,(470-92)/215,0.01);g.add(arm);}
   const shadow=plane(TX.blob,1.1,0.4,{alpha:true,order:-4});shadow.rotation.x=-Math.PI/2;scene.add(shadow);
   const sol={x:-1e4,z:0,hx:0.3,hz:0.26};BOXES.push(sol);g.visible=false;shadow.visible=false;
   return{g,body:b,bodyTex:tb,head:hg,headS:h,headTex:th,upTex:tu,arm,shadow,solid:sol,id,seed:rr(0,TAU),talk:0};}
@@ -3744,7 +3797,7 @@ async function boot(){
   snapCamera();pose();world();placeCamera(1);renderer.render(scene,camera);
   showTitle();
   window.museum={tick:(n=60,dt=1/60)=>{for(let i=0;i<n;i++){step(dt);if(CUT.on)cutTick(dt);pose();}return[ME.x,ME.z];},opening:runOpening,skip:skipOpening,cut:CUT,cab:()=>W.cabS,train:()=>W.trainOut,cast:()=>({gage:W.gage,hanlon:W.hanlon,folk:W.folk,patrons:W.patrons}),harrow:()=>({x:+W.har.position.x.toFixed(2),z:+W.har.position.z.toFixed(2),walking:!!W.harWalk}),title:TITLE,fx:()=>({fog:W.titleFog,smoke:W.trainOut.puffs,cab:W.cabS}),// (test hook: the title's fog, the train's smoke, the cab)
-    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,rig:RIG,arm:ARM,hands:HANDS,items:ITEMS,places:PLACES,grab:()=>GRAB,take:id=>takeItem(ITEMS[id]),place:id=>usePlace(PLACES[id]),putDown:()=>putDown(),hat:()=>hatKey(),coat:()=>coatKey(),coatCfg:COAT,give:(id,h)=>{const it=ITEMS[id];if(id==="hat"&&!h)toHead(it);else toHand(it,h||it.pref);saveItems();},say:l=>say(l),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
+    night:()=>isNight(),keys,go:(x,z,area)=>{if(area)enterArea(area);ME.x=x;ME.z=z;snapCamera();},area:()=>AREA.id,lit:LIT,rig:RIG,arm:ARM,hands:HANDS,items:ITEMS,places:PLACES,grab:()=>GRAB,take:id=>takeItem(ITEMS[id]),place:id=>usePlace(PLACES[id]),putDown:()=>putDown(),hat:()=>hatKey(),coat:()=>coatKey(),coatCfg:COAT,give:(id,h)=>{const it=ITEMS[id];if(id==="hat"&&!h)toHead(it);else toHand(it,h||it.pref);saveItems();},say:l=>say(l),portrait:who=>portrait(who),stage:st=>{if(st)setStage(st);return G.stage;},game:()=>G,open:id=>interact(EXHIBITS.concat(THINGS).find(e=>e.id===id)),close:closeCard,walk:routeTo,me:ME,
     frame:(w=960,h=540,cam)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();pose();world();placeCamera(1);if(cam){camera.position.set(cam[0],cam[1],cam[2]);camera.lookAt(cam[3],cam[4],cam[5]);}renderer.render(scene,camera);const d=canvas.toDataURL('image/jpeg',0.85);resize();return d;}};
   window.museum.art=artApi();// the game's drawings for the films (js/desk/filmart.js)
   requestAnimationFrame(frame);

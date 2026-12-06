@@ -30,6 +30,8 @@ export function startCoach(root, steps, { face, name = 'Mr. Harrow', onEnd, star
   img.alt = '';
   if (face) img.src = face;
   const who = el('div', 'coach-who', name);
+  // one Listen button reads his words (js/read-aloud.js); words can still be clicked one at a time
+  const listen = window.ReadAloud.listen(() => text.textContent, 'harrow');
   const text = el('p', 'coach-text');
   const tell = el('p', 'coach-tell');
   const back = button('coach-back', '◂ Back');
@@ -38,7 +40,7 @@ export function startCoach(root, steps, { face, name = 'Mr. Harrow', onEnd, star
   const nav = el('div', 'coach-nav');
   nav.append(back, turn, next);
   const col = el('div');
-  col.append(who, text, el('small', 'hear-help', window.ReadAloud.help), tell, nav);
+  col.append(listen, who, text, tell, nav);
   box.append(img, col);
   root.append(box);
   root.classList.add('coached');

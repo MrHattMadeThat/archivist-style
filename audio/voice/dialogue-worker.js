@@ -33,6 +33,8 @@ async function render({ id, text, cast, shout, sampleRate, readAloud }) {
     postMessage({ id, audio }, [audio.buffer]);
     await new Promise(resolve => setTimeout(resolve, 0));
   }
+  // the player needs to know the last chunk has come, to tell when the voice has finished
+  if (id === latest) postMessage({ id, done: true });
 }
 
 globalThis.onmessage = ({ data }) => {

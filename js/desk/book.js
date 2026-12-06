@@ -117,7 +117,7 @@ export function openBook(root, { bookId, onClose } = {}) {
     } else {
       const para = el('p', 'book-para', p.text);
       text.append(para);
-      window.ReadAloud?.attach(para, 'lyle');
+      window.ReadAloud?.attach(para, 'lyle', { play: true });
       // keep a word and the punctuation after it together (a "?" alone on the last line looked lost)
       for (const b of para.querySelectorAll('.hear-word')) {
         const n = b.nextSibling;

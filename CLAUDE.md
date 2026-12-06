@@ -665,3 +665,32 @@ Read `README.md` first. This file is for agents working in the repo.
 - Verified in the preview: every room rendered with `museum.frame()`, tap-to-walk reaches every card and door in the
   galleries, library, hall and offices, the real frame loop moves you, no errors. The stacks, the foot of the stairs
   and the lodgings were looked at and left alone.
+
+## The dialogue box: Listen, numbered choices, cabinet-card portraits (2026-12-05)
+
+- **The user**: the read-aloud ▶ buttons (one before every paragraph, every choice and every card paragraph, plus a
+  help line) changed the dialogue box and left a lot to be desired; find a better way to play a sentence or a box
+  without a giant play button; the portraits needed work.
+- **Listen** (`ReadAloud.listen(getText, speaker)` in js/read-aloud.js): ONE small pill button per box, floated top
+  right so the words wrap round it. It reads the whole box: in the dialogue, the line, its card and the choices with
+  their numbers (`dlgSpeech()`); on a catalogue card, the title, label and notes; in Mr. Harrow's coaching bubble, his
+  words. **L** presses it (dialogue or card open). It shows **Stop** while the voice talks, including a line read by
+  itself, from the `museum:voice` window event (js/audio.js). That needed the voice player to know when it finished:
+  the worker now posts `{done: true}` after the last chunk and `audio/voice/dialogue.js` reports `onState(on)`.
+  The worker URL carries the player script's `?v=` so a new player never talks to an old cached worker.
+- **Words** are still clickable one at a time (`ReadAloud.attach`), invisible until hover or focus. No help line.
+  Miss Lyle's books keep their ▶ per paragraph (`attach(..., { play: true })`).
+- **Choices** are single numbered buttons (`.dlg-choice`, `.dlg-num`): click, or press 1–9. The old label + ▶ +
+  Choose button is gone, so words inside a choice can't be heard one at a time; Listen reads them.
+- **Portraits** (`portrait(who)` in world.js, test hook `museum.portrait(who)`): a 224 × 272 cabinet card drawn whole
+  (dark mount, gilt rule, oval with a tinted backdrop per speaker in `BACKDROP`, a soft vignette), shown at 112 × 136
+  tucked over the top edge of the box. `bust(who)` builds head and shoulders from the speaker's OWN rig pieces, pinned
+  as in the world: Mr. Harrow (body, neck, arm, head, **eyes**: before this his portrait had none), Miss Doucet (body,
+  neck, head, eyes), townsfolk from `makePerson` (now kept as `TX.body_<id>` / `TX.arm_<id>`), the cabman (body + head
+  from `buildCab`), the Archivist's front rig (coat or waistcoat, arms, head, the hat if it is on). The framing comes
+  from where the head's drawn pixels are (`inkBox`), not from hand-set crops (`SPEAKERS[].crop` is unused now). The
+  coach bubble, the stacks and the answer card get the same picture through `faceURL()`.
+- Verified 2026-12-05 in the preview at 1280 × 720: every portrait on a contact sheet, the box with a card and
+  choices, a narrator line, a catalogue card, the coaching bubble, keys L and 2, a word click, Listen → Stop → Listen
+  when the line ends, Stop cutting it off; `node scripts/check.mjs` OK; no console errors from the new files. The
+  pane was hidden, so the voice tests faked `document.hidden`. Not heard by the user; not seen on a lab PC or phone.

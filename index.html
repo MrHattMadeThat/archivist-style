@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=Oswald:wght@500;700&family=Special+Elite&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="css/desk.css?v=2026-12-04f">
+<link rel="stylesheet" href="css/desk.css?v=2026-12-05-listen">
 <style>
 /* Layout: the game fills the whole screen; a small HUD sits in the corners, cards open over the play. */
 :root{
@@ -58,17 +58,17 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
   <button class="menubtn" id="menubtn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Escape" hidden>&#10074;&#10074; Pause <kbd>Esc</kbd></button>
   <button class="menubtn notebtn" id="notebtn" type="button" aria-keyshortcuts="N">Notebook <kbd>N</kbd></button>
   <div class="dlg" id="dlg" role="dialog" aria-live="polite" tabindex="-1" hidden>
-    <canvas class="dlg-face" id="dlgface" width="96" height="96" aria-hidden="true"></canvas>
-    <div><div class="dlg-who" id="dlgwho"></div><p class="dlg-text" id="dlgtext"></p><small class="hear-help">Select a word to hear it. Use ▶ to hear the whole paragraph.</small><div class="dlg-choices" id="dlgchoices"></div><div class="dlg-nav"><button type="button" id="dlgback">&#9664; Back</button><span class="dlg-more" id="dlgmore"></span><button type="button" id="dlgnext">Next &#9654;</button></div></div>
+    <canvas class="dlg-face" id="dlgface" width="224" height="272" aria-hidden="true"></canvas>
+    <div class="dlg-main"><span id="dlglisten"></span><div class="dlg-who" id="dlgwho"></div><p class="dlg-text" id="dlgtext"></p><div class="dlg-choices" id="dlgchoices"></div><div class="dlg-nav"><button type="button" id="dlgback">&#9664; Back</button><span class="dlg-more" id="dlgmore"></span><button type="button" id="dlgnext">Next &#9654;</button></div></div>
     <div class="dlg-cardslot" id="dlgcard" hidden></div>
   </div>
   <div class="cardwrap" id="cardwrap" hidden>
     <article class="icard" id="card" role="dialog" aria-modal="true" aria-labelledby="ctitle">
       <button class="close" id="close" type="button" aria-label="Close card">&times;</button>
-      <div class="no"><span id="cno"></span><span id="croom"></span></div>
+      <div class="no"><span id="cno"></span><span id="croom"></span><span id="clisten"></span></div>
       <h3 id="ctitle"></h3>
       <div class="label" id="clabel"><span>The museum&rsquo;s label</span><div id="clabeltext"></div></div>
-      <div id="cbody"></div><small class="hear-help">Select a word to hear it. Use ▶ to hear the whole paragraph.</small>
+      <div id="cbody"></div>
     </article>
   </div>
   <div class="loading" id="loading">Unlocking the doors&hellip;</div>
@@ -224,13 +224,13 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5;overscroll-behavio
 <script src="js/hand.js?v=2026-12-04f"></script>
 <script src="js/story.js?v=2026-12-05-desk"></script>
 <script src="js/saves.js?v=2026-12-05-coat"></script>
-<script src="audio/voice/dialogue.js?v=2026-12-04f"></script>
-<script src="js/audio.js?v=2026-12-04f"></script>
-<script src="js/read-aloud.js?v=2026-12-04f"></script>
+<script src="audio/voice/dialogue.js?v=2026-12-05-listen"></script>
+<script src="js/audio.js?v=2026-12-05-listen"></script>
+<script src="js/read-aloud.js?v=2026-12-05-listen"></script>
 <script src="js/character-motion.js?v=2026-12-04f"></script>
 <script src="js/museum-pieces.js?v=2026-12-04f"></script>
 <script src="js/basement-props.js?v=2026-12-04g"></script>
 <script src="js/basement-3d.js?v=2026-12-04i"></script>
 <script src="js/basement-layouts.js?v=2026-12-04i"></script>
-<script src="js/world.js?v=2026-12-05-coat2"></script>
+<script src="js/world.js?v=2026-12-05-listen"></script>
 <script type="module" src="js/desk/main.js?v=2026-12-04f"></script>

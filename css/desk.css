@@ -395,13 +395,16 @@ button.pg:hover{border-color:var(--card)}
 .obj b{display:block;font-family:var(--f-type);font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .obj .obj-rq{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(21,24,32,.35);font-size:13.5px;color:var(--soft)}
 .dlg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(860px,calc(100% - 24px));display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card2);color:var(--ink);padding:12px 18px 12px 12px;box-shadow:6px 7px 0 rgba(0,0,0,.6);font-family:var(--f-read);font-size:18px;line-height:1.45;cursor:pointer}
-.dlg-face{width:96px;height:96px;background:#2a2c33;border:2px solid var(--ink);display:block}
+/* the portrait is a cabinet card drawn whole on the canvas (portrait() in world.js): no border or fill here */
+.dlg-face{width:112px;height:136px;display:block;margin:-26px 0 -4px -4px;transform:rotate(-1.5deg);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
+.dlg-main{min-width:0}
 .dlg-who{font-family:var(--f-type);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .dlg-text{margin:2px 0 0;min-height:52px}
 .dlg-more{font-family:var(--f-type);font-size:12px;color:var(--soft);text-align:right;margin-top:4px}
-.dlg-choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.dlg-choices button{background:#f6f0df;border:2px solid var(--ink);padding:6px 14px;font-family:var(--f-type);font-size:15px;color:var(--ink)}
-.dlg-choices button:hover{background:#fff8e6}
+.dlg-choices{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+.dlg-choices .dlg-choice{display:flex;align-items:center;gap:10px;text-align:left;background:#f6f0df;border:2px solid var(--ink);padding:5px 14px 5px 5px;font-family:var(--f-read);font-size:17px;line-height:1.3;color:var(--ink);box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.dlg-choices .dlg-choice:hover{background:#fff4d2}
+.dlg-num{flex:none;display:grid;place-items:center;width:24px;height:24px;background:var(--ink);color:var(--card2);font:13px/1 var(--f-type)}
 .dlg-cardslot{grid-column:1/-1;cursor:default}
 .dlg-card{background:#f6f0df;border:1.5px solid var(--ink);padding:8px 14px;cursor:default}
 .dlg-card ol{margin:4px 0 0;padding-left:24px}
@@ -428,7 +431,7 @@ button.pg:hover{border-color:var(--card)}
 
 /* Mr. Harrow coaching inside the desk and the stacks (js/desk/coach.js) */
 .coach{position:fixed;left:14px;bottom:14px;z-index:30;width:min(600px,calc(100vw - 460px));min-width:340px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start;background:var(--card2);color:var(--ink);padding:10px 14px 10px 10px;box-shadow:6px 7px 0 rgba(0,0,0,.6);border-left:6px solid var(--brass);font-family:var(--f-read)}
-.coach-face{width:72px;height:72px;border:2px solid var(--ink);background:#2a2c33}
+.coach-face{width:72px;height:auto;display:block;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}
 .coach-who{font-family:var(--f-type);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .coach-text{margin:2px 0 6px;font-size:17px;line-height:1.4;min-height:48px}
 .coach-nav{display:flex;align-items:center;gap:10px}
@@ -744,13 +747,15 @@ body.at-title .hud,body.at-title .obj,body.at-title .prompt,body.at-title .menub
 /* Keep spoken words in the flow of the printed line. */
 :is(.dlg,.coach,.icard) button.hear-word,:is(.dlg,.coach,.icard) button.hear-sentence{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
 :is(.dlg,.coach,.icard) .hear-word:is(:hover,:focus-visible){background:#fff0b0;text-decoration:underline}
-:is(.dlg,.coach,.icard) button.hear-sentence{display:inline-block;min-width:26px;min-height:26px;margin-inline-start:3px;border:1px solid currentColor;border-radius:50%;color:#60451f;background:#fff5da;font:12px/1 sans-serif;vertical-align:middle}
-:is(.dlg,.coach,.icard) .hear-sentence:is(:hover,:focus-visible){background:#ffe3a0}
+/* Listen: one small button per box (js/read-aloud.js). It floats top right so the words wrap round it. */
+:is(.dlg,.coach,.icard) button.listen{float:right;display:inline-flex;align-items:center;gap:5px;margin:-2px 0 4px 12px;padding:3px 10px 3px 7px;border:1.5px solid var(--ink);border-radius:999px;background:#f6f0df;color:var(--ink);font:12px/1 var(--f-type);letter-spacing:.1em;text-transform:uppercase;box-shadow:none;cursor:pointer}
+:is(.dlg,.coach,.icard) button.listen:hover{background:#fff4d2}
+:is(.dlg,.coach,.icard) button.listen.on{background:var(--brass)}
+.listen svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.listen .horn{fill:currentColor}.listen .stopsq{display:none;fill:currentColor;stroke:none}
+.listen.on .waves{display:none}.listen.on .stopsq{display:block}
+.icard .no .listen{float:none;margin:-4px 0 0 4px}.icard .no span:nth-child(2){margin-left:auto}
 /* the one ▶ per paragraph sits at its start (js/read-aloud.js) */
-:is(.dlg,.coach,.icard) button.hear-para{margin-inline:0 7px;vertical-align:.05em}
-.hear-help{display:block;margin-block:4px;font:13px/1.4 var(--f-read);color:var(--soft)}
-.spoken-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f0df;border:1px solid var(--ink);padding:4px 6px}
-.dlg-choices .hear-word,.dlg-choices .hear-sentence{font-family:inherit}
 
 /* ---------- Miss Lyle's picture books (js/desk/book.js): an open book over the museum ---------- */
 :where(.bookroom) button{font:inherit;cursor:pointer}

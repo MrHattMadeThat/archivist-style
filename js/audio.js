@@ -88,6 +88,8 @@
     }
     dialogue ??= window.GameSoundDialogue?.createPlayer({
       context, destination: buses.voices, volume: 1.6, readAloud: true,
+      // the Listen buttons (js/read-aloud.js) show Stop while the voice talks
+      onState: on => window.dispatchEvent(new CustomEvent('museum:voice', { detail: { on } })),
       onError: error => console.warn('Dialogue synthesis failed', error)
     });
     const { f0, rate, female, breathiness, tension } = Object.hasOwn(cast, who) ? cast[who] : cast.you;
