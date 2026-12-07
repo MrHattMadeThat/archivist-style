@@ -51,7 +51,12 @@ function curl(ctx,x,y,a,r,lw=4,c){const cx=x+Math.cos(a+Math.PI/2)*r,cy=y+Math.s
 function spiral(ctx,cx,cy,r,lw,c,a=1,turns=1.6){const pts=[];for(let i=0;i<=30;i++){const k=i/30,th=k*TAU*turns,rad=r*k;pts.push([cx+Math.cos(th)*rad,cy+Math.sin(th)*rad]);}line(ctx,pts,lw,c,a);}
 function crack(ctx,x,y,len,ang=Math.PI/2,lw=3){let px=x,py=y;const pts=[[px,py]];const n=Math.max(3,len/22|0);for(let i=0;i<n;i++){ang+=rr(-0.7,0.7);px+=Math.cos(ang)*len/n;py+=Math.sin(ang)*len/n;pts.push([px,py]);}const p=path(pts,{closed:false,smooth:false});ctx.save();ctx.strokeStyle=P.ink;ctx.lineWidth=lw;ctx.stroke(p);ctx.restore();}
 function arch(cx,top,w,h){const r=w/2,p=new Path2D();p.moveTo(cx-r,top+h);p.lineTo(cx-r,top+r);p.arc(cx,top+r,r,Math.PI,0);p.lineTo(cx+r,top+h);p.closePath();return p;}
-function panel(ctx,x,y,w,h,c){const o=box(x,y,w,h,1);fill(ctx,o,c||P.wood);const i=box(x+8,y+8,w-16,h-16,1);fill(ctx,i,mix(c||P.wood,P.ink,0.18));ctx.save();ctx.strokeStyle=hexA(P.paper,0.16);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+8,y+h-8);ctx.lineTo(x+8,y+8);ctx.lineTo(x+w-8,y+8);ctx.stroke();ctx.restore();ink(ctx,i,2);ink(ctx,o,2.5);}
+function panel(ctx,x,y,w,h,c){const base=c||P.wood,o=box(x,y,w,h,1);fill(ctx,o,base);
+  ctx.save();ctx.clip(o);ctx.strokeStyle=hexA(P.ink,0.14);ctx.lineWidth=1;for(let gx=x+6;gx<x+w-4;gx+=rr(7,12)){ctx.beginPath();ctx.moveTo(gx,y);ctx.bezierCurveTo(gx+rr(-2,2),y+h*0.33,gx+rr(-2,2),y+h*0.66,gx,y+h);ctx.stroke();}ctx.restore();
+  const i=box(x+8,y+8,w-16,h-16,1);fill(ctx,i,mix(base,P.ink,0.18));shade(ctx,i,x+8,y+8,x+8,y+h-8,0.22);
+  ctx.save();ctx.strokeStyle=hexA(P.paper,0.18);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+8,y+h-8);ctx.lineTo(x+8,y+8);ctx.lineTo(x+w-8,y+8);ctx.stroke();
+  ctx.strokeStyle=hexA(P.ink,0.32);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+w-8,y+8);ctx.lineTo(x+w-8,y+h-8);ctx.lineTo(x+8,y+h-8);ctx.stroke();ctx.restore();
+  ink(ctx,i,1.8);ink(ctx,o,2.5);}
 
 const GRAIN=document.createElement('canvas');GRAIN.width=GRAIN.height=256;
 (()=>{const g=GRAIN.getContext('2d'),id=g.createImageData(256,256);R=mulberry(77);for(let i=0;i<id.data.length;i+=4){let v=222+R()*33;if(R()<0.004)v=170+R()*40;id.data[i]=v;id.data[i+1]=v*0.98;id.data[i+2]=v*0.94;id.data[i+3]=255;}g.putImageData(id,0,0);})();
@@ -437,13 +442,31 @@ function drawSideBoot(ctx) {
 function drawFloor(ctx,W,H){
   ctx.fillStyle=P.woodDark;ctx.fillRect(0,0,W,H);const rows=10,rh=H/rows;
   for(let r=0;r<rows;r++){let x=-rr(0,300);const y=r*rh;
-    while(x<W){const w=rr(260,520),c=mix(P.wood,P.woodDark,rr(0,0.55));
-      for(const ox of [0,W]){const bx=x+ox-(x+ox>W?W:0);ctx.fillStyle=c;ctx.fillRect(bx+1,y+1,w-2,rh-2);
-        ctx.strokeStyle=hexA(P.ink,0.25);ctx.lineWidth=1;for(let k=0;k<3;k++){const gy=y+rr(6,rh-6);ctx.beginPath();ctx.moveTo(bx+4,gy);ctx.bezierCurveTo(bx+w*0.3,gy+rr(-3,3),bx+w*0.6,gy+rr(-3,3),bx+w-4,gy+rr(-2,2));ctx.stroke();}
-        ctx.fillStyle=hexA(P.ink,0.7);ctx.fillRect(bx+w-2,y,3,rh);dot(ctx,bx+8,y+rh*0.3,2,P.ink);dot(ctx,bx+8,y+rh*0.7,2,P.ink);}
+    while(x<W){const w=rr(240,500),warm=R()<0.25?mix(P.wood,P.woodLight,rr(0.08,0.22)):P.wood,c=mix(warm,P.woodDark,rr(0.05,0.58));
+      const knot=R()<0.22?[rr(0.2,0.8),rr(0.28,0.72),rr(8,16),rr(3,5.5)]:null;
+      const seed=Math.floor(R()*1e9),keep=R;
+      for(const ox of [0,W]){const bx=x+ox-(x+ox>W?W:0);R=mulberry(seed);
+        ctx.fillStyle=c;ctx.fillRect(bx+1,y+1,w-2,rh-2);
+        // subtle top bevel catch-light and bottom shadow inside each board
+        ctx.fillStyle=hexA(P.paper,0.06);ctx.fillRect(bx+1,y+2,w-2,3);
+        ctx.fillStyle=hexA(P.ink,0.18);ctx.fillRect(bx+1,y+rh-5,w-2,4);
+        // rich wood grain fibers
+        for(let k=0;k<7;k++){const gy=y+rr(4,rh-4);ctx.strokeStyle=k%3?hexA(P.ink,rr(0.12,0.26)):hexA(P.woodLight,0.14);ctx.lineWidth=rr(0.8,1.5);
+          ctx.beginPath();ctx.moveTo(bx+3,gy);ctx.bezierCurveTo(bx+w*0.32,gy+rr(-4,4),bx+w*0.68,gy+rr(-4,4),bx+w-3,gy+rr(-3,3));ctx.stroke();}
+        if(knot){const[kx,ky,krx,kry]=knot,cx=bx+w*kx,cy=y+rh*ky;ctx.save();ctx.strokeStyle=hexA(P.ink,0.32);ctx.lineWidth=1.2;
+          for(let m=1;m<=2;m++){ctx.beginPath();ctx.ellipse(cx,cy,krx*m*0.6,kry*m*0.6,0,0,TAU);ctx.stroke();}
+          dot(ctx,cx,cy,kry*0.55,hexA(P.ink,0.35));ctx.restore();}
+        // end-butt joint and twin wrought nails with slight dark stain
+        ctx.fillStyle=hexA(P.ink,0.72);ctx.fillRect(bx+w-2,y,3,rh);
+        for(const ny of [y+rh*0.28,y+rh*0.72]){dot(ctx,bx+9,ny,3.2,hexA(P.ink,0.18));dot(ctx,bx+9,ny,1.9,P.ink);dot(ctx,bx+w-10,ny,3.2,hexA(P.ink,0.18));dot(ctx,bx+w-10,ny,1.9,P.ink);}
+      }R=keep;
       x+=w;}
-    ctx.fillStyle=hexA(P.ink,0.75);ctx.fillRect(0,y,W,2.5);}
-  const g=ctx.createLinearGradient(0,0,W,0);for(let i=0;i<4;i++){ctx.fillStyle=hexA(P.paper,0.03);ctx.fillRect(rr(0,W),0,rr(40,120),H);}
+    ctx.fillStyle=hexA(P.ink,0.78);ctx.fillRect(0,y,W,2.5);}
+  // subtle aged varnish sheen and worn scuff mottling (tiles cleanly across W)
+  for(let i=0;i<10;i++){const sx=rr(0,W),sy=rr(0,H),rad=rr(60,150),g=ctx.createRadialGradient(sx,sy,0,sx,sy,rad);
+    const dark=R()<0.55;g.addColorStop(0,hexA(dark?P.ink:P.glowDim,dark?0.12:0.06));g.addColorStop(1,hexA(P.ink,0));
+    for(const dx of [0,-W,W])for(const dy of [0,-H,H]){ctx.save();ctx.translate(dx,dy);ctx.fillStyle=g;ctx.fillRect(sx-rad,sy-rad,rad*2,rad*2);ctx.restore();}}
+  for(let i=0;i<5;i++){ctx.fillStyle=hexA(P.paper,0.032);ctx.fillRect(rr(0,W),0,rr(40,120),H);}
 }
 function drawCut(ctx,W,H){ctx.fillStyle=P.ink;ctx.fillRect(0,0,W,H);ctx.fillStyle=P.wood;ctx.fillRect(0,0,W,20);for(let x=0;x<W;x+=64){ctx.fillStyle=hexA(P.ink,0.5);ctx.fillRect(x,0,2,20);}
   for(let x=40;x<W;x+=256){const j=box(x,22,44,H-30,1);fill(ctx,j,P.woodDark);hatch(ctx,j,{ang:0.8,gap:6,a:0.3,c:P.paper});ink(ctx,j,2);}line(ctx,[[0,20],[W,20]],3);ctx.fillStyle=P.plaster;ctx.fillRect(0,H-8,W,8);}
@@ -455,38 +478,88 @@ function drawSash(ctx,cx,top,w,h){
   const lx=cx+rr(-w*0.25,w*0.25),ly=top+h*0.62;const lg=ctx.createRadialGradient(lx,ly,0,lx,ly,36);lg.addColorStop(0,hexA(P.glow,0.9));lg.addColorStop(1,hexA(P.glow,0));ctx.fillStyle=lg;ctx.fillRect(lx-40,ly-40,80,80);
   for(let i=0;i<5;i++)if(R()<0.6){ctx.fillStyle=hexA(P.glowDim,0.8);ctx.fillRect(cx-w/2+rr(8,w-16),top+h-rr(20,60),6,9);}
   ctx.strokeStyle=hexA(P.paper,0.14);ctx.lineWidth=1.5;for(let i=0;i<40;i++){const rx=cx-w/2+rr(0,w),ry=top+rr(0,h);ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+rr(10,24));ctx.stroke();}
+  // subtle diagonal indoor lamp reflection on the panes
+  ctx.strokeStyle=hexA(P.glow,0.1);ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(cx-w*0.35,top+10);ctx.lineTo(cx-w*0.5,top+h*0.45);ctx.moveTo(cx+w*0.4,top+h*0.4);ctx.lineTo(cx+w*0.05,top+h);ctx.stroke();
   ctx.restore();
   line(ctx,[[cx-w/2,top+h/2],[cx+w/2,top+h/2]],9,P.woodLight);line(ctx,[[cx,top],[cx,top+h]],5,P.woodLight);for(const k of [0.25,0.75])line(ctx,[[cx-w/2,top+h*k],[cx+w/2,top+h*k]],4,P.woodLight);
-  ink(ctx,gl,3);const sill=box(cx-w/2-30,top+h+16,w+60,16,1);fill(ctx,sill,P.woodLight);ink(ctx,sill,2.5);
+  ink(ctx,gl,3);const sill=box(cx-w/2-30,top+h+16,w+60,16,1);fill(ctx,sill,P.woodLight);ctx.fillStyle=hexA(P.paper,0.18);ctx.fillRect(cx-w/2-28,top+h+17,w+56,3);ink(ctx,sill,2.5);
   for(const sx of [-1,1]){const x0=cx+sx*(w/2+22);const ty=top+h*0.55;const cur=path([[x0-sx*34,top-34],[x0+sx*44,top-34],[x0+sx*40,top+h*0.2],[x0+sx*30,ty],[x0+sx*38,top+h*0.8],[x0+sx*48,top+h+44],[x0-sx*8,top+h+44],[x0+sx*4,top+h*0.8],[x0+sx*2,ty],[x0-sx*14,top+h*0.3]],{smooth:false,jit:1.5});
-    fill(ctx,cur,P.felt);hatch(ctx,cur,{ang:1.45,gap:7,a:0.35});shade(ctx,cur,x0+sx*40,0,x0-sx*40,0,0.4);ink(ctx,cur,3);const tb=box(x0+sx*16-14,ty-6,28,12,1);fill(ctx,tb,P.brass);ink(ctx,tb,1.5);}
+    fill(ctx,cur,P.felt);hatch(ctx,cur,{ang:1.45,gap:7,a:0.35});shade(ctx,cur,x0+sx*40,0,x0-sx*40,0,0.45);
+    ctx.save();ctx.clip(cur);for(const f of [-12,6,22])line(ctx,[[x0+sx*f,top-30],[x0+sx*(f+4),ty],[x0+sx*(f+8),top+h+44]],2,P.ink,0.32);
+    line(ctx,[[x0-sx*10,top+h+38],[x0+sx*48,top+h+38]],3,P.brass,0.55);ctx.restore();
+    ink(ctx,cur,3);const tb=box(x0+sx*16-14,ty-6,28,12,1);fill(ctx,tb,P.brass);ink(ctx,tb,1.5);
+    line(ctx,[[x0+sx*16,ty+6],[x0+sx*18,ty+24]],2.2,P.brass);dot(ctx,x0+sx*18,ty+26,4,P.brass);}
   line(ctx,[[cx-w/2-80,top-36],[cx+w/2+80,top-36]],6,P.brass);
+  for(const sx of [-1,1]){const fin=path(ell(cx+sx*(w/2+84),top-36,8,7,10,0.04));fill(ctx,fin,P.brass);ink(ctx,fin,1.8);}
+}
+function drawWallSurface(ctx,W,H,wp){
+  ctx.fillStyle=wp;ctx.fillRect(0,0,W,H);
+  // subtle vertical damask weave stripes
+  for(let x=0;x<W;x+=44){ctx.fillStyle=hexA(P.ink,0.06);ctx.fillRect(x,40,22,476);ctx.fillStyle=hexA(P.paper,0.025);ctx.fillRect(x+22,40,2,476);}
+  // aged paper/plaster mottling
+  const wallBox=box(0,40,W,476,0);mottle(ctx,wallBox,P.ink,0.07,28,54,[0,40,W,476]);mottle(ctx,wallBox,P.glowDim,0.04,16,60,[0,40,W,476]);
+  // period damask floral motif below the picture rail
+  ctx.save();const motif=mix(wp,P.paper,0.22),motifD=mix(wp,P.ink,0.25);
+  for(let y=156,r=0;y<512;y+=66,r++)for(let x=(r%2)*44;x<W+44;x+=88){
+    ctx.globalAlpha=0.52;const f=path([[x,y-17],[x+10,y-4],[x+6,y+10],[x,y+17],[x-6,y+10],[x-10,y-4]]);fill(ctx,f,motif);
+    ctx.globalAlpha=0.35;const inner=path([[x,y-9],[x+4,y],[x,y+9],[x-4,y]]);fill(ctx,inner,motifD);
+    ctx.globalAlpha=0.45;dot(ctx,x-15,y+12,2.8,motif);dot(ctx,x+15,y+12,2.8,motif);dot(ctx,x,y-24,2,motif);}
+  ctx.restore();
+  // distinct Victorian frieze band between cornice (y 40) and picture rail (y 118)
+  ctx.fillStyle=mix(wp,P.ink,0.16);ctx.fillRect(0,40,W,78);
+  ctx.save();const frz=mix(wp,P.glowDim,0.32);ctx.strokeStyle=hexA(frz,0.42);ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(0,54);ctx.lineTo(W,54);ctx.moveTo(0,104);ctx.lineTo(W,104);ctx.stroke();
+  for(let x=22;x<W+22;x+=44){ctx.globalAlpha=0.48;const dm=path([[x,62],[x+10,79],[x,96],[x-10,79]],{smooth:false});fill(ctx,dm,frz);dot(ctx,x,79,2.8,wp);dot(ctx,x+22,79,2.2,frz);}
+  ctx.restore();
+  // vertical age/soot runs and upper shadow falloff
+  for(let i=0;i<Math.round(W/100);i++){const x=rr(0,W),len=rr(60,260);const g=ctx.createLinearGradient(0,40,0,40+len);g.addColorStop(0,hexA(P.ink,rr(0.14,0.28)));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,40,rr(8,30),len);}
+  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.48));gb.addColorStop(0.28,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+  // cornice molding with dentils and warm lip
+  ctx.fillStyle=P.woodDark;ctx.fillRect(0,0,W,40);ctx.fillStyle=hexA(P.woodLight,0.22);ctx.fillRect(0,16,W,4);
+  for(let x=8;x<W;x+=24){ctx.fillStyle=hexA(P.paper,0.14);ctx.fillRect(x,26,12,9);ctx.fillStyle=hexA(P.ink,0.45);ctx.fillRect(x+12,26,3,9);}
+  line(ctx,[[0,40],[W,40]],3);
+  const cs=ctx.createLinearGradient(0,40,0,58);cs.addColorStop(0,hexA(P.ink,0.34));cs.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=cs;ctx.fillRect(0,40,W,18);
+  // picture rail + cast shadow below it
+  line(ctx,[[0,118],[W,118]],8,P.woodLight);line(ctx,[[0,115],[W,115]],1.6,P.paper,0.18);line(ctx,[[0,122],[W,122]],2.2);
+  const ps=ctx.createLinearGradient(0,122,0,136);ps.addColorStop(0,hexA(P.ink,0.28));ps.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=ps;ctx.fillRect(0,122,W,14);
+}
+function drawWainscot(ctx,W){
+  ctx.fillStyle=P.woodLight;ctx.fillRect(0,516,W,14);ctx.fillStyle=hexA(P.paper,0.16);ctx.fillRect(0,517,W,3);
+  line(ctx,[[0,516],[W,516]],2.5);line(ctx,[[0,530],[W,530]],2.5);
+  ctx.fillStyle=P.wood;ctx.fillRect(0,530,W,120);
+  const ws=ctx.createLinearGradient(0,530,0,544);ws.addColorStop(0,hexA(P.ink,0.3));ws.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=ws;ctx.fillRect(0,530,W,14);
+  for(let x=10;x<W-60;x+=124)panel(ctx,x,542,112,84,P.wood);
+  ctx.fillStyle=P.woodDark;ctx.fillRect(0,632,W,18);ctx.fillStyle=hexA(P.paper,0.1);ctx.fillRect(0,633,W,2.5);line(ctx,[[0,632],[W,632]],2.5);
 }
 function drawBackWall(room){return(ctx,W,H)=>{
   if(room.cellar)return drawCellarWall(room)(ctx,W,H);
-  const wp=P.wallpapers[room.wp];ctx.fillStyle=wp;ctx.fillRect(0,0,W,H);
-  ctx.save();const motif=mix(wp,P.paper,0.2);for(let y=64,r=0;y<520;y+=66,r++)for(let x=(r%2)*44;x<W+44;x+=88){ctx.globalAlpha=0.55;const f=path([[x,y-16],[x+9,y-4],[x+5,y+10],[x,y+16],[x-5,y+10],[x-9,y-4]]);fill(ctx,f,motif);dot(ctx,x-14,y+12,3,motif);dot(ctx,x+14,y+12,3,motif);}ctx.restore();
-  for(let i=0;i<10;i++){const x=rr(0,W),len=rr(60,260);const g=ctx.createLinearGradient(0,40,0,40+len);g.addColorStop(0,hexA(P.ink,rr(0.15,0.3)));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,40,rr(8,30),len);}
-  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.45));gb.addColorStop(0.3,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=P.woodDark;ctx.fillRect(0,0,W,40);for(let x=8;x<W;x+=24){ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(x,28,12,8);}line(ctx,[[0,40],[W,40]],3);
-  line(ctx,[[0,118],[W,118]],7,P.woodLight);line(ctx,[[0,122],[W,122]],2);
+  const wp=P.wallpapers[room.wp];drawWallSurface(ctx,W,H,wp);
   if(room.win!=null)drawSash(ctx,room.win,210,150,250);
   if(room.peel){const px=room.peel,py=150;const pe=path([[px,py],[px+70,py],[px+40,py+60]],{smooth:false,jit:1});fill(ctx,pe,P.plaster);ctx.save();ctx.globalAlpha=0.6;fill(ctx,path([[px,py],[px+40,py+60],[px+8,py+46]],{smooth:false}),mix(wp,P.ink,0.3));ctx.restore();ink(ctx,pe,2);}
-  ctx.fillStyle=P.woodLight;ctx.fillRect(0,516,W,14);line(ctx,[[0,516],[W,516]],2.5);line(ctx,[[0,530],[W,530]],2.5);
-  ctx.fillStyle=P.wood;ctx.fillRect(0,530,W,120);for(let x=10;x<W-60;x+=124)panel(ctx,x,542,112,84,P.wood);
-  ctx.fillStyle=P.woodDark;ctx.fillRect(0,632,W,18);line(ctx,[[0,632],[W,632]],2.5);
+  drawWainscot(ctx,W);
   for(const dr of room.doors||[])drawDoor(ctx,dr);
 }}
-function drawDoor(ctx,dr){{const dx=dr.x;const df=box(dx-86,196,172,454,1.5);fill(ctx,df,P.woodLight);ink(ctx,df,3);const d=box(dx-70,212,140,438,1);fill(ctx,d,P.wood);shade(ctx,d,dx-70,0,dx+70,0,0.35);
-    const tr=box(dx-70,150,140,40,1);fill(ctx,tr,mix(P.glowDim,P.ink,0.35));for(let k=1;k<4;k++)line(ctx,[[dx-70+k*35,150],[dx-70+k*35,190]],2.5,P.woodLight);ink(ctx,tr,2.5);
-    const fg=box(dx-52,236,104,140,1);fill(ctx,fg,mix(P.paper,P.glowDim,0.45));txt(ctx,dr.label,dx,300,20,{font:FT,c:P.ink,a:0.85,maxW:92});line(ctx,[[dx-30,316],[dx+30,316]],1.5,P.ink,0.5);txt(ctx,dr.sub,dx,338,14,{maxW:92,font:FT,c:P.ink,a:0.7});ink(ctx,fg,2.5);
-    panel(ctx,dx-52,396,104,104,P.wood);panel(ctx,dx-52,510,104,116,P.wood);const kn=path(ell(dx+50,440,7,7,8,0.05));fill(ctx,kn,P.brass);ink(ctx,kn,1.6);ink(ctx,d,3);}}
+function drawDoor(ctx,dr){{const dx=dr.x;const df=box(dx-86,196,172,454,1.5);fill(ctx,df,P.woodLight);shade(ctx,df,dx-86,0,dx+86,0,0.2);ink(ctx,df,3);
+    const d=box(dx-70,212,140,438,1);fill(ctx,d,P.wood);shade(ctx,d,dx-70,0,dx+70,0,0.35);
+    const tr=box(dx-70,150,140,40,1);fill(ctx,tr,mix(P.glowDim,P.ink,0.35));ctx.save();ctx.clip(tr);ctx.strokeStyle=hexA(P.paper,0.18);ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(dx-40,148);ctx.lineTo(dx-60,192);ctx.moveTo(dx+26,148);ctx.lineTo(dx+6,192);ctx.stroke();ctx.restore();
+    for(let k=1;k<4;k++)line(ctx,[[dx-70+k*35,150],[dx-70+k*35,190]],2.5,P.woodLight);ink(ctx,tr,2.5);
+    const fg=box(dx-52,236,104,140,1);fill(ctx,fg,mix(P.paper,P.glowDim,0.45));ctx.save();ctx.clip(fg);
+    const fgG=ctx.createLinearGradient(dx-52,236,dx+52,376);fgG.addColorStop(0,hexA(P.paper,0.22));fgG.addColorStop(0.5,hexA(P.paper,0));fgG.addColorStop(1,hexA(P.ink,0.14));ctx.fillStyle=fgG;ctx.fillRect(dx-52,236,104,140);ctx.restore();
+    txt(ctx,dr.label,dx,300,20,{font:FT,c:P.ink,a:0.85,maxW:92});line(ctx,[[dx-30,316],[dx+30,316]],1.5,P.ink,0.5);txt(ctx,dr.sub,dx,338,14,{maxW:92,font:FT,c:P.ink,a:0.7});ink(ctx,fg,2.5);
+    panel(ctx,dx-52,396,104,104,P.wood);panel(ctx,dx-52,510,104,116,P.wood);
+    const esc=box(dx+44,428,12,34,0.4);fill(ctx,esc,mix(P.brass,P.ink,0.25));ink(ctx,esc,1.2);dot(ctx,dx+50,453,2,P.ink);
+    const kn=path(ell(dx+50,438,7,7,8,0.05));fill(ctx,kn,P.brass);dot(ctx,dx+48,436,2,hexA(P.paper,0.55));ink(ctx,kn,1.6);ink(ctx,d,3);}}
 function drawPartition(door){return(ctx,W,H)=>{
   const sh=path([[0,H],[0,H-140],[350,0],[W,0],[W,H]],{smooth:false,jit:1.5});const pc=mix(P.plaster,P.wood,0.25);fill(ctx,sh,pc);
-  ctx.save();ctx.clip(sh);ctx.strokeStyle=hexA(P.ink,0.08);ctx.lineWidth=10;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.save();ctx.clip(sh);ctx.strokeStyle=hexA(P.ink,0.07);ctx.lineWidth=10;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  mottle(ctx,sh,P.ink,0.08,24,48,[0,0,W,516]);mottle(ctx,sh,P.paper,0.06,14,44,[0,0,W,516]);
   for(let i=0;i<8;i++){const x=rr(0,W),len=rr(60,300);const g=ctx.createLinearGradient(0,0,0,len);g.addColorStop(0,hexA(P.ink,0.2));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,0,rr(8,24),len);}
-  ctx.fillStyle=P.woodLight;ctx.fillRect(0,516,W,14);ctx.fillStyle=P.wood;ctx.fillRect(0,530,W,120);for(let x=10;x<W-60;x+=124)panel(ctx,x,542,112,84,P.wood);ctx.fillStyle=P.woodDark;ctx.fillRect(0,632,W,18);
-  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.4));gb.addColorStop(0.4,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<3;i++)crack(ctx,rr(120,W-80),rr(80,320),rr(36,74),Math.PI/2+rr(-0.5,0.5),1.1);
+  // matching picture rail and wainscot
+  line(ctx,[[0,118],[W,118]],7,P.woodLight);line(ctx,[[0,122],[W,122]],2);
+  const ps=ctx.createLinearGradient(0,122,0,134);ps.addColorStop(0,hexA(P.ink,0.22));ps.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=ps;ctx.fillRect(0,122,W,12);
+  drawWainscot(ctx,W);
+  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.42));gb.addColorStop(0.4,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
   ctx.restore();
   // the section cut: hatched poche along the top edge
   const cut=path([[0,H-140],[350,0],[W,0],[W,18],[362,18],[12,H-126],[0,H-126]],{smooth:false});fill(ctx,cut,mix(P.plaster,P.paper,0.4));hatch(ctx,cut,{ang:-0.8,gap:6,a:0.7,lw:1.6});
@@ -494,60 +567,84 @@ function drawPartition(door){return(ctx,W,H)=>{
   if(door){const x0=400,x1=700,top=210;const fr=box(x0-26,top-34,x1-x0+52,H-top+34,1.5);fill(ctx,fr,P.woodLight);shade(ctx,fr,0,top-34,0,H,0.35);ink(ctx,fr,3);
     ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillRect(x0,top,x1-x0,H-top);ctx.restore();}
 }}
-function drawSign(text,size){return(ctx,W,H)=>{const b=box(6,6,W-12,H-12,1.5);fill(ctx,b,P.woodDark);ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=2.5;ctx.strokeRect(18,16,W-36,H-32);ctx.restore();ctx.font=`${size}px ${FD}`;const fs=Math.min(size,size*(W-90)/ctx.measureText(text).width);txt(ctx,text,W/2,H/2+fs*0.34,fs,{c:P.brass});for(const sx of [-1,1])dot(ctx,W/2+sx*(W/2-30),H/2,4,P.brass);ink(ctx,b,3);}}
+function drawSign(text,size){return(ctx,W,H)=>{const b=box(6,6,W-12,H-12,1.5);fill(ctx,b,P.woodDark);
+  ctx.save();ctx.clip(b);ctx.strokeStyle=hexA(P.woodLight,0.14);ctx.lineWidth=1.2;for(let y=12;y<H-10;y+=9){ctx.beginPath();ctx.moveTo(8,y);ctx.bezierCurveTo(W*0.33,y+rr(-2,2),W*0.66,y+rr(-2,2),W-8,y);ctx.stroke();}
+  ctx.fillStyle=hexA(P.paper,0.08);ctx.fillRect(8,8,W-16,4);ctx.restore();
+  ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=2.5;ctx.strokeRect(16,14,W-32,H-28);ctx.strokeStyle=hexA(P.brass,0.45);ctx.lineWidth=1.2;ctx.strokeRect(21,19,W-42,H-38);ctx.restore();
+  ctx.font=`${size}px ${FD}`;const fs=Math.min(size,size*(W-90)/ctx.measureText(text).width);txt(ctx,text,W/2,H/2+fs*0.34,fs,{c:P.brass});
+  for(const sx of [-1,1]){dot(ctx,W/2+sx*(W/2-30),H/2,4.5,P.brass);dot(ctx,W/2+sx*(W/2-30),H/2,1.6,P.woodDark);}ink(ctx,b,3);}}
 /* furniture and exhibits */
 function vitrineFrame(ctx,felt,contents,label){
-  for(const x of [40,260]){const l=box(x-8,170,16,90,1);fill(ctx,l,P.wood);ink(ctx,l,2.5);}const st=box(40,230,220,10,1);fill(ctx,st,P.woodDark);ink(ctx,st,2);
-  const base=box(20,126,260,50,1);fill(ctx,base,P.wood);shade(ctx,base,0,126,0,176,0.35);ink(ctx,base,3);
-  for(const x of [34,156]){const d=box(x,134,110,32,1);fill(ctx,d,mix(P.wood,P.woodLight,0.2));ink(ctx,d,2);dot(ctx,x+55,150,4,P.brass);}
-  const gl=box(20,40,260,88,1);fill(ctx,gl,felt);ctx.save();ctx.clip(gl);contents(ctx);
-  ctx.fillStyle='rgba(170,200,215,0.10)';ctx.fillRect(0,0,300,260);ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(90,30);ctx.lineTo(50,140);ctx.moveTo(220,30);ctx.lineTo(196,140);ctx.stroke();ctx.restore();
+  for(const x of [40,260]){const l=path([[x-9,170],[x+9,170],[x+6,260],[x-6,260]],{smooth:false,jit:0.6});fill(ctx,l,P.wood);shade(ctx,l,x+8,0,x-8,0,0.4);ink(ctx,l,2.5);
+    const fer=box(x-6,248,12,12,0.5);fill(ctx,fer,P.brass);ink(ctx,fer,1.4);}
+  const st=box(40,228,220,10,1);fill(ctx,st,P.woodDark);ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(42,229,216,2);ink(ctx,st,2);
+  const base=box(20,126,260,50,1);fill(ctx,base,P.wood);shade(ctx,base,0,126,0,176,0.38);
+  ctx.save();ctx.clip(base);ctx.strokeStyle=hexA(P.ink,0.16);ctx.lineWidth=1;for(let y=132;y<174;y+=8)line(ctx,[[22,y],[278,y+rr(-1,1)]],1,P.ink,0.16);ctx.restore();
+  ink(ctx,base,3);
+  for(const x of [34,156]){const d=box(x,134,110,32,1);fill(ctx,d,mix(P.wood,P.woodLight,0.2));shade(ctx,d,x,134,x,166,0.22);ink(ctx,d,2);
+    const pull=box(x+41,143,28,13,0.4);fill(ctx,pull,P.brass);ink(ctx,pull,1.3);const plb=box(x+45,146,20,7,0.2);fill(ctx,plb,P.paper);}
+  const gl=box(20,40,260,88,1);fill(ctx,gl,felt);ctx.save();ctx.clip(gl);
+  // velvet/felt vignette inside the case
+  const vg=ctx.createRadialGradient(150,84,24,150,84,150);vg.addColorStop(0,hexA(P.paper,0.06));vg.addColorStop(1,hexA(P.ink,0.34));ctx.fillStyle=vg;ctx.fillRect(20,40,260,88);
+  contents(ctx);
+  ctx.fillStyle='rgba(170,200,215,0.10)';ctx.fillRect(0,0,300,260);ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(88,30);ctx.lineTo(48,140);ctx.moveTo(222,30);ctx.lineTo(198,140);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(108,30);ctx.lineTo(68,140);ctx.stroke();ctx.restore();
   ink(ctx,gl,3);for(const b of [box(14,32,272,10,1),box(14,32,10,98,1),box(276,32,10,98,1)]){fill(ctx,b,P.woodLight);ink(ctx,b,2);}
-  if(label){const lb=box(60,106,180,20,0.6);fill(ctx,lb,P.paper);txt(ctx,label,150,121,13,{font:FT,maxW:168});ink(ctx,lb,1.6);}
+  ctx.fillStyle=hexA(P.paper,0.22);ctx.fillRect(16,33,268,2.5);
+  if(label){const lb=box(60,106,180,20,0.6);fill(ctx,lb,P.paper);txt(ctx,label,150,121,13,{font:FT,maxW:168});ink(ctx,lb,1.6);dot(ctx,66,116,1.6,P.brass);dot(ctx,234,116,1.6,P.brass);}
 }
 function drawVitrine(kind){return ctx=>{
   if(kind==='minerals')vitrineFrame(ctx,mix(P.felt,P.ink,0.2),c=>{
-    for(let i=0;i<5;i++){const x=58+i*6,h=rr(26,40);const cr=path([[x-6,104],[x-5,104-h],[x,104-h-8],[x+5,104-h],[x+6,104]],{smooth:false});fill(c,cr,mix('#7a4a9a',P.paper,rr(0,0.3)));ink(c,cr,1.5);}
+    for(let i=0;i<5;i++){const x=58+i*6,h=rr(26,40);const cr=path([[x-6,104],[x-5,104-h],[x,104-h-8],[x+5,104-h],[x+6,104]],{smooth:false});fill(c,cr,mix('#7a4a9a',P.paper,rr(0,0.3)));
+      line(c,[[x-2,102-h],[x-2,102]],1.4,P.paper,0.35);ink(c,cr,1.5);}
     const ag=ell(130,86,24,18,14,0.05);for(let k=0;k<5;k++){const p=path(ell(130,86,24-k*4,18-k*3.4,14,0.04));fill(c,p,k%2?mix('#b85a3a',P.paper,0.35):mix('#7a3a2a',P.paper,0.15));}ink(c,path(ag),2);
     for(let k=0;k<14;k++){const a=-Math.PI+k/13*Math.PI;line(c,[[196,100],[196+Math.cos(a)*28,100+Math.sin(a)*24]],2,P.paper,0.9);}dot(c,196,100,6,P.paper);
-    for(const[x,y] of [[240,94],[86,62],[166,60],[226,62]]){const r=path(ell(x,y,rr(9,15),rr(7,11),9,0.2));fill(c,r,mix(P.stone,P.paper,rr(0,0.4)));ink(c,r,1.5);const t=box(x-8,y+10,16,8,0.4);fill(c,t,P.paper);}
+    for(const[x,y] of [[240,94],[86,62],[166,60],[226,62]]){dot(c,x+2,y+6,11,hexA(P.ink,0.25));const r=path(ell(x,y,rr(9,15),rr(7,11),9,0.2));fill(c,r,mix(P.stone,R()<0.35?P.brass:P.paper,rr(0,0.4)));dot(c,x-3,y-2,2.2,hexA(P.paper,0.45));ink(c,r,1.5);const t=box(x-8,y+10,16,8,0.4);fill(c,t,P.paper);line(c,[[x-6,y+14],[x+6,y+14]],0.9,P.ink,0.5);}
     txt(c,'906',166,82,9,{font:FT,c:P.paper});
   },'MINERALS · N.S. · GESNER');
   if(kind==='insects')vitrineFrame(ctx,mix(P.paper,P.glowDim,0.35),c=>{
-    for(const[x,y,r] of [[70,82,1],[150,78,-1],[228,84,1]]){const sl=path(ell(x,y,36,26,10,0.2));fill(c,sl,mix(P.stoneDark,P.stone,0.4));ink(c,sl,2);
+    for(const[x,y,r] of [[70,82,1],[150,78,-1],[228,84,1]]){dot(c,x+3,y+6,30,hexA(P.ink,0.18));const sl=path(ell(x,y,36,26,10,0.2));fill(c,sl,mix(P.stoneDark,P.stone,0.4));mottle(c,sl,P.ink,0.14,6,8,[x-36,y-26,72,52]);ink(c,sl,2);
       const w=path(ell(x,y,22,8,12,0.03,r*0.3));fill(c,w,mix(P.stone,P.paper,0.35));c.save();c.clip(w);for(let k=0;k<6;k++)line(c,[[x-22,y-6+k*2.5],[x+22,y-8+k*3]],1,P.ink,0.6);c.restore();ink(c,w,1.4);
-      line(c,[[x+20,y-20],[x+20,y-2]],1.4,P.brass);dot(c,x+20,y-21,2.5,P.brass);const t=box(x-14,y+18,28,8,0.4);fill(c,t,P.paper);}
+      line(c,[[x+20,y-20],[x+20,y-2]],1.4,P.brass);dot(c,x+20,y-21,2.5,P.brass);const t=box(x-14,y+18,28,8,0.4);fill(c,t,P.paper);line(c,[[x-10,y+22],[x+10,y+22]],0.9,P.ink,0.45);}
   },'FOSSIL INSECTS · DEVONIAN');
   if(kind==='trilobites')vitrineFrame(ctx,mix(P.felt,P.stoneDark,0.5),c=>{
-    for(const[x,y,s] of [[74,84,1],[156,82,1.25],[232,86,0.85]]){const sl=box(x-36*s,y-30*s,72*s,60*s,2);fill(c,sl,mix(P.stoneDark,P.ink,0.2));ink(c,sl,1.8);
-      const tc=mix(P.stone,P.paper,0.3);const cep=path([[x-20*s,y-6*s],[x-14*s,y-18*s],[x,y-22*s],[x+14*s,y-18*s],[x+20*s,y-6*s],[x+24*s,y+10*s],[x+12*s,y-4*s],[x-12*s,y-4*s],[x-24*s,y+10*s]]);fill(c,cep,tc);ink(c,cep,1.4);
+    for(const[x,y,s] of [[74,84,1],[156,82,1.25],[232,86,0.85]]){const sl=box(x-36*s,y-30*s,72*s,60*s,2);fill(c,sl,mix(P.stoneDark,P.ink,0.2));mottle(c,sl,P.stone,0.12,5,10,[x-36*s,y-30*s,72*s,60*s]);ink(c,sl,1.8);
+      const tc=mix(P.stone,P.paper,0.3);const cep=path([[x-20*s,y-6*s],[x-14*s,y-18*s],[x,y-22*s],[x+14*s,y-18*s],[x+20*s,y-6*s],[x+24*s,y+10*s],[x+12*s,y-4*s],[x-12*s,y-4*s],[x-24*s,y+10*s]]);fill(c,cep,tc);shade(c,cep,x+20*s,y,x-20*s,y,0.25);ink(c,cep,1.4);
       for(let k=0;k<6;k++){line(c,[[x-12*s+k*0.6*s,y-2*s+k*3.6*s],[x+12*s-k*0.6*s,y-2*s+k*3.6*s]],1.6,tc);}line(c,[[x,y-2*s],[x,y+20*s]],3*s,tc);line(c,[[x-10*s,y-3*s],[x-11*s,y+18*s]],1,P.ink,0.6);line(c,[[x+10*s,y-3*s],[x+11*s,y+18*s]],1,P.ink,0.6);}
   },'PARADOXIDES · CAMBRIAN');
 };}
 function drawCabinet(kind){return(ctx,W,H)=>{
-  const cr=box(0,0,W,34,1.5);fill(ctx,cr,P.woodDark);ink(ctx,cr,3);
-  const body=box(12,30,W-24,H-52,1.5);fill(ctx,body,P.wood);shade(ctx,body,0,30,0,H,0.3);ink(ctx,body,3);
-  const gl=box(32,50,W-64,370,1);fill(ctx,gl,mix(P.woodDark,P.ink,0.35));ctx.save();ctx.clip(gl);
-  for(const y of [160,272,384]){ctx.fillStyle=P.woodLight;ctx.fillRect(32,y,W-64,8);}
-  if(kind==='rocks'){for(const y of [160,272,384])for(let x=50;x<W-60;x+=rr(30,44)){const r=path(ell(x+10,y-12,rr(9,15),rr(7,13),9,0.2));fill(ctx,r,mix(P.stone,R()<0.3?'#7a4a9a':P.paper,rr(0,0.35)));ink(ctx,r,1.5);const t=box(x+2,y-4,18,7,0.4);fill(ctx,t,P.paper);}}
+  const cr=box(0,0,W,34,1.5);fill(ctx,cr,P.woodDark);ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(4,3,W-8,3);
+  for(let x=14;x<W-14;x+=18){ctx.fillStyle=hexA(P.woodLight,0.28);ctx.fillRect(x,22,9,7);}ink(ctx,cr,3);
+  const body=box(12,30,W-24,H-52,1.5);fill(ctx,body,P.wood);shade(ctx,body,0,30,0,H,0.3);
+  ctx.save();ctx.clip(body);ctx.strokeStyle=hexA(P.ink,0.14);ctx.lineWidth=1;for(let x=18;x<W-16;x+=12)line(ctx,[[x,32],[x+rr(-2,2),H-24]],1,P.ink,0.14);ctx.restore();
+  ink(ctx,body,3);
+  const gl=box(32,50,W-64,370,1);fill(ctx,gl,mix(P.woodDark,P.ink,0.38));ctx.save();ctx.clip(gl);
+  // interior depth shadow behind shelves
+  const ig=ctx.createLinearGradient(32,50,32,420);ig.addColorStop(0,hexA(P.ink,0.45));ig.addColorStop(0.25,hexA(P.ink,0.05));ig.addColorStop(1,hexA(P.ink,0.35));ctx.fillStyle=ig;ctx.fillRect(32,50,W-64,370);
+  for(const y of [160,272,384]){ctx.fillStyle=P.woodLight;ctx.fillRect(32,y,W-64,8);ctx.fillStyle=hexA(P.paper,0.18);ctx.fillRect(32,y,W-64,2);ctx.fillStyle=hexA(P.ink,0.4);ctx.fillRect(32,y+8,W-64,5);}
+  if(kind==='rocks'){for(const y of [160,272,384])for(let x=50;x<W-60;x+=rr(30,44)){const r=path(ell(x+10,y-12,rr(9,15),rr(7,13),9,0.2));fill(ctx,r,mix(P.stone,R()<0.25?'#7a4a9a':R()<0.25?P.brass:P.paper,rr(0,0.35)));dot(ctx,x+7,y-15,2,hexA(P.paper,0.35));ink(ctx,r,1.5);const t=box(x+2,y-4,18,7,0.4);fill(ctx,t,P.paper);line(ctx,[[x+4,y-1],[x+17,y-1]],0.8,P.ink,0.45);}}
   if(kind==='birds'){
     // passenger pigeon: slim, long pointed tail, rosy breast
-    ctx.save();ctx.translate(140,150);line(ctx,[[-40,6],[40,6]],4,P.woodLight);const pg=path([[-30,-24],[-18,-36],[-6,-34],[0,-24],[14,-18],[60,-6],[64,-2],[14,-2],[-10,2],[-26,-6]]);fill(ctx,pg,mix('#7b8794',P.paper,0.15));
+    ctx.save();ctx.translate(140,150);line(ctx,[[-40,6],[40,6]],4,P.woodLight);line(ctx,[[0,6],[0,10]],5,P.woodDark);const pg=path([[-30,-24],[-18,-36],[-6,-34],[0,-24],[14,-18],[60,-6],[64,-2],[14,-2],[-10,2],[-26,-6]]);fill(ctx,pg,mix('#7b8794',P.paper,0.15));
     const br=path([[-26,-20],[-6,-22],[4,-8],[-12,0],[-26,-6]]);fill(ctx,br,mix('#b06a52',P.paper,0.15));dot(ctx,-20,-30,2.5,P.glow);line(ctx,[[-32,-28],[-40,-26]],2.5);ink(ctx,pg,2);line(ctx,[[-10,2],[-12,6]],1.5);ctx.restore();
     // Labrador duck: black body, white head and neck with a black crown stripe
     ctx.save();ctx.translate(130,262);line(ctx,[[-44,6],[44,6]],4,P.woodLight);const dk=path([[-20,-34],[-6,-38],[2,-30],[4,-18],[30,-16],[50,-8],[40,2],[-6,2],[-16,-10],[-14,-24]]);fill(ctx,dk,mix(P.ink,P.stoneDark,0.3));
     const hd=path([[-20,-34],[-6,-38],[2,-30],[4,-18],[-12,-14],[-16,-24]]);fill(ctx,hd,P.paper);line(ctx,[[-16,-36],[0,-34]],3,P.ink);const wg=path(ell(18,-12,12,5,8,0.05));fill(ctx,wg,P.paper);
     const bl=path([[-20,-30],[-34,-26],[-20,-24]]);fill(ctx,bl,mix(P.stone,P.ink,0.4));dot(ctx,-10,-30,2,P.ink);ink(ctx,dk,2);ctx.restore();
     for(let i=0;i<4;i++){ctx.save();ctx.translate(70+i*50,372);const sb=path(ell(0,-12,14,9,10,0.1));fill(ctx,sb,mix(P.case,P.paper,rr(0,0.4)));const hd2=path(ell(-10,-20,6,6,8,0.05));fill(ctx,hd2,mix(P.case,P.ink,0.2));line(ctx,[[-16,-20],[-22,-19]],1.6);ink(ctx,sb,1.6);ctx.restore();}
-    for(const[x,y] of [[118,158],[110,270]]){const t=box(x,y,46,10,0.4);fill(ctx,t,P.paper);}
+    for(const[x,y] of [[118,158],[110,270]]){const t=box(x,y,46,10,0.4);fill(ctx,t,P.paper);line(ctx,[[x+5,y+5],[x+41,y+5]],0.9,P.ink,0.5);}
   }
-  ctx.fillStyle='rgba(170,200,215,0.08)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(W*0.6,40);ctx.lineTo(W*0.3,430);ctx.stroke();ctx.restore();
-  line(ctx,[[W/2,50],[W/2,420]],6,P.woodLight);ink(ctx,gl,3);
-  panel(ctx,32,436,W/2-38,86,P.wood);panel(ctx,W/2+6,436,W/2-38,86,P.wood);dot(ctx,W/2,476,4,P.brass);
+  ctx.fillStyle='rgba(170,200,215,0.08)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(W*0.6,40);ctx.lineTo(W*0.3,430);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,0.09)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(W*0.72,40);ctx.lineTo(W*0.42,430);ctx.stroke();ctx.restore();
+  line(ctx,[[W/2,50],[W/2,420]],6,P.woodLight);line(ctx,[[W/2-3,50],[W/2-3,420]],1.5,P.ink,0.5);ink(ctx,gl,3);
+  panel(ctx,32,436,W/2-38,86,P.wood);panel(ctx,W/2+6,436,W/2-38,86,P.wood);
+  const esc=box(W/2-5,464,10,24,0.4);fill(ctx,esc,mix(P.brass,P.ink,0.2));ink(ctx,esc,1.2);dot(ctx,W/2,472,3.2,P.brass);dot(ctx,W/2,482,1.6,P.ink);
   for(const x of [16,W-36]){const f=box(x,H-24,20,22,1);fill(ctx,f,P.woodDark);ink(ctx,f,2);}
 }}
 function drawPortrait(ctx,W,H){
   const fr=box(6,6,W-12,H-12,1.5);fill(ctx,fr,P.brass);shade(ctx,fr,0,0,W,H,0.45);hatch(ctx,fr,{ang:0.8,gap:5,a:0.25});ink(ctx,fr,3);
+  ctx.save();ctx.strokeStyle=hexA(P.paper,0.35);ctx.lineWidth=2;ctx.strokeRect(14,14,W-28,H-28);ctx.strokeStyle=hexA(P.ink,0.45);ctx.lineWidth=2;ctx.strokeRect(22,22,W-44,H-44);ctx.restore();
+  for(const[rx,ry] of [[16,16],[W-16,16],[16,H-16],[W-16,H-16]]){dot(ctx,rx,ry,5,mix(P.brass,P.paper,0.2));dot(ctx,rx,ry,2,P.woodDark);}
   const cv2=box(30,30,W-60,H-84,1);const g=ctx.createRadialGradient(W/2,90,10,W/2,120,180);g.addColorStop(0,mix(P.case,P.glowDim,0.3));g.addColorStop(1,mix(P.woodDark,P.ink,0.5));ctx.fillStyle=g;ctx.fill(cv2);ctx.save();ctx.clip(cv2);
   const coat=path([[40,H-50],[50,180],[80,160],[140,160],[170,180],[180,H-50]]);fill(ctx,coat,mix(P.ink,P.coat,0.5));
   const shirt=path([[92,162],[110,196],[128,162],[122,152],[98,152]]);fill(ctx,shirt,mix(P.paper,P.glowDim,0.15));const cr=path(ell(110,166,14,8,10,0.1));fill(ctx,cr,mix(P.paper,P.glowDim,0.2));
@@ -557,34 +654,40 @@ function drawPortrait(ctx,W,H){
   dot(ctx,100,110,2.6,P.ink);dot(ctx,120,110,2.6,P.ink);line(ctx,[[110,112],[112,126],[106,128]],1.6,P.ink,0.6);line(ctx,[[102,136],[118,136]],1.8,P.ink,0.7);
   ctx.strokeStyle=hexA(P.ink,0.25);ctx.lineWidth=0.8;for(let i=0;i<30;i++){const x=rr(30,W-30),y=rr(30,H-54);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-12,12),y+rr(-12,12));ctx.stroke();}
   ctx.restore();ink(ctx,cv2,2.5);
-  const pl=box(W/2-60,H-46,120,24,1);fill(ctx,pl,mix(P.brass,P.paper,0.2));txt(ctx,'ABRAHAM GESNER',W/2,H-29,14,{c:P.ink,maxW:108});ink(ctx,pl,1.8);
+  const pl=box(W/2-60,H-46,120,24,1);fill(ctx,pl,mix(P.brass,P.paper,0.2));txt(ctx,'ABRAHAM GESNER',W/2,H-29,14,{c:P.ink,maxW:108});dot(ctx,W/2-53,H-34,1.6,P.ink);dot(ctx,W/2+53,H-34,1.6,P.ink);ink(ctx,pl,1.8);
 }
 function drawFernSlab(ctx,W,H){
-  const fr=box(6,6,W-12,H-52,1.5);fill(ctx,fr,P.wood);ink(ctx,fr,3);
-  const sl=path([[26,30],[120,22],[230,34],[W-26,26],[W-22,120],[W-30,H-66],[200,H-60],[90,H-70],[24,H-64],[30,140]],{smooth:false,jit:2});fill(ctx,sl,mix(P.stoneDark,P.ink,0.3));mottle(ctx,sl,P.stone,0.15,20,20);
+  const fr=box(6,6,W-12,H-52,1.5);fill(ctx,fr,P.wood);shade(ctx,fr,0,6,0,H-46,0.25);ink(ctx,fr,3);
+  for(const[bx,by] of [[10,10],[W-24,10],[10,H-64],[W-24,H-64]]){const br=box(bx,by,14,14,0.4);fill(ctx,br,P.brass);ink(ctx,br,1.2);}
+  const sl=path([[26,30],[120,22],[230,34],[W-26,26],[W-22,120],[W-30,H-66],[200,H-60],[90,H-70],[24,H-64],[30,140]],{smooth:false,jit:2});fill(ctx,sl,mix(P.stoneDark,P.ink,0.3));mottle(ctx,sl,P.stone,0.15,24,20);
+  // subtle Devonian shale bedding strata
+  ctx.save();ctx.clip(sl);for(let y=34;y<H-68;y+=14)line(ctx,[[24,y],[W-24,y+rr(-3,3)]],1.1,P.ink,0.22);ctx.restore();
   const fc=mix(P.paper,P.stone,0.45);
   for(const[x0,y0,a,len] of [[70,H-80,-1.2,150],[190,H-76,-1.45,140]]){const pts=[];for(let i=0;i<=12;i++){const k=i/12;pts.push([x0+Math.cos(a+k*0.35)*len*k,y0+Math.sin(a+k*0.35)*len*k]);}line(ctx,pts,2.5,fc);
     for(let i=1;i<12;i++){const[x,y]=pts[i];const s=(1-i/12)*16+4;for(const sx of [-1,1]){ctx.save();ctx.translate(x,y);ctx.rotate(a+sx*1.2);const pn=path(ell(s*0.6,0,s*0.6,s*0.22,8,0.05));fill(ctx,pn,fc);ctx.restore();}}}
   for(let i=0;i<4;i++){const x=270+i*16;line(ctx,[[x,H-70],[x+rr(-8,8),50]],5,mix(fc,P.stoneDark,0.3));}
   const cal=box(300,60,26,110,1);fill(ctx,cal,mix(fc,P.stoneDark,0.2));for(let y=62;y<170;y+=6)line(ctx,[[302,y],[324,y]],1,P.ink,0.4);line(ctx,[[300,100],[326,100]],2.5,P.ink,0.7);
   ink(ctx,sl,3);
-  const lb=box(W/2-150,H-42,300,32,1);fill(ctx,lb,P.paper);txt(ctx,'FERN LEDGES, LANCASTER · C. F. HARTT',W/2,H-20,15,{font:FT,maxW:284});ink(ctx,lb,2);
+  const lb=box(W/2-150,H-42,300,32,1);fill(ctx,lb,P.paper);txt(ctx,'FERN LEDGES, LANCASTER · C. F. HARTT',W/2,H-20,15,{font:FT,maxW:284});dot(ctx,W/2-140,H-26,2,P.brass);dot(ctx,W/2+140,H-26,2,P.brass);ink(ctx,lb,2);
 }
 function drawLampPed(ctx,W,H){
-  const base=box(30,H-24,80,22,1);fill(ctx,base,P.woodDark);ink(ctx,base,2.5);const sh=path([[50,H-24],[54,150],[86,150],[90,H-24]],{smooth:false,jit:1});fill(ctx,sh,P.wood);shade(ctx,sh,86,0,50,0,0.45);for(let k=0;k<3;k++)line(ctx,[[60+k*10,154],[58+k*12,H-28]],1.4,P.ink,0.4);ink(ctx,sh,2.5);
-  const top=box(28,138,84,14,1);fill(ctx,top,P.woodDark);ink(ctx,top,2.5);
-  const ft=path(ell(70,112,30,22,16,0.03));fill(ctx,ft,mix(P.glowDim,P.paper,0.35));ctx.save();ctx.globalAlpha=0.5;fill(ctx,path([[42,116],[98,116],[94,128],[46,128]]),mix(P.glow,P.case,0.4));ctx.restore();ink(ctx,ft,2.5);
-  const ftb=box(52,128,36,10,1);fill(ctx,ftb,P.brass);ink(ctx,ftb,2);const col=box(56,84,28,10,1);fill(ctx,col,P.brass);ink(ctx,col,2);
+  const base=box(26,H-22,88,20,1);fill(ctx,base,P.woodDark);ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(28,H-21,84,2.5);ink(ctx,base,2.5);
+  const plinth=box(36,H-32,68,12,1);fill(ctx,plinth,P.wood);ink(ctx,plinth,2);
+  const sh=path([[48,H-32],[53,150],[87,150],[92,H-32]],{smooth:false,jit:1});fill(ctx,sh,P.wood);shade(ctx,sh,86,0,50,0,0.45);for(let k=0;k<4;k++)line(ctx,[[56+k*9,154],[54+k*11,H-36]],1.4,P.ink,0.4);ink(ctx,sh,2.5);
+  const top=box(28,138,84,14,1);fill(ctx,top,P.woodDark);ctx.fillStyle=hexA(P.paper,0.14);ctx.fillRect(30,139,80,2.5);ink(ctx,top,2.5);
+  const ft=path(ell(70,112,30,22,16,0.03));fill(ctx,ft,mix(P.glowDim,P.paper,0.35));ctx.save();ctx.globalAlpha=0.55;fill(ctx,path([[42,116],[98,116],[94,128],[46,128]]),mix(P.glow,P.case,0.4));ctx.restore();dot(ctx,58,104,4.5,hexA(P.paper,0.5));ink(ctx,ft,2.5);
+  const ftb=box(52,128,36,10,1);fill(ctx,ftb,P.brass);ink(ctx,ftb,2);const col=box(56,84,28,10,1);fill(ctx,col,P.brass);line(ctx,[[84,89],[94,89]],2.5,P.brass);dot(ctx,95,89,3.5,P.brass);ink(ctx,col,2);
   const ch=path([[60,84],[56,62],[50,52],[56,40],[62,10],[78,10],[84,40],[90,52],[84,62],[80,84]],{jit:0.4});ctx.save();ctx.globalAlpha=0.35;fill(ctx,ch,P.paper);ctx.restore();
-  const fl=path([[64,72],[70,50],[76,72],[70,78]]);fill(ctx,fl,P.glow);ink(ctx,ch,2);
+  const fl=path([[64,72],[70,50],[76,72],[70,78]]);fill(ctx,fl,P.glow);line(ctx,[[60,46],[64,16]],1.6,P.paper,0.45);ink(ctx,ch,2);
 }
 function drawDesk(ctx,W,H){
   const top=box(0,64,W,22,1.5);const front=box(14,84,W-28,H-90,1.5);fill(ctx,front,P.wood);shade(ctx,front,0,84,0,H,0.4);ink(ctx,front,3);
-  for(let i=0;i<3;i++)panel(ctx,34+i*((W-68)/3),110,(W-68)/3-14,H-140,P.wood);
-  fill(ctx,top,P.woodLight);ink(ctx,top,3);
+  for(let i=0;i<3;i++)panel(ctx,34+i*((W-68)/3),108,(W-68)/3-14,H-144,P.wood);
+  const plinth=box(8,H-18,W-16,14,1);fill(ctx,plinth,P.woodDark);ink(ctx,plinth,2.2);
+  fill(ctx,top,P.woodLight);ctx.fillStyle=hexA(P.paper,0.16);ctx.fillRect(4,66,W-8,3);ink(ctx,top,3);
   ctx.save();ctx.translate(196,62);const bk=path([[-56,0],[-50,-16],[0,-10],[50,-16],[56,0]],{smooth:false,jit:0.8});fill(ctx,bk,P.paper);line(ctx,[[0,-10],[0,0]],2);for(let k=0;k<3;k++){line(ctx,[[-44,-10+k*3.5],[-8,-6+k*3.5]],1,P.ink,0.5);line(ctx,[[8,-6+k*3.5],[44,-10+k*3.5]],1,P.ink,0.5);}ink(ctx,bk,2);ctx.restore();
-  const iw=box(238,46,20,18,1);fill(ctx,iw,P.ink);ink(ctx,iw,1.5);line(ctx,[[252,48],[270,18]],2.5,P.paper);
-  const bell=new Path2D();bell.arc(320,62,16,Math.PI,0);bell.closePath();fill(ctx,bell,P.brass);ink(ctx,bell,2);dot(ctx,320,44,4,P.brass);
+  const iw=box(238,46,20,18,1);fill(ctx,iw,P.ink);dot(ctx,244,50,2,hexA(P.paper,0.4));ink(ctx,iw,1.5);line(ctx,[[252,48],[270,18]],2.5,P.paper);
+  const bell=new Path2D();bell.arc(320,62,16,Math.PI,0);bell.closePath();fill(ctx,bell,P.brass);dot(ctx,314,54,3,hexA(P.paper,0.45));ink(ctx,bell,2);dot(ctx,320,44,4,P.brass);
   ctx.save();ctx.translate(374,48);ctx.rotate(-0.06);const sg=box(-38,-15,76,30,1);fill(ctx,sg,P.paper);txt(ctx,'INQUIRIES',0,5,13,{font:FT,maxW:66});ink(ctx,sg,1.8);ctx.restore();
 }
 
@@ -663,13 +766,31 @@ function drawBench(ctx,W,H){for(const x of [24,W-40]){const l=box(x,6,16,H-10,1)
   const cu=box(30,52,W-60,10,1);fill(ctx,cu,P.felt);ink(ctx,cu,2);}
 function drawStand(ctx,W,H){const u=[[30,10,-0.1],[56,24,0.12]];for(const[x,y,r] of u){ctx.save();ctx.translate(x,y);ctx.rotate(r);line(ctx,[[0,0],[0,90]],3,P.ink);const c=path([[-12,30],[0,20],[12,30],[6,90],[-6,90]]);fill(ctx,c,P.coat);ink(ctx,c,2);curl(ctx,0,0,-Math.PI/2,6,3,P.ink);ctx.restore();}
   const pot=path([[14,90],[76,90],[70,H-6],[20,H-6]],{smooth:false,jit:1});fill(ctx,pot,mix(P.scarfA,P.ink,0.3));for(let y=104;y<H-10;y+=18)line(ctx,[[18,y],[72,y]],2,P.brass,0.8);ink(ctx,pot,2.5);}
-function drawRug(ctx,W,H){const b=box(10,10,W-20,H-20,2);fill(ctx,b,P.rug);ctx.save();ctx.strokeStyle=mix(P.scarfB,P.rug,0.4);ctx.lineWidth=14;ctx.strokeRect(34,34,W-68,H-68);ctx.strokeStyle=mix(P.ink,P.rug,0.3);ctx.lineWidth=5;ctx.strokeRect(54,54,W-108,H-108);ctx.restore();
-  const md=path([[W/2,H/2-90],[W/2+130,H/2],[W/2,H/2+90],[W/2-130,H/2]],{smooth:false});fill(ctx,md,mix(P.scarfA,P.rug,0.35));ink(ctx,md,2);const md2=path([[W/2,H/2-44],[W/2+64,H/2],[W/2,H/2+44],[W/2-64,H/2]],{smooth:false});fill(ctx,md2,mix(P.scarfB,P.rug,0.5));ink(ctx,md2,2);
-  mottle(ctx,b,P.paper,0.08,20,40);for(let x=14;x<W-14;x+=8){line(ctx,[[x,10],[x,0]],1.5,P.scarfB,0.7);line(ctx,[[x,H-10],[x,H]],1.5,P.scarfB,0.7);}ink(ctx,b,2);}
-function drawClock(ctx,W,H){const cs=path([[20,10],[W-20,10],[W-12,40],[W-12,H-30],[W/2,H-6],[12,H-30],[12,40]],{jit:1});fill(ctx,cs,P.wood);shade(ctx,cs,W,0,0,0,0.4);ink(ctx,cs,3);
-  const d=path(ell(W/2,70,40,40,20,0.01));fill(ctx,d,P.paper);for(let i=0;i<12;i++){const a=i/12*TAU;line(ctx,[[W/2+Math.cos(a)*32,70+Math.sin(a)*32],[W/2+Math.cos(a)*37,70+Math.sin(a)*37]],i%3?1.6:3);}
-  const ha=-Math.PI/2+(9+5/60)/12*TAU,ma=-Math.PI/2+5/60*TAU;line(ctx,[[W/2,70],[W/2+Math.cos(ha)*20,70+Math.sin(ha)*20]],3.5);line(ctx,[[W/2,70],[W/2+Math.cos(ma)*30,70+Math.sin(ma)*30]],2.2);ink(ctx,d,2.5);
-  const pw=box(W/2-24,124,48,H-170,1);fill(ctx,pw,mix(P.glass,P.woodDark,0.5));ink(ctx,pw,2);}
+function drawRug(ctx,W,H){const b=box(10,10,W-20,H-20,2);fill(ctx,b,P.rug);
+  // subtle woven warp/weft texture
+  ctx.save();ctx.clip(b);ctx.strokeStyle=hexA(P.ink,0.08);ctx.lineWidth=1;for(let y=14;y<H-14;y+=6){ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(W-10,y);ctx.stroke();}
+  for(let x=14;x<W-14;x+=8){ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,H-10);ctx.stroke();}ctx.restore();
+  // outer and inner patterned Victorian border bands
+  ctx.save();ctx.strokeStyle=mix(P.scarfB,P.rug,0.35);ctx.lineWidth=18;ctx.strokeRect(36,36,W-72,H-72);
+  ctx.strokeStyle=mix(P.ink,P.rug,0.35);ctx.lineWidth=4;ctx.strokeRect(26,26,W-52,H-52);ctx.strokeRect(46,46,W-92,H-92);
+  ctx.strokeStyle=mix(P.brass,P.rug,0.4);ctx.lineWidth=2.5;ctx.strokeRect(56,56,W-112,H-112);
+  // repeating diamond weave motif along the main border band
+  const bm=mix(P.rug,P.ink,0.28),bg=mix(P.brass,P.scarfB,0.3);
+  for(let x=58;x<W-50;x+=28)for(const y of [36,H-36]){const d=path([[x,y-6],[x+8,y],[x,y+6],[x-8,y]],{smooth:false});fill(ctx,d,bm);dot(ctx,x,y,2.2,bg);}
+  for(let y=62;y<H-54;y+=28)for(const x of [36,W-36]){const d=path([[x,y-6],[x+6,y],[x,y+6],[x-6,y]],{smooth:false});fill(ctx,d,bm);dot(ctx,x,y,2.2,bg);}
+  // corner rosettes inside the inner field
+  for(const[cx,cy] of [[86,86],[W-86,86],[86,H-86],[W-86,H-86]]){const r=path(ell(cx,cy,16,12,8,0.05));fill(ctx,r,mix(P.scarfA,P.rug,0.45));ink(ctx,r,1.6);dot(ctx,cx,cy,4.5,bg);}
+  ctx.restore();
+  const md=path([[W/2,H/2-96],[W/2+138,H/2],[W/2,H/2+96],[W/2-138,H/2]],{smooth:false});fill(ctx,md,mix(P.scarfA,P.rug,0.35));ink(ctx,md,2.4);
+  const md1=path([[W/2,H/2-70],[W/2+102,H/2],[W/2,H/2+70],[W/2-102,H/2]],{smooth:false});fill(ctx,md1,mix(P.rug,P.ink,0.18));ink(ctx,md1,1.6);
+  const md2=path([[W/2,H/2-42],[W/2+62,H/2],[W/2,H/2+42],[W/2-62,H/2]],{smooth:false});fill(ctx,md2,mix(P.scarfB,P.rug,0.42));ink(ctx,md2,2);
+  dot(ctx,W/2,H/2,9,mix(P.brass,P.rug,0.3));
+  mottle(ctx,b,P.paper,0.07,24,42);for(let x=14;x<W-14;x+=6){line(ctx,[[x,10],[x+rr(-1,1),1]],1.4,P.scarfB,0.72);line(ctx,[[x,H-10],[x+rr(-1,1),H-1]],1.4,P.scarfB,0.72);}ink(ctx,b,2);}
+function drawClock(ctx,W,H){const cs=path([[20,14],[W/2,4],[W-20,14],[W-12,42],[W-12,H-30],[W/2,H-6],[12,H-30],[12,42]],{jit:1});fill(ctx,cs,P.wood);shade(ctx,cs,W,0,0,0,0.4);ink(ctx,cs,3);
+  const bez=path(ell(W/2,70,44,44,24,0.01));fill(ctx,bez,P.brass);ink(ctx,bez,2);
+  const d=path(ell(W/2,70,38,38,20,0.01));fill(ctx,d,P.paper);for(let i=0;i<12;i++){const a=i/12*TAU;line(ctx,[[W/2+Math.cos(a)*30,70+Math.sin(a)*30],[W/2+Math.cos(a)*35,70+Math.sin(a)*35]],i%3?1.5:3);}
+  const ha=-Math.PI/2+(9+5/60)/12*TAU,ma=-Math.PI/2+5/60*TAU;line(ctx,[[W/2,70],[W/2+Math.cos(ha)*19,70+Math.sin(ha)*19]],3.5);line(ctx,[[W/2,70],[W/2+Math.cos(ma)*28,70+Math.sin(ma)*28]],2.2);dot(ctx,W/2,70,3.2,P.brass);ink(ctx,d,2.2);
+  const pw=box(W/2-24,124,48,H-170,1);fill(ctx,pw,mix(P.glass,P.woodDark,0.5));ctx.save();ctx.clip(pw);ctx.strokeStyle=hexA(P.paper,0.16);ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(W/2+14,124);ctx.lineTo(W/2-18,H-54);ctx.stroke();ctx.restore();ink(ctx,pw,2);}
 function drawPendulum(ctx,W,H){line(ctx,[[W/2,0],[W/2,H-24]],3,P.brass);const b=path(ell(W/2,H-14,12,12,12,0.02));fill(ctx,b,P.brass);ink(ctx,b,2);}
 function drawSconce(ctx,W,H){
   const pl=path(ell(70,176,16,26,12,0.04));fill(ctx,pl,P.brass);shade(ctx,pl,86,0,54,0,0.4);ink(ctx,pl,2.5);
@@ -856,12 +977,14 @@ const FOLK=[
 /* ---- office and basement furniture ---- */
 function drawBigDesk(ctx,W,H){
   const front=box(14,84,W-28,H-90,1.5);fill(ctx,front,P.wood);shade(ctx,front,0,84,0,H,0.4);ink(ctx,front,3);
-  panel(ctx,34,110,120,H-140,P.wood);panel(ctx,W-154,110,120,H-140,P.wood);const kh=box(170,110,W-340,60,1);fill(ctx,kh,mix(P.wood,P.ink,0.2));ink(ctx,kh,2);
-  const top=box(0,64,W,22,1.5);fill(ctx,top,P.woodLight);ink(ctx,top,3);const bz=box(30,58,W-60,10,1);fill(ctx,bz,mix(P.green||'#3d5a3a','#3d5a3a',1));ink(ctx,bz,1.5);
+  panel(ctx,34,110,120,H-144,P.wood);panel(ctx,W-154,110,120,H-144,P.wood);const kh=box(170,110,W-340,60,1);fill(ctx,kh,mix(P.wood,P.ink,0.2));ink(ctx,kh,2);
+  const plinth=box(8,H-18,W-16,14,1);fill(ctx,plinth,P.woodDark);ink(ctx,plinth,2.2);
+  const top=box(0,64,W,22,1.5);fill(ctx,top,P.woodLight);ctx.fillStyle=hexA(P.paper,0.16);ctx.fillRect(4,66,W-8,3);ink(ctx,top,3);
+  const bz=box(30,58,W-60,10,1);fill(ctx,bz,'#3d5a3a');ink(ctx,bz,1.5);
   for(const[x,r] of [[110,-0.08],[150,0.12],[300,0.05]]){ctx.save();ctx.translate(x,56);ctx.rotate(r);const pp=box(-28,-6,56,8,0.6);fill(ctx,pp,P.paper);ink(ctx,pp,1.4);ctx.restore();}
-  const iw=box(206,38,40,20,1);fill(ctx,iw,P.brass);ink(ctx,iw,1.8);dot(ctx,216,36,6,P.ink);dot(ctx,236,36,6,P.ink);line(ctx,[[230,36],[250,6]],2.4,P.paper);
+  const iw=box(206,38,40,20,1);fill(ctx,iw,P.brass);dot(ctx,226,46,2.5,hexA(P.paper,0.45));ink(ctx,iw,1.8);dot(ctx,216,36,6,P.ink);dot(ctx,236,36,6,P.ink);line(ctx,[[230,36],[250,6]],2.4,P.paper);
   const tray=box(W-120,36,80,22,1);fill(ctx,tray,P.woodDark);ink(ctx,tray,2);for(let k=0;k<3;k++){const l=box(W-114+k*3,30-k*4,66,8,0.5);fill(ctx,l,P.paper);ink(ctx,l,1.2);}
-  const pl=box(W/2-50,124,100,24,1);fill(ctx,pl,mix(P.brass,P.paper,0.2));txt(ctx,'CURATOR',W/2,141,14,{maxW:88});ink(ctx,pl,1.6);}
+  const pl=box(W/2-50,124,100,24,1);fill(ctx,pl,mix(P.brass,P.paper,0.2));txt(ctx,'CURATOR',W/2,141,14,{maxW:88});dot(ctx,W/2-43,136,1.6,P.ink);dot(ctx,W/2+43,136,1.6,P.ink);ink(ctx,pl,1.6);}
 // Mr. Harrow's diary, lying on his desk: a closed book seen a little from above, page edges, a ribbon hanging over
 function drawDiary(ctx,W,H){
   const pages=path([[8,H-18],[W-10,H-20],[W-6,H-8],[10,H-6]],{smooth:false,jit:0.6});fill(ctx,pages,P.paper);ink(ctx,pages,2);
@@ -871,23 +994,30 @@ function drawDiary(ctx,W,H){
   line(ctx,[[W-26,H-21],[W-24,H-4],[W-28,H+0]],3,P.glowDim);}
 function drawMyDesk(ctx,W,H){
   const front=box(14,104,W-28,H-110,1.5);fill(ctx,front,P.wood);shade(ctx,front,0,104,0,H,0.4);ink(ctx,front,3);
-  for(let i=0;i<3;i++){const d=box(W-150,124+i*58,120,48,1);fill(ctx,d,mix(P.wood,P.woodLight,0.15));ink(ctx,d,2);dot(ctx,W-90,148+i*58,4,P.brass);}
-  panel(ctx,30,124,W-200,H-150,P.wood);
-  const top=box(0,84,W,22,1.5);fill(ctx,top,P.woodLight);ink(ctx,top,3);
+  for(let i=0;i<3;i++){const d=box(W-150,124+i*56,120,46,1);fill(ctx,d,mix(P.wood,P.woodLight,0.15));shade(ctx,d,W-150,124+i*56,W-150,170+i*56,0.22);ink(ctx,d,2);
+    const pull=box(W-104,141+i*56,28,12,0.4);fill(ctx,pull,P.brass);ink(ctx,pull,1.2);const plb=box(W-100,144+i*56,20,6,0.2);fill(ctx,plb,P.paper);}
+  panel(ctx,30,124,W-200,H-152,P.wood);
+  const plinth=box(8,H-18,W-16,14,1);fill(ctx,plinth,P.woodDark);ink(ctx,plinth,2.2);
+  const top=box(0,84,W,22,1.5);fill(ctx,top,P.woodLight);ctx.fillStyle=hexA(P.paper,0.16);ctx.fillRect(4,86,W-8,3);ink(ctx,top,3);
   // the stack: papers tied with tape, each sheet a little crooked
   for(let k=0;k<16;k++){ctx.save();ctx.translate(96+rr(-3,3),82-k*3.2);ctx.rotate(rr(-0.04,0.04));const sh=box(-56,-4,112,6,0.5);fill(ctx,sh,mix(P.paper,P.glowDim,rr(0,0.3)));ink(ctx,sh,1);ctx.restore();}
   line(ctx,[[96,30],[96,84]],3,P.red||'#a8432f');line(ctx,[[60,58],[132,58]],3,'#a8432f');
   const wt=path(ell(96,26,14,8,10,0.05));cel(ctx,wt,P.brass,{s:3,hatch:false});ink(ctx,wt,2);
   // a typewriter
   const tw=path([[190,82],[194,52],[270,52],[276,82]],{smooth:false,jit:0.5});fill(ctx,tw,P.ink);for(let r=0;r<3;r++)for(let k=0;k<7;k++)dot(ctx,202+k*10+r*2,60+r*7,2.4,P.paper);
-  const roll=box(184,36,98,12,1);fill(ctx,roll,mix(P.ink,P.stone,0.3));ink(ctx,roll,1.6);const pg=box(208,8,52,30,0.6);fill(ctx,pg,P.paper);line(ctx,[[214,18],[250,18]],1,P.ink,0.5);ink(ctx,pg,1.4);ink(ctx,tw,2);
+  const roll=box(184,36,98,12,1);fill(ctx,roll,mix(P.ink,P.stone,0.3));dot(ctx,182,42,5,P.brass);dot(ctx,284,42,5,P.brass);ink(ctx,roll,1.6);const pg=box(208,8,52,30,0.6);fill(ctx,pg,P.paper);line(ctx,[[214,18],[250,18]],1,P.ink,0.5);line(ctx,[[214,24],[244,24]],1,P.ink,0.4);ink(ctx,pg,1.4);ink(ctx,tw,2);
   // an oil lamp with a glass chimney
-  const lb=path([[318,84],[310,70],[316,56],[338,56],[344,70],[336,84]],{jit:0.4});fill(ctx,lb,P.brass);ink(ctx,lb,2);const ch=path([[320,56],[318,30],[324,10],[330,10],[336,30],[334,56]],{jit:0.3});ctx.save();ctx.globalAlpha=0.35;fill(ctx,ch,P.paper);ctx.restore();fill(ctx,path([[322,48],[327,30],[332,48],[327,52]]),P.glow);ink(ctx,ch,1.8);}
+  const lb=path([[318,84],[310,70],[316,56],[338,56],[344,70],[336,84]],{jit:0.4});fill(ctx,lb,P.brass);dot(ctx,322,68,3,hexA(P.paper,0.45));ink(ctx,lb,2);const ch=path([[320,56],[318,30],[324,10],[330,10],[336,30],[334,56]],{jit:0.3});ctx.save();ctx.globalAlpha=0.35;fill(ctx,ch,P.paper);ctx.restore();fill(ctx,path([[322,48],[327,30],[332,48],[327,52]]),P.glow);ink(ctx,ch,1.8);}
 function drawBookcase(ctx,W,H){
-  const c=box(8,20,W-16,H-24,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);const cr=box(0,4,W,24,1);fill(ctx,cr,P.wood);ink(ctx,cr,2.5);
+  const c=box(8,20,W-16,H-24,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);
+  const back=box(20,34,W-40,H-54,1);fill(ctx,back,mix(P.woodDark,P.ink,0.45));
+  const cr=box(0,4,W,24,1);fill(ctx,cr,P.wood);ctx.fillStyle=hexA(P.paper,0.14);ctx.fillRect(4,6,W-8,3);ink(ctx,cr,2.5);
   const cols=['#5b2a22','#2f4a5a','#4d5a2c','#6b4931','#3b3046','#7a5a2a','#283040'];
-  for(let s=0;s<5;s++){const y0=40+s*94,y1=y0+84;let x=22;while(x<W-30){const w=rr(10,20),h=rr(56,80);if(R()<0.08){x+=w;continue;}const b=box(x,y1-h,w,h,0.6);fill(ctx,b,mix(cols[(R()*cols.length)|0],P.ink,rr(0,0.3)));line(ctx,[[x+2,y1-h+10],[x+w-2,y1-h+10]],1.4,P.brass,0.7);ink(ctx,b,1.2);x+=w+1;}
-    const sh=box(14,y1,W-28,8,0.6);fill(ctx,sh,P.wood);ink(ctx,sh,1.6);}}
+  for(let s=0;s<5;s++){const y0=40+s*94,y1=y0+84;let x=22;while(x<W-30){const w=rr(10,20),h=rr(56,80);if(R()<0.08){x+=w;continue;}const b=box(x,y1-h,w,h,0.6);fill(ctx,b,mix(cols[(R()*cols.length)|0],P.ink,rr(0,0.3)));
+      line(ctx,[[x+2,y1-h+10],[x+w-2,y1-h+10]],1.4,P.brass,0.75);line(ctx,[[x+2,y1-10],[x+w-2,y1-10]],1.1,P.brass,0.5);
+      if(w>13&&R()<0.45){const sp=box(x+2,y1-h+16,w-4,12,0.3);fill(ctx,sp,mix(P.paper,P.brass,0.4));}
+      ink(ctx,b,1.2);x+=w+1;}
+    const sh=box(14,y1,W-28,8,0.6);fill(ctx,sh,P.wood);ctx.fillStyle=hexA(P.paper,0.14);ctx.fillRect(16,y1+1,W-32,2);ink(ctx,sh,1.6);}}
 function drawFiling(ctx,W,H){const c=box(6,6,W-12,H-12,1.5);fill(ctx,c,P.wood);shade(ctx,c,W,0,0,0,0.35);ink(ctx,c,3);
   for(let r=0;r<6;r++)for(let k=0;k<3;k++){const d=box(18+k*((W-36)/3),18+r*((H-50)/6),(W-36)/3-6,(H-50)/6-6,0.6);fill(ctx,d,mix(P.wood,P.woodLight,0.25));ink(ctx,d,1.5);const cx=18+k*((W-36)/3)+((W-36)/3-6)/2,cy=18+r*((H-50)/6);const lb=box(cx-12,cy+6,24,10,0.4);fill(ctx,lb,P.paper);ink(ctx,lb,1);dot(ctx,cx,cy+26,3,P.brass);}}
 /* Pass 1 (docs/POLISH_PLAN.md, 2026-12-06): things your work leaves in the world.
@@ -1049,8 +1179,10 @@ function drawCellarWall(room){return(ctx,W,H)=>{// 10 x 6.5 units
    door and the neighbours' details are guesses. The facade is drawn at 80 px a unit; px / 80 = world units. */
 const BRICK='#6b3b2d',TRIM='#a59a84',BAYS=[120,320,550,780,980];
 function bricks(ctx,p,base,[x0,y0,w,h]){fill(ctx,p,base);ctx.save();ctx.clip(p);
-  for(let i=0;i<w*h/900;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,0.14):hexA(P.paper,0.05);ctx.fillRect(x0+rr(0,w),y0+rr(0,h),rr(14,30),11);}
-  ctx.fillStyle=hexA(P.ink,0.22);let row=0;for(let y=y0;y<y0+h;y+=13,row++){ctx.fillRect(x0,y,w,1.6);for(let x=x0+(row%2?17:0);x<x0+w;x+=34)ctx.fillRect(x,y,1.6,13);}
+  for(let i=0;i<w*h/520;i++){ctx.fillStyle=R()<0.48?hexA(P.ink,rr(0.08,0.22)):R()<0.7?hexA(mix(base,P.leaf,0.35),0.18):hexA(P.paper,0.06);ctx.fillRect(x0+rr(0,w),y0+rr(0,h),rr(16,32),11);}
+  ctx.fillStyle=hexA(P.ink,0.26);let row=0;for(let y=y0;y<y0+h;y+=13,row++){ctx.fillRect(x0,y,w,1.6);for(let x=x0+(row%2?17:0);x<x0+w;x+=34)ctx.fillRect(x,y,1.6,13);}
+  // subtle mortar highlight and vertical weather soot
+  for(let i=0;i<Math.max(4,w/140|0);i++){const sx=x0+rr(0,w),len=rr(80,h*0.45),g=ctx.createLinearGradient(0,y0,0,y0+len);g.addColorStop(0,hexA(P.ink,0.2));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(sx,y0,rr(18,52),len);}
   ctx.restore();}
 // one window: stone lintel (or an arched stone surround), glass, sash bars, sill. Lit ones glow amber behind a blind.
 function stWin(ctx,cx,top,w,h,o={}){const trim=mix(TRIM,P.skyBot,0.3),ar=o.arch;
@@ -1149,26 +1281,34 @@ function drawRearHouse(style){return(ctx,W,H)=>{
   const eaves=mansard?220:cottage?385:170;
   const bays=mansard?[140,320,500]:cottage?[165,450]:[120,235,485];
   const siding=mix(mansard?'#806953':cottage?'#718076':'#785c5c',P.skyBot,0.42);
-  const slate=mix(P.ink,P.skyBot,0.4);
+  const slate=mix(P.ink,P.skyBot,0.4),trim=mix(siding,P.paper,0.22);
   const chimneyX=cottage?447:96;
-  const chimney=box(chimneyX,eaves-160,36,150,1);fill(ctx,chimney,P.woodDark);ink(ctx,chimney,3);
+  const chimney=box(chimneyX,eaves-160,36,150,1);bricks(ctx,chimney,mix(BRICK,P.ink,0.35),[chimneyX,eaves-160,36,150]);ink(ctx,chimney,3);
   const cap=box(chimneyX-5,eaves-172,46,14,1);fill(ctx,cap,P.woodDark);ink(ctx,cap,2);
   const wall=box(28,eaves,W-56,H-eaves,1);fill(ctx,wall,siding);
-  for(let y=eaves+12;y<H;y+=16)line(ctx,[[28,y],[W-28,y]],2,P.ink,0.26);
-  shade(ctx,wall,0,H,0,eaves,0.35);ink(ctx,wall,3);
+  ctx.save();ctx.clip(wall);
+  for(let y=eaves+12;y<H;y+=16){line(ctx,[[28,y],[W-28,y]],2,P.ink,0.28);line(ctx,[[28,y+2],[W-28,y+2]],1.1,P.paper,0.06);}
+  mottle(ctx,wall,P.ink,0.1,16,38,[28,eaves,W-56,H-eaves]);
+  // eaves drop-shadow cast onto the upper clapboards
+  const es=ctx.createLinearGradient(0,eaves,0,eaves+36);es.addColorStop(0,hexA(P.ink,0.45));es.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=es;ctx.fillRect(28,eaves,W-56,36);
+  ctx.restore();
+  shade(ctx,wall,0,H,0,eaves,0.32);ink(ctx,wall,3);
+  for(const x of [36,W-36])line(ctx,[[x,eaves],[x,H]],6,trim,0.7);
   const ridge=mansard?[[55,78],[W-59,78]]:cottage?[[160,245],[430,245]]:[[44,114],[W-43,114]];
-  const roof=path([[16,eaves],...ridge,[W-16,eaves]],{smooth:false});fill(ctx,roof,slate);ink(ctx,roof,4);
+  const roof=path([[16,eaves],...ridge,[W-16,eaves]],{smooth:false});fill(ctx,roof,slate);
+  ctx.save();ctx.clip(roof);for(let y=84;y<eaves;y+=16)line(ctx,[[16,y],[W-16,y]],1.4,P.ink,0.35);ctx.restore();
+  shade(ctx,roof,0,80,0,eaves,0.28);ink(ctx,roof,4);
   if(mansard)for(const x of [205,430]){
     const dormer=path([[x-42,198],[x-42,134],[x,110],[x+42,134],[x+42,198]],{smooth:false});
     fill(ctx,dormer,siding);ink(ctx,dormer,3);stWin(ctx,x,140,48,54,{plain:true});
   }
   if(cottage)for(const [x,edge] of [[160,16],[430,W-16]])line(ctx,[[x,245],[edge,eaves]],3,P.ink);
-  line(ctx,[[15,eaves],[W-15,eaves]],8,mix(siding,P.paper,0.22));
+  line(ctx,[[15,eaves],[W-15,eaves]],8,trim);
   for(const x of bays){
-    if(!cottage)stWin(ctx,x,eaves+44,68,113,{plain:true});
+    if(!cottage){stWin(ctx,x,eaves+44,68,113,{plain:true});for(const s of [-1,1]){const sh=box(x+s*48-11,eaves+42,22,116,0.6);fill(ctx,sh,mix(siding,P.ink,0.36));ink(ctx,sh,1.6);}}
     if(x!==bays[0])stWin(ctx,x,H-160,78,106,{plain:true,lit:x===bays[2]&&mansard});
   }
-  const door=box(bays[0]-35,H-170,70,170,1);fill(ctx,door,P.woodDark);ink(ctx,door,3);
+  const door=box(bays[0]-35,H-170,70,170,1);fill(ctx,door,P.woodDark);panel(ctx,bays[0]-26,H-156,52,66,P.woodDark);ink(ctx,door,3);
 };}
 function drawPole(ctx,W,H){const wood=mix('#4a3b2c',P.skyBot,0.3),cx=W/2;
   const post=path([[cx-16,H],[cx-10,40],[cx+10,40],[cx+16,H]],{smooth:false,jit:0.8});fill(ctx,post,wood);hatch(ctx,post,{ang:1.5,gap:14,a:0.22});line(ctx,[[cx+5,H-20],[cx+4,60]],2,P.paper,0.12);ink(ctx,post,3);
@@ -1216,35 +1356,74 @@ function drawWashLine(ctx){
   }
 }
 function drawYardGround(ctx,W,H){
-  ctx.fillStyle=mix('#796e56',P.far,0.45);ctx.fillRect(0,0,W,H);
-  for(let i=0;i<4200;i++)dot(ctx,rr(0,W),rr(0,H),rr(0.7,2.3),hexA(P.ink,rr(0.08,0.32)));
-  for(const x of [384,435])line(ctx,[[x-98,0],[x-72,170],[x-35,330],[x+18,H]],7,P.ink,0.16);
+  ctx.fillStyle=mix('#71664f',P.far,0.45);ctx.fillRect(0,0,W,H);
+  // patches of rough grass and damp earth so the open lot feels lived-in
+  for(let i=0;i<22;i++){const cx=rr(0,W),cy=rr(0,H),rx=rr(40,130),ry=rr(24,75);
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,rx);const veg=R()<0.55;
+    g.addColorStop(0,hexA(veg?mix('#334730',P.far,0.25):P.ink,veg?0.35:0.2));g.addColorStop(1,hexA(P.ink,0));
+    ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();}
+  for(let i=0;i<4200;i++)dot(ctx,rr(0,W),rr(0,H),rr(0.7,2.2),R()<0.7?hexA(P.ink,rr(0.08,0.28)):hexA(P.paper,rr(0.04,0.12)));
+  // grass tufts along the fence line and edges
+  for(let i=0;i<260;i++){const x=rr(0,W),y=R()<0.5?rr(H*0.72,H):rr(0,H);ctx.strokeStyle=hexA(R()<0.5?'#43583a':P.ink,rr(0.2,0.45));ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-3,3),y-rr(4,10));ctx.stroke();}
+  for(const x of [384,435])line(ctx,[[x-98,0],[x-72,170],[x-35,330],[x+18,H]],8,P.ink,0.18);
 }
-function drawRoad(ctx,W,H){// packed earth and gravel; two worn wheel tracks; a puddle or two with the sky in them
-  ctx.fillStyle=mix('#4c4338',P.skyBot,0.45);ctx.fillRect(0,0,W,H);
-  for(let i=0;i<1400;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,rr(0.15,0.4)):hexA(P.paper,rr(0.05,0.14));ctx.beginPath();ctx.arc(rr(0,W),rr(0,H),rr(1,3.4),0,TAU);ctx.fill();}
-  for(const y of [H*0.3,H*0.42,H*0.68,H*0.8]){ctx.fillStyle=hexA(P.ink,0.16);ctx.fillRect(0,y-10,W,20);line(ctx,[[0,y-11],[W,y-11]],2,P.ink,0.22);}
-  for(let i=0;i<2;i++){const x=rr(150,W-150),y=rr(H*0.25,H*0.85);const pd=path(ell(x,y,rr(50,90),rr(16,26),14,0.15));fill(ctx,pd,mix(P.glass,P.skyBot,0.5));ctx.save();ctx.clip(pd);ctx.globalAlpha=0.3;ctx.fillStyle=P.paper;ctx.fillRect(x-30,y-20,6,40);ctx.restore();ink(ctx,pd,2,mix(P.ink,P.glass,0.3));}}
-function drawWalk(ctx,W,H){// the sidewalk: flagstones
-  ctx.fillStyle=mix(P.stoneDark,P.ink,0.3);ctx.fillRect(0,0,W,H);const rows=2,rh=H/rows;
-  for(let r=0;r<rows;r++){let x=0;const y=r*rh;while(x<W-40){let w=rr(150,260);if(x+w>W-60)w=W-x;const s=box(x+3,y+3,w-6,rh-6,1.2);fill(ctx,s,mix(mix(P.stone,P.stoneDark,rr(0,0.4)),P.skyBot,0.25));if(R()<0.3)crack(ctx,x+rr(10,w-10),y+5,rh*0.7,Math.PI/2+rr(-0.5,0.5),1.6);mottle(ctx,s,P.ink,0.08,3,20,[x,y,w,rh]);ink(ctx,s,2);x+=w;}}}
-function drawCurb(ctx,W,H){ctx.fillStyle=mix(mix(P.stone,P.stoneDark,0.3),P.skyBot,0.2);ctx.fillRect(0,0,W,H);for(let x=0;x<W;x+=256)line(ctx,[[x,0],[x,H]],2,P.ink,0.6);ctx.fillStyle=hexA(P.paper,0.2);ctx.fillRect(0,0,W,4);ctx.fillStyle=hexA(P.ink,0.5);ctx.fillRect(0,H-6,W,6);}
+function drawRoad(ctx,W,H){// packed macadam and cobble grit; curb gutter shadow; worn wheel tracks; subtle rain sheen
+  const base=mix('#484139',P.skyBot,0.42);ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
+  // subtle road crown gradient: darker in the curb gutter (top) and far edge (bottom)
+  const cr=ctx.createLinearGradient(0,0,0,H);cr.addColorStop(0,hexA(P.ink,0.42));cr.addColorStop(0.14,hexA(P.ink,0.08));cr.addColorStop(0.5,hexA(P.paper,0.05));cr.addColorStop(1,hexA(P.ink,0.28));ctx.fillStyle=cr;ctx.fillRect(0,0,W,H);
+  // subtle cobble/macadam mottling and dense stone grit
+  for(let i=0;i<16;i++){const cx=rr(0,W),cy=rr(0,H),r=rr(50,140),g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,hexA(R()<0.6?P.ink:P.stone,rr(0.08,0.16)));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);}
+  for(let i=0;i<2600;i++){ctx.fillStyle=R()<0.58?hexA(P.ink,rr(0.12,0.34)):R()<0.7?hexA(P.stone,rr(0.1,0.22)):hexA(P.paper,rr(0.05,0.12));
+    ctx.fillRect(rr(0,W),rr(0,H),rr(1.5,4.2),rr(1.2,2.8));}
+  // worn carriage wheel ruts with soft edges
+  for(const y of [H*0.30,H*0.44,H*0.68,H*0.81]){const rg=ctx.createLinearGradient(0,y-14,0,y+14);
+    rg.addColorStop(0,hexA(P.ink,0));rg.addColorStop(0.5,hexA(P.ink,0.22));rg.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=rg;ctx.fillRect(0,y-14,W,28);
+    line(ctx,[[0,y-10],[W,y-10]],1.4,P.paper,0.05);}
+  // organic damp sheen puddles (feathered, no harsh cartoon border)
+  for(let i=0;i<2;i++){const x=rr(160,W-160),y=rr(H*0.26,H*0.78),rx=rr(55,95),ry=rr(14,24);
+    ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);
+    const pg=ctx.createRadialGradient(0,0,rx*0.15,0,0,rx);pg.addColorStop(0,hexA(mix(P.glass,P.skyBot,0.55),0.68));pg.addColorStop(0.7,hexA(mix(P.glass,P.skyBot,0.45),0.45));pg.addColorStop(1,hexA(P.ink,0));
+    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();
+    for(let s=0;s<3;s++)line(ctx,[[x-rx*0.45+s*18,y+rr(-4,4)],[x-rx*0.1+s*22,y+rr(-4,4)]],1.4,P.paper,0.16);}
+  // a few damp leaves and grit in the gutter along the top
+  for(let i=0;i<28;i++){const lx=rr(0,W),ly=rr(6,34);dot(ctx,lx,ly,rr(2,4),hexA(mix(P.leaf,P.ink,0.45),rr(0.25,0.5)));}}
+function drawWalk(ctx,W,H){// the sidewalk: weathered Saint John granite flagstones
+  ctx.fillStyle=mix(P.stoneDark,P.ink,0.45);ctx.fillRect(0,0,W,H);const rows=2,rh=H/rows;
+  for(let r=0;r<rows;r++){let x=0;const y=r*rh;while(x<W-40){let w=rr(145,250);if(x+w>W-60)w=W-x;
+    const s=box(x+3,y+3,w-6,rh-6,1.2),tone=mix(mix(P.stone,P.stoneDark,rr(0.06,0.45)),P.skyBot,0.25);fill(ctx,s,tone);
+    ctx.save();ctx.clip(s);
+    const sg=ctx.createLinearGradient(0,y,0,y+rh);sg.addColorStop(0,hexA(P.paper,0.14));sg.addColorStop(0.25,hexA(P.paper,0));sg.addColorStop(0.75,hexA(P.ink,0));sg.addColorStop(1,hexA(P.ink,0.26));ctx.fillStyle=sg;ctx.fillRect(x,y,w,rh);
+    for(let i=0;i<36;i++){ctx.fillStyle=R()<0.6?hexA(P.ink,rr(0.08,0.2)):hexA(P.paper,rr(0.05,0.12));ctx.fillRect(x+rr(4,w-6),y+rr(4,rh-6),rr(1.5,3),rr(1,2.4));}
+    if(R()<0.35)crack(ctx,x+rr(14,w-14),y+5,rh*0.72,Math.PI/2+rr(-0.5,0.5),1.4);
+    ctx.restore();
+    mottle(ctx,s,P.ink,0.08,4,22,[x,y,w,rh]);ink(ctx,s,2);x+=w;}}
+  // subtle building-base shadow along the back edge of the sidewalk
+  const bs=ctx.createLinearGradient(0,0,0,34);bs.addColorStop(0,hexA(P.ink,0.38));bs.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=bs;ctx.fillRect(0,0,W,34);}
+function drawCurb(ctx,W,H){ctx.fillStyle=mix(mix(P.stone,P.stoneDark,0.28),P.skyBot,0.2);ctx.fillRect(0,0,W,H);
+  for(let i=0;i<220;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,0.16):hexA(P.paper,0.1);ctx.fillRect(rr(0,W),rr(0,H),rr(2,4),2);}
+  for(let x=0;x<W;x+=256){line(ctx,[[x,0],[x,H]],2.2,P.ink,0.65);line(ctx,[[x+3,2],[x+3,H-4]],1.2,P.paper,0.15);}
+  ctx.fillStyle=hexA(P.paper,0.26);ctx.fillRect(0,0,W,5);ctx.fillStyle=hexA(P.ink,0.55);ctx.fillRect(0,H-7,W,7);}
 function drawSideWall(ctx,W,H){// 720 x 970: the brick side over the lot, up to the cornice (the mansard is drawn on the front)
   const brick=mix(BRICK,P.ink,0.35);const wl=box(0,0,W,H,1);bricks(ctx,wl,brick,[0,0,W,H]);shade(ctx,wl,0,0,W,0,0.5);
   for(const top of [60,320,640])for(const cx of [200,520])stWin(ctx,cx,top,90,170,{});ink(ctx,wl,3);}
-function drawSky(ctx,W,H){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.skyTop);g.addColorStop(0.62,mix(P.skyTop,P.skyBot,0.55));g.addColorStop(1,P.skyBot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<220;i++){const y=rr(0,H*0.6);dot(ctx,rr(0,W),y,rr(0.5,1.6),hexA(P.paper,rr(0.25,0.8)*(1-y/(H*0.7))));}}
-function drawSkyline(ctx,W,H){// the town behind: roofs and chimneys, a few lit windows
-  const shapes=[];let x=-20;
-  while(x<W){const w=rr(70,200),h=rr(140,400),top=H-h,k=R();let pts;
-    if(k<0.4)pts=[[x,H],[x,top],[x+w/2,top-rr(40,110)],[x+w,top],[x+w,H]];
-    else if(k<0.7)pts=[[x,H],[x,top],[x+w,top],[x+w,H]];
-    else pts=[[x,H],[x,top+24],[x+14,top],[x+w-14,top],[x+w,top+24],[x+w,H]];
-    shapes.push({pts,x,w,top});if(R()<0.6){const cx=x+w*rr(0.15,0.75),ch=rr(30,80);shapes.push({pts:[[cx,top+14],[cx,top-ch],[cx+18,top-ch],[cx+18,top+14]],chim:true});}
-    x+=w*rr(0.7,0.98);}
+function drawSky(ctx,W,H){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.skyTop);g.addColorStop(0.58,mix(P.skyTop,P.skyBot,0.55));g.addColorStop(0.9,P.skyBot);g.addColorStop(1,mix(P.skyBot,P.glowDim,0.16));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // wispy night-cloud bands
+  for(let i=0;i<6;i++){const cy=rr(H*0.28,H*0.78),cx=rr(0,W),rx=rr(90,220),ry=rr(14,34);ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+    const cg=ctx.createRadialGradient(0,0,0,0,0,rx);cg.addColorStop(0,hexA(mix(P.skyBot,P.paper,0.18),0.14));cg.addColorStop(1,hexA(P.skyBot,0));ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();}
+  for(let i=0;i<240;i++){const y=rr(0,H*0.62),r=R()<0.08?rr(1.5,2.2):rr(0.5,1.4);dot(ctx,rr(0,W),y,r,hexA(P.paper,rr(0.25,0.88)*(1-y/(H*0.72))));}}
+function drawSkyline(ctx,W,H){// the town behind: roofs, mansards, church steeples and chimneys, a few lit windows
+  const shapes=[];let x=-20;let idx=0;
+  while(x<W){const w=rr(70,190),h=rr(140,390),top=H-h,k=R();let pts;
+    if(idx%9===4){const cx=x+w*0.5;pts=[[x,H],[x,top+40],[cx-24,top+40],[cx-18,top-20],[cx,top-150],[cx+18,top-20],[cx+24,top+40],[x+w,top+40],[x+w,H]];}
+    else if(k<0.38)pts=[[x,H],[x,top],[x+w/2,top-rr(40,105)],[x+w,top],[x+w,H]];
+    else if(k<0.68)pts=[[x,H],[x,top],[x+w,top],[x+w,H]];
+    else pts=[[x,H],[x,top+26],[x+14,top],[x+w-14,top],[x+w,top+26],[x+w,H]];
+    shapes.push({pts,x,w,top});if(R()<0.65){const cx=x+w*rr(0.15,0.75),ch=rr(28,74);shapes.push({pts:[[cx,top+14],[cx,top-ch],[cx+18,top-ch],[cx+18,top+14]],chim:true});}
+    x+=w*rr(0.7,0.96);idx++;}
   const paths=shapes.map(s=>path(s.pts,{smooth:false,jit:1.5}));ctx.save();ctx.strokeStyle=mix(P.far,P.ink,0.55);ctx.lineWidth=6;ctx.lineJoin='round';for(const p of paths)ctx.stroke(p);ctx.restore();
   for(const p of paths)fill(ctx,p,P.far);
-  for(const s of shapes){if(s.chim)continue;const n=(s.w/40|0);for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(R()<0.12){const wx=s.x+12+i*36,wy=s.top+30+j*48;if(wy<H-20){ctx.fillStyle=hexA(P.glowDim,rr(0.5,0.95));ctx.fillRect(wx,wy,12,18);}}}}
+  for(const s of shapes){if(s.chim)continue;const n=(s.w/40|0);for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(R()<0.14){const wx=s.x+12+i*36,wy=s.top+30+j*48;if(wy<H-20){ctx.fillStyle=hexA(P.glowDim,rr(0.45,0.95));ctx.fillRect(wx,wy,12,18);}}}}
 function drawMoon(ctx,W,H){const m=path(ell(W/2,H/2,W*0.4,W*0.4,30,0.008));fill(ctx,m,'#efe4c4');hatch(ctx,m,{ang:0.7,gap:9,a:0.2,clip2:box(0,0,W*0.42,H,0)});ink(ctx,m,5);}
 function drawMat(ctx,W,H){const b=box(6,6,W-12,H-12,1.5);fill(ctx,b,'#7a5a34');ctx.save();ctx.clip(b);for(let i=0;i<900;i++){ctx.strokeStyle=R()<0.5?hexA(P.ink,0.3):hexA(P.paper,0.12);ctx.lineWidth=1.4;const x=rr(0,W),y=rr(0,H);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-3,3),y+rr(4,8));ctx.stroke();}ctx.restore();
   ctx.save();ctx.strokeStyle=hexA(P.ink,0.5);ctx.lineWidth=10;ctx.strokeRect(26,22,W-52,H-44);ctx.restore();ink(ctx,b,3);}
@@ -1256,23 +1435,59 @@ function drawMat(ctx,W,H){const b=box(6,6,W-12,H-12,1.5);fill(ctx,b,'#7a5a34');c
    Street. Mrs. Hanlon's boarding house on Sydney Street is invented, and so are the neighbours, the trees' places, the
    lamps and benches. Facades are drawn at 80 px a unit. Sources: docs/SOURCES.md ("Saint John in 1910"). */
 const GRASS=()=>mix('#2f4430',P.skyBot,0.3),GRAVEL=()=>mix('#8a806a',P.skyBot,0.35);
-function drawSquareGround(ctx,W,H){// 2048 x 600 = 34 x 10 units: grass, and the gravel paths of the Union Jack
-  ctx.fillStyle=GRASS();ctx.fillRect(0,0,W,H);
-  for(let i=0;i<2600;i++){ctx.strokeStyle=R()<0.5?hexA(P.ink,rr(0.15,0.35)):hexA('#9ab07a',rr(0.05,0.14));ctx.lineWidth=1.4;const x=rr(0,W),y=rr(0,H);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-2,2),y-rr(4,9));ctx.stroke();}
-  const band=(pts,w)=>{ctx.save();ctx.strokeStyle=GRAVEL();ctx.lineWidth=w;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.stroke();
-    ctx.strokeStyle=hexA(P.ink,0.35);ctx.lineWidth=w+6;ctx.globalCompositeOperation='destination-over';ctx.stroke();ctx.restore();};
+function drawSquareGround(ctx,W,H){// 2048 x 600 = 34 x 10 units: dappled park lawn, and the gravel paths of the Union Jack
+  const gr=GRASS(),gv=GRAVEL();ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  // dappled lawn tone variation
+  for(let i=0;i<26;i++){const cx=rr(0,W),cy=rr(0,H),rx=rr(90,220),ry=rr(40,100);
+    ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(0,0,0,0,0,rx);
+    const lit=R()<0.45;g.addColorStop(0,hexA(lit?'#5a7248':P.ink,lit?0.16:0.22));g.addColorStop(1,hexA(P.ink,0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();ctx.restore();}
+  for(let i=0;i<3600;i++){ctx.strokeStyle=R()<0.52?hexA(P.ink,rr(0.14,0.32)):hexA('#9ab07a',rr(0.06,0.16));ctx.lineWidth=1.4;const x=rr(0,W),y=rr(0,H);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr(-2.5,2.5),y-rr(4,10));ctx.stroke();}
+  const band=(pts,w)=>{ctx.save();ctx.lineCap='butt';
+    // soft dirt/curb border along the grass edge
+    ctx.strokeStyle=hexA(P.ink,0.45);ctx.lineWidth=w+10;ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.stroke();
+    ctx.strokeStyle=mix(gv,P.ink,0.22);ctx.lineWidth=w+4;ctx.stroke();
+    ctx.strokeStyle=gv;ctx.lineWidth=w;ctx.stroke();
+    // paler worn walking track down the middle of the gravel
+    ctx.strokeStyle=hexA(P.paper,0.08);ctx.lineWidth=w*0.52;ctx.stroke();ctx.restore();};
   const cx=W*0.5,cy=H*0.5;
-  band([[0,0],[W,H]],46);band([[0,H],[W,0]],46);band([[cx,0],[cx,H]],70);band([[0,cy],[W,cy]],70);// the Union Jack: the diagonals, then the cross
-  ctx.save();ctx.globalCompositeOperation='source-atop';for(let i=0;i<1600;i++){ctx.fillStyle=R()<0.5?hexA(P.ink,0.18):hexA(P.paper,0.08);ctx.fillRect(rr(0,W),rr(0,H),rr(2,4),rr(2,4));}ctx.restore();
-  const ring=path(ell(cx,cy,150,90,30,0.01));fill(ctx,ring,GRAVEL());ink(ctx,ring,3,hexA(P.ink,0.4));}
+  band([[0,0],[W,H]],48);band([[0,H],[W,0]],48);band([[cx,0],[cx,H]],72);band([[0,cy],[W,cy]],72);// the Union Jack: the diagonals, then the cross
+  const ring=path(ell(cx,cy,156,94,32,0.01));fill(ctx,ring,mix(gv,P.ink,0.18));ink(ctx,ring,4,hexA(P.ink,0.48));
+  const ringIn=path(ell(cx,cy,144,86,32,0.01));fill(ctx,ringIn,gv);ink(ctx,ringIn,2,hexA(P.paper,0.16));
+  // dense gravel pebble grain across the paths and plaza
+  for(let i=0;i<2400;i++){const x=rr(0,W),y=rr(0,H);
+    const onH=Math.abs(y-cy)<38,onV=Math.abs(x-cx)<38,onD1=Math.abs((y/H)-(x/W))<0.065,onD2=Math.abs((y/H)-(1-x/W))<0.065,onR=((x-cx)/154)**2+((y-cy)/92)**2<1;
+    if(onH||onV||onD1||onD2||onR){ctx.fillStyle=R()<0.55?hexA(P.ink,rr(0.14,0.32)):hexA(P.paper,rr(0.08,0.2));ctx.fillRect(x,y,rr(1.5,3.5),rr(1.5,3));}}}
 function drawSidewalkGround(ctx,W,H){// 1024 x 300: Sydney Street's packed earth, then the flagstones (the top quarter)
-  drawRoad(ctx,W,H);ctx.fillStyle=mix(P.stoneDark,P.ink,0.3);ctx.fillRect(0,0,W,H*0.26);let x=0;while(x<W-30){const w=rr(110,180);const s=box(x+3,3,w-6,H*0.26-6,1.2);fill(ctx,s,mix(mix(P.stone,P.stoneDark,rr(0,0.4)),P.skyBot,0.25));ink(ctx,s,2);x+=w;}}
-function drawElm(ctx,W,H){// 600 x 760: an elm, the street tree of 1910 Saint John
-  const bark=mix('#3a2c22',P.skyBot,0.3),leaf=mix('#2e4a2c',P.skyBot,0.32);
-  const tr=path([[W/2-26,H],[W/2-16,H-230],[W/2-70,H-420],[W/2-40,H-430],[W/2-4,H-300],[W/2+30,H-440],[W/2+60,H-430],[W/2+18,H-230],[W/2+28,H]],{jit:2});fill(ctx,tr,bark);hatch(ctx,tr,{ang:1.45,gap:9,a:0.3});ink(ctx,tr,4);
-  const blobs=[];for(let i=0;i<34;i++){const a=rr(0,TAU),r=rr(0,1)**0.6;blobs.push([W/2+Math.cos(a)*r*230,250+Math.sin(a)*r*170,rr(50,90)]);}
-  blobs.sort((a,b)=>a[1]-b[1]);for(const[x,y,s] of blobs){const b=path(ell(x,y,s,s*0.8,14,0.12));cel(ctx,b,mix(leaf,P.ink,rr(0,0.2)),{s:9,dark:0.4,ha:0.25,ra:0.12});}
-  const all=new Path2D();for(const[x,y,s] of blobs)all.addPath(path(ell(x,y,s,s*0.8,14,0)));ctx.save();ctx.strokeStyle=hexA(P.ink,0.22);ctx.lineWidth=1.6;ctx.stroke(all);ctx.restore();}
+  drawRoad(ctx,W,H);const swH=H*0.26;ctx.fillStyle=mix(P.stoneDark,P.ink,0.45);ctx.fillRect(0,0,W,swH);
+  let x=0;while(x<W-30){const w=rr(110,180),s=box(x+3,3,w-6,swH-9,1.2),tone=mix(mix(P.stone,P.stoneDark,rr(0.06,0.42)),P.skyBot,0.25);
+    fill(ctx,s,tone);ctx.save();ctx.clip(s);ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(x+3,3,w-6,4);
+    for(let i=0;i<18;i++){ctx.fillStyle=hexA(P.ink,rr(0.08,0.18));ctx.fillRect(x+rr(4,w-6),rr(4,swH-10),2,2);}ctx.restore();ink(ctx,s,2);x+=w;}
+  // granite curb lip and gutter shadow
+  ctx.fillStyle=hexA(P.paper,0.2);ctx.fillRect(0,swH-6,W,3);ctx.fillStyle=hexA(P.ink,0.55);ctx.fillRect(0,swH-3,W,5);}
+function drawElm(ctx,W,H){// 600 x 760: a graceful Saint John American Elm with fluted trunk, arching boughs, and layered leafy crown
+  const bark=mix('#3c2d22',P.skyBot,0.3),barkD=mix(bark,P.ink,0.45),leaf=mix('#2b462a',P.skyBot,0.3),leafHi=mix('#48683c',P.skyBot,0.22),leafDeep=mix('#1b2e1e',P.ink,0.35);
+  // back/shadow canopy boughs behind the upper limbs
+  const backBlobs=[];for(let i=0;i<18;i++){const a=rr(-Math.PI*0.95,-Math.PI*0.05),r=rr(0.35,1);backBlobs.push([W/2+Math.cos(a)*r*235,280+Math.sin(a)*r*155,rr(52,82)]);}
+  for(const[x,y,s] of backBlobs){const b=path(ell(x,y,s,s*0.72,14,0.16));fill(ctx,b,leafDeep);}
+  // flared rooted trunk & graceful vase-shaped arching limbs
+  const tr=path([[W/2-42,H],[W/2-26,H-44],[W/2-18,H-230],[W/2-78,H-425],[W/2-120,H-485],[W/2-104,H-495],[W/2-52,H-428],[W/2-8,H-300],[W/2+32,H-440],[W/2+92,H-500],[W/2+108,H-488],[W/2+58,H-418],[W/2+20,H-230],[W/2+28,H-44],[W/2+44,H]],{jit:2});
+  fill(ctx,tr,bark);shade(ctx,tr,W/2+30,0,W/2-30,0,0.45);hatch(ctx,tr,{ang:1.52,gap:7,a:0.35});
+  ctx.save();ctx.clip(tr);for(let k=-2;k<=2;k++)line(ctx,[[W/2+k*9,H-6],[W/2+k*6,H-240]],1.6,barkD,0.55);ctx.restore();
+  ink(ctx,tr,4);
+  // layered vase-shaped leafy canopy clusters (denser on top, arching outward like a real elm)
+  const blobs=[];
+  for(let i=0;i<36;i++){const u=rr(0,1),ang=lerp(-Math.PI*1.06,Math.PI*0.06,u),rad=rr(0.25,1)**0.65;
+    const x=W/2+Math.cos(ang)*rad*245,y=255+Math.sin(ang)*rad*168+(rad>0.7?22:0),s=rr(36,68);blobs.push([x,y,s]);}
+  blobs.sort((a,b)=>a[1]-b[1]);
+  for(const[x,y,s] of blobs){const b=path(ell(x,y,s,s*0.74,14,0.18));
+    const lit=y<230&&x>W/2-40?0.35:0;
+    cel(ctx,b,mix(lit?mix(leaf,leafHi,lit):leaf,P.ink,rr(0,0.22)),{s:8,dark:0.42,ha:0.24,ra:0.15});
+    // small leafy scallop flecks inside each bough
+    ctx.save();ctx.clip(b);for(let k=0;k<6;k++)dot(ctx,x+rr(-s*0.6,s*0.6),y+rr(-s*0.4,s*0.4),rr(3,6),hexA(R()<0.4?leafHi:leafDeep,0.35));ctx.restore();}
+  // delicate outline & drooping elm branch tips along the lower rim
+  const all=new Path2D();for(const[x,y,s] of blobs)all.addPath(path(ell(x,y,s,s*0.74,14,0.06)));
+  ctx.save();ctx.strokeStyle=hexA(P.ink,0.28);ctx.lineWidth=1.8;ctx.stroke(all);ctx.restore();}
 function drawLampPost(ctx,W,H){// 120 x 460: a cast-iron gas lamp on a post
   const iron=mix(P.boot,P.skyBot,0.15),cx=W/2;const post=path([[cx-9,H-20],[cx-6,140],[cx+6,140],[cx+9,H-20]],{smooth:false,jit:0.4});fill(ctx,post,iron);line(ctx,[[cx+3,H-40],[cx+2,150]],2,P.paper,0.12);ink(ctx,post,2.6);
   const base=path([[cx-22,H],[cx-18,H-30],[cx-10,H-46],[cx+10,H-46],[cx+18,H-30],[cx+22,H]],{smooth:false});fill(ctx,base,iron);ink(ctx,base,2.6);
@@ -1288,19 +1503,30 @@ function drawParkBench(ctx,W,H){// 300 x 150
 function drawBandstand(ctx,W,H){// 1000 x 1000: the 1908 bandstand: a stone base with arches, an iron-railed upper deck on slim
   // iron columns, and a copper roof (two years old in 1910, so still copper-coloured, not yet green) with a finial
   const stone=mix('#7a7466',P.skyBot,0.35),iron=mix('#1e2a2a',P.skyBot,0.2),copper=mix('#9a5a34',P.skyBot,0.3),cx=W/2;
-  const base=path([[150,H],[150,700],[850,700],[850,H]],{smooth:false,jit:1});fill(ctx,base,stone);ctx.save();ctx.clip(base);for(let y=712;y<H;y+=36){line(ctx,[[150,y],[850,y]],2,P.ink,0.4);for(let x=150+(y%72?0:40);x<850;x+=80)line(ctx,[[x,y],[x,y+36]],2,P.ink,0.4);}ctx.restore();
-  for(const x of [250,410,590,750]){const a=arch(x,760,110,240);fill(ctx,a,mix(P.ink,P.skyBot,0.3));ink(ctx,a,3);}shade(ctx,base,0,700,0,H,0.3);ink(ctx,base,4);
-  const deck=box(120,672,760,34,1);fill(ctx,deck,mix(stone,P.paper,0.15));ink(ctx,deck,3);
-  // the rail and the columns of the upper deck, the bandsmen's stands behind
+  const base=path([[150,H],[150,700],[850,700],[850,H]],{smooth:false,jit:1});fill(ctx,base,stone);
+  ctx.save();ctx.clip(base);
+  for(let y=706;y<H;y+=34){for(let x=150+(y%68?0:36);x<850;x+=76){ctx.fillStyle=R()<0.5?hexA(P.ink,rr(0.05,0.14)):hexA(P.paper,0.06);ctx.fillRect(x+2,y+2,72,30);}
+    line(ctx,[[150,y],[850,y]],2,P.ink,0.4);for(let x=150+(y%68?0:36);x<850;x+=76)line(ctx,[[x,y],[x,y+34]],2,P.ink,0.4);}
+  mottle(ctx,base,P.ink,0.12,24,34,[150,700,700,300]);ctx.restore();
+  for(const x of [250,410,590,750]){
+    const trim=arch(x,750,126,250);fill(ctx,trim,mix(stone,P.paper,0.12));ink(ctx,trim,2.2);
+    const a=arch(x,762,108,238);fill(ctx,a,mix(P.ink,P.skyBot,0.3));ink(ctx,a,3);}
+  shade(ctx,base,0,700,0,H,0.34);ink(ctx,base,4);
+  const deck=box(120,672,760,34,1);fill(ctx,deck,mix(stone,P.paper,0.16));ctx.fillStyle=hexA(P.paper,0.22);ctx.fillRect(122,674,756,4);ink(ctx,deck,3);
+  // hanging central globe lantern under the roof (its additive glow is placed in buildSquare so the upper deck stays transparent)
+  line(ctx,[[cx,330],[cx,388]],4,iron);const glb=path(ell(cx,404,16,20,14,0.03));fill(ctx,glb,mix(P.glow,P.paper,0.45));ink(ctx,glb,2.2,iron);
+  // the rail and the columns of the upper deck
   for(let x=140;x<=860;x+=20)line(ctx,[[x,600],[x,672]],2.4,iron);line(ctx,[[130,600],[870,600]],7,iron);line(ctx,[[130,640],[870,640]],3,iron);
-  for(const x of [150,330,500,670,850]){line(ctx,[[x,330],[x,672]],10,iron);for(const sx of [-1,1])curl(ctx,x+sx*16,350,sx<0?Math.PI:0,14,3,iron);}
+  for(const x of [150,330,500,670,850]){line(ctx,[[x,330],[x,672]],10,iron);line(ctx,[[x+2,340],[x+2,664]],1.8,P.paper,0.12);for(const sx of [-1,1])curl(ctx,x+sx*16,350,sx<0?Math.PI:0,14,3,iron);}
   const frieze=box(120,300,760,40,1);fill(ctx,frieze,iron);ctx.save();ctx.clip(frieze);for(let x=130;x<880;x+=40)curl(ctx,x,320,0,10,2.4,mix(iron,P.paper,0.25));ctx.restore();ink(ctx,frieze,3);
   // the roof: a bell-shaped copper roof, ribbed, with a finial and a flag pole
-  const roof=path([[90,304],[910,304],[820,250],[700,180],[580,120],[cx,96],[420,120],[300,180],[180,250]],{jit:1});cel(ctx,roof,copper,{s:16,dark:0.4,ha:0.25});
-  ctx.save();ctx.clip(roof);for(const x of [180,300,420,cx,580,700,820])line(ctx,[[cx+(x-cx)*0.08,100],[x,304]],3,P.ink,0.4);ctx.restore();ink(ctx,roof,4);
-  const fin=path([[cx-16,104],[cx,40],[cx+16,104]],{smooth:false});fill(ctx,fin,copper);ink(ctx,fin,2.4);line(ctx,[[cx,40],[cx,4]],4,iron);
-  // the steps up
-  for(let k=0;k<4;k++){const st=box(cx-70+k*0,H-12-k*14,140,14,1);fill(ctx,st,mix(stone,P.paper,0.1));ink(ctx,st,2);}}
+  const roof=path([[90,304],[910,304],[820,250],[700,180],[580,120],[cx,96],[420,120],[300,180],[180,250]],{jit:1});cel(ctx,roof,copper,{s:16,dark:0.42,ha:0.25});
+  ctx.save();ctx.clip(roof);
+  for(const x of [180,300,420,cx,580,700,820]){line(ctx,[[cx+(x-cx)*0.08,100],[x,304]],3.2,P.ink,0.45);line(ctx,[[cx+(x-cx)*0.08+3,102],[x+3,302]],1.4,P.paper,0.16);}
+  mottle(ctx,roof,'#4d7a64',0.12,18,28,[100,100,800,204]);ctx.restore();ink(ctx,roof,4);
+  const fin=path([[cx-16,104],[cx,40],[cx+16,104]],{smooth:false});fill(ctx,fin,mix(copper,P.brass,0.35));ink(ctx,fin,2.4);line(ctx,[[cx,40],[cx,4]],4,iron);dot(ctx,cx,38,7,P.brass);
+  // the steps up with stone cheek walls
+  for(let k=0;k<4;k++){const st=box(cx-70,H-14-k*14,140,14,1);fill(ctx,st,mix(stone,P.paper,0.12-k*0.02));ctx.fillStyle=hexA(P.paper,0.15);ctx.fillRect(cx-68,H-13-k*14,136,2);ink(ctx,st,2);}}
 function drawBoardingHouse(ctx,W,H){// 900 x 1150: a three-storey clapboard house with a bay window, ROOMS in the window
   const wood=mix('#6b6250',P.skyBot,0.4),trim=mix(P.paper,P.skyBot,0.45);
   const body=path([[30,H],[30,180],[W-30,180],[W-30,H]],{smooth:false,jit:1});fill(ctx,body,wood);
@@ -1319,19 +1545,30 @@ function drawBHDoor(ctx,W,H){// 200 x 330: the boarding house door: panels, a li
   const tr=box(24,22,W-48,46,1);const g=ctx.createLinearGradient(0,22,0,68);g.addColorStop(0,mix(P.glow,P.paper,0.3));g.addColorStop(1,P.glowDim);ctx.fillStyle=g;ctx.fill(tr);txt(ctx,'61',cx,58,26,{c:P.woodDark});ink(ctx,tr,2.4);
   const d=box(24,76,W-48,H-88,1);fill(ctx,d,mix('#2a3a4a',P.skyBot,0.2));shade(ctx,d,24,0,W-24,0,0.3);for(const[y,h] of [[96,90],[200,110]])for(const x of [36,cx+6]){const pn=box(x,y,58,h,1);fill(ctx,pn,mix('#2a3a4a',P.ink,0.2));ink(ctx,pn,2);}ink(ctx,d,3);
   dot(ctx,W-44,200,6,P.brass);const kn=path(ell(cx,160,10,12,10,0.04));ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=4;ctx.stroke(kn);ctx.restore();}
-function drawGraves(v){return(ctx,W,H)=>{// 480 x 260: a few old slate and sandstone stones, leaning, with lichen
+function drawGraves(v){return(ctx,W,H)=>{// 480 x 260: Loyalist-era slate and sandstone headstones, leaning, with carved tops and lichen
   const slate=mix('#4a4e58',P.skyBot,0.35),sand=mix('#7a6e5a',P.skyBot,0.35);
   const count=3+v%2,spacing=W/count,grass=GRASS();R=mulberry(77+v*13);
   for(let i=0;i<count;i++){
-    const cx=(i+0.5)*spacing+rr(-4,4),w=rr(66,Math.min(104,spacing-44)),h=rr(120,200);
-    const foot=H-rr(8,16),c=R()<0.5?slate:sand,lean=rr(-0.08,0.08);
+    const cx=(i+0.5)*spacing+rr(-4,4),w=rr(66,Math.min(104,spacing-44)),h=rr(122,202);
+    const foot=H-rr(8,16),c=R()<0.5?slate:sand,lean=rr(-0.08,0.08),kind=(i+v)%3;
     ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);
-    const st=path([[-w/2,0],[-w/2,-h+w*0.3],[-w*0.3,-h+6],[0,-h],[w*0.3,-h+6],[w/2,-h+w*0.3],[w/2,0]],{jit:1});cel(ctx,st,c,{s:7,ha:0.25,ra:0.25});mottle(ctx,st,'#8a9a6a',0.25,6,10,[-w/2,-h,w,h]);
-    for(let k=0;k<4;k++)line(ctx,[[-w*0.3,-h+40+k*16],[w*0.3,-h+40+k*16]],2,P.ink,0.35);ink(ctx,st,3);ctx.restore();
+    let st;
+    if(kind===0)// classic 18th-c. winged-shoulder Loyalist slate
+      st=path([[-w/2,0],[-w/2,-h+w*0.36],[-w*0.34,-h+w*0.26],[-w*0.24,-h+6],[0,-h],[w*0.24,-h+6],[w*0.34,-h+w*0.26],[w/2,-h+w*0.36],[w/2,0]],{jit:1});
+    else if(kind===1)// gothic pointed sandstone
+      st=path([[-w/2,0],[-w/2,-h+w*0.42],[0,-h-6],[w/2,-h+w*0.42],[w/2,0]],{smooth:false,jit:1});
+    else// broad rounded tablet
+      st=path([[-w/2,0],[-w/2,-h+w*0.3],[-w*0.3,-h+6],[0,-h],[w*0.3,-h+6],[w/2,-h+w*0.3],[w/2,0]],{jit:1});
+    cel(ctx,st,c,{s:7,ha:0.25,ra:0.22});mottle(ctx,st,'#8a9a6a',0.28,9,10,[-w/2,-h,w,h]);
+    // carved urn/medallion emblem and weathered inscription lines
+    if(h>148){const med=path(ell(0,-h+30,w*0.18,10,12,0.04));ctx.save();ctx.strokeStyle=hexA(P.ink,0.38);ctx.lineWidth=1.6;ctx.stroke(med);ctx.restore();}
+    for(let k=0;k<4;k++)line(ctx,[[-w*0.3,-h+50+k*15],[w*0.3,-h+50+k*15]],1.8,P.ink,0.36);
+    if(R()<0.35)crack(ctx,rr(-w*0.2,w*0.2),-h*0.4,rr(26,48),Math.PI/2+rr(-0.4,0.4),1.2);
+    ink(ctx,st,3);ctx.restore();
     // A torn fringe at each foot lets the actual grass show through between stones.
     const turf=[[cx-w/2-6,H]];
     for(let x=cx-w/2-4;x<=cx+w/2+4;x+=6){
-      turf.push([x-2,foot-rr(3,14)],[x+3,foot-2]);
+      turf.push([x-2,foot-rr(3,15)],[x+3,foot-2]);
     }
     turf.push([cx+w/2+6,H]);fill(ctx,path(turf,{smooth:false}),grass);
   }}}
@@ -2690,12 +2927,14 @@ function buildCarleton(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
   const cut=plane(TX.cut,w+0.4,0.7,{});cut.position.set(cx,-0.35,5);scene.add(cut);
   // the neighbours, the Institute (the Nickel), and the Stone Church set back behind its railing
   put(TX.nbr[0],80,0,1000,INST_X-1050/80,0,-5.0);put(TX.nbr[1],80,0,900,637.2,0,-5.6);
+  put(TX.elm2||TX.elm,72,300,760,618.4,0,-8.2);// an elm rising behind the alley between the Institute and the church
   put(TX.institute,80,0,1100,INST_X,0,-4.99,EXHIBITS.find(e=>e.id==='institute'));put(TX.nickelDoor,80,150,430,INST_DOOR,0,-4.96,thing('to-nickel'));
   const card=id=>EXHIBITS.find(e=>e.id===id);put(TX.church,80,0,1840,CHURCH_X,0,-5.9,card('stonechurch'));
   const rail=plane(TX.railing,17.6,1.0,{alpha:true});rail.position.set(627.6,0.5,-5.2);scene.add(rail);
   // gas lamps at the curb, and the Nickel's bulbs, glowing
   const glow=(x,y,z,s,o)=>{const g=S(TX.glow,256/s,128,128,{add:true,fog:false,opacity:o});g.position.set(x,y,z);scene.add(g);W.gas.push(g);return g;};
   for(const x of [606.2,630.4]){put(TX.lampPost,105,60,460,x,0,-2.4);solid(x,-2.4,0.18,0.18);glow(x,(460-100)/105,-2.36,2.2,0.7);
+    const sh=plane(TX.blob,1.1,0.5,{alpha:true,order:-6});sh.rotation.x=-Math.PI/2;sh.position.set(x,0.01,-2.4);scene.add(sh);
     const pool=plane(TX.glow,4,2.4,{add:true,opacity:0.18,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(x,0.012,-1.9);scene.add(pool);}
   for(const dx of [-2.6,0,2.6])glow(INST_DOOR+dx,(1100-285)/80,-4.9,1.6,0.5);
   const ent=plane(TX.glow,5,3,{add:true,opacity:0.22,order:-5});ent.rotation.x=-Math.PI/2;ent.position.set(INST_DOOR,0.012,-3.6);scene.add(ent);
@@ -2796,15 +3035,7 @@ function drawGlobe(ctx,W,H){const cx=W/2,cy=118,r=72;
 // the lecture hall's end wall, 2000 px across, drawn into two 1000-px halves with the same seed: the door to the
 // galleries, two tall windows, and the lantern screen hanging from its roller in the middle
 function drawHallWall(half){return(ctx,W,H)=>{ctx.save();ctx.translate(-1000*half,0);const W2=2000;
-  const wp=P.wallpapers[5];ctx.fillStyle=wp;ctx.fillRect(0,0,W2,H);
-  ctx.save();const motif=mix(wp,P.paper,0.2);for(let y=64,r=0;y<520;y+=66,r++)for(let x=(r%2)*44;x<W2+44;x+=88){ctx.globalAlpha=0.55;const f=path([[x,y-16],[x+9,y-4],[x+5,y+10],[x,y+16],[x-5,y+10],[x-9,y-4]]);fill(ctx,f,motif);dot(ctx,x-14,y+12,3,motif);dot(ctx,x+14,y+12,3,motif);}ctx.restore();
-  for(let i=0;i<16;i++){const x=rr(0,W2),len=rr(60,260);const g=ctx.createLinearGradient(0,40,0,40+len);g.addColorStop(0,hexA(P.ink,rr(0.15,0.3)));g.addColorStop(1,hexA(P.ink,0));ctx.fillStyle=g;ctx.fillRect(x,40,rr(8,30),len);}
-  const gb=ctx.createLinearGradient(0,0,0,H);gb.addColorStop(0,hexA(P.ink,0.45));gb.addColorStop(0.3,hexA(P.ink,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W2,H);
-  ctx.fillStyle=P.woodDark;ctx.fillRect(0,0,W2,40);for(let x=8;x<W2;x+=24){ctx.fillStyle=hexA(P.paper,0.12);ctx.fillRect(x,28,12,8);}line(ctx,[[0,40],[W2,40]],3);
-  line(ctx,[[0,118],[W2,118]],7,P.woodLight);line(ctx,[[0,122],[W2,122]],2);
-  ctx.fillStyle=P.woodLight;ctx.fillRect(0,516,W2,14);line(ctx,[[0,516],[W2,516]],2.5);line(ctx,[[0,530],[W2,530]],2.5);
-  ctx.fillStyle=P.wood;ctx.fillRect(0,530,W2,120);for(let x=10;x<W2-60;x+=124)panel(ctx,x,542,112,84,P.wood);
-  ctx.fillStyle=P.woodDark;ctx.fillRect(0,632,W2,18);line(ctx,[[0,632],[W2,632]],2.5);
+  drawWallSurface(ctx,W2,H,P.wallpapers[5]);drawWainscot(ctx,W2);
   drawSash(ctx,560,210,150,250);drawSash(ctx,1440,210,150,250);
   drawDoor(ctx,{x:(HALL_DOOR-760)*100,label:'GALLERIES',sub:'Birds & Mammals'});
   // the screen: a white sheet on a roller, a batten at the foot, a cord to pull it up
@@ -2906,12 +3137,14 @@ function buildSquare(a){
   const g4=plane(TX.grassG,87,20,{order:-11});g4.rotation.x=-Math.PI/2;g4.position.set(336,-0.01,-15);scene.add(g4);
   const cut=plane(TX.cut,72.4,0.7,{});cut.position.set(336,-0.35,5);scene.add(cut);
   // the square: elms behind, the bandstand in the middle, gas lamps along the cross path, benches
-  for(const[x,z,t] of [[301.5,-8,TX.elm],[309,-9.5,TX.elm2],[326,-9,TX.elm],[333.5,-7.5,TX.elm2],[356,-8.5,TX.elm2],[368,-10.5,TX.elm]])put(t,70,300,760,x,0,z);
-  put(TX.bandstand,80,500,1000,317,0,-3.7,thing('bandstand'));solid(317,-3.7,4.4,1.3);
+  const dropSh=(x,z,bw,bd)=>{const sh=plane(TX.blob,bw,bd,{alpha:true,order:-6});sh.rotation.x=-Math.PI/2;sh.position.set(x,0.01,z);scene.add(sh);};
+  for(const[x,z,t] of [[301.5,-8,TX.elm],[309,-9.5,TX.elm2],[326,-9,TX.elm],[333.5,-7.5,TX.elm2],[356,-8.5,TX.elm2],[368,-10.5,TX.elm]]){put(t,70,300,760,x,0,z);dropSh(x,z,4.8,1.8);}
+  put(TX.bandstand,80,500,1000,317,0,-3.7,thing('bandstand'));solid(317,-3.7,4.4,1.3);dropSh(317,-3.7,10.2,3.4);
   const glow=(x,y,z,s,o)=>{const g=S(TX.glow,256/s,128,128,{add:true,fog:false,opacity:o});g.position.set(x,y,z);scene.add(g);W.gas.push(g);return g;};
-  for(const x of [304.5,312.5,322.5,330.5]){put(TX.lampPost,105,60,460,x,0,-1.4);solid(x,-1.4,0.18,0.18);glow(x,(460-100)/105,-1.36,2.2,0.7);
+  glow(317,(1000-404)/80,-3.65,3.4,0.45);
+  for(const x of [304.5,312.5,322.5,330.5]){put(TX.lampPost,105,60,460,x,0,-1.4);solid(x,-1.4,0.18,0.18);glow(x,(460-100)/105,-1.36,2.2,0.7);dropSh(x,-1.4,1.1,0.5);
     const pool=plane(TX.glow,4,2.4,{add:true,opacity:0.18,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(x,0.012,-0.9);scene.add(pool);}
-  for(const[x,z] of [[307.6,-2.6],[326.6,-2.6]]){put(TX.parkBench,110,150,150,x,0,z);solid(x,z,1.3,0.3);}
+  for(const[x,z] of [[307.6,-2.6],[326.6,-2.6]]){put(TX.parkBench,110,150,150,x,0,z);solid(x,z,1.3,0.3);dropSh(x,z,2.8,0.8);}
   // Sydney Street: Mrs. Hanlon's boarding house (its door is its own cut-out), a lamp at the corner
   put(TX.boarding,80,0,1150,337,0,-5.0);put(TX.bhDoor,80,100,330,BH_DOOR,0.5,-4.96,thing('to-lodgings'));
   put(TX.lampPost,105,60,460,349.2,0,-2.4);solid(349.2,-2.4,0.18,0.18);glow(349.2,(460-100)/105,-2.36,2.2,0.7);
