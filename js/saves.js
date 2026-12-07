@@ -4,7 +4,7 @@ window.ArchivistSaves = (() => {
   const format = 'archivist-save';
   const legacyKey = 'archivist:save-v1';
   const slotKey = slot => `archivist:slot-${slot}`;
-  const newGame = () => ({ v: 1, stage: 'arrive', have: [], carrying: [], desk: {}, clips: [], flags: {}, curios: [] });
+  const newGame = () => ({ v: 1, stage: 'arrive', have: [], carrying: [], desk: {}, clips: [], flags: {} });
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
   // stages that no longer exist, and where such a save picks up now
@@ -64,8 +64,7 @@ window.ArchivistSaves = (() => {
     const clips = Array.isArray(game.clips) ? [...new Set(game.clips.filter(c => typeof c === 'string' && /^[\w-]+$/.test(c)))] : [];
     const flags = {};
     if (record(game.flags)) for (const [k, v] of Object.entries(game.flags)) if (/^[\w-]+$/.test(k) && typeof v === 'boolean') flags[k] = v;
-    const curios = Array.isArray(game.curios) ? [...new Set(game.curios.filter(c => typeof c === 'string' && /^[\w-]+$/.test(c)))] : [];
-    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper, items, clips, flags, curios };
+    return { ...newGame(), stage, have: stage === game.stage ? have : [], carrying, desk, opening, readPaper, items, clips, flags };
   }
 
   // 2026-12-04 (docs/PATRONS.md): Champlain's cider stamp moved out of case 1 into Tom's visit (p1). In a save made

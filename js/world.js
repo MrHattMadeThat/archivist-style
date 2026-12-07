@@ -1073,34 +1073,6 @@ function drawAccessionsCase(keys){return(ctx,W,H)=>{
   // the apron, with its brass plate
   const ap=box(12,110,W-24,22,0.8);fill(ctx,ap,P.wood);shade(ctx,ap,0,110,0,132,0.35);ink(ctx,ap,2.4);
   const pl=box(W/2-58,114,116,14,0.5);fill(ctx,pl,P.brass);ink(ctx,pl,1.4);txt(ctx,'RECENT ACCESSIONS',W/2,125,10,{font:FT,maxW:104});};}
-/* The Archivist's Curio Shelf on your office back wall: wooden cubbies that fill with tiny coloured curios as you find them */
-function drawCurioShelf(found){return(ctx,W,H)=>{
-  const fr=box(8,8,W-16,H-16,1.2);fill(ctx,fr,P.woodDark);ink(ctx,fr,3);
-  const back=box(16,16,W-32,H-38,0.8);fill(ctx,back,'#221912');ink(ctx,back,1.6);
-  // two shelves dividing 7 cubby slots
-  for(const y of [82,146]){const sh=box(14,y,W-28,8,0.5);fill(ctx,sh,P.woodLight);ink(ctx,sh,1.6);}
-  const slots=[
-    ['comet-tin',46,66,'#a8432f'],['foghorn-reed',104,66,'#d1a14b'],['fern-fossil',162,66,'#68707a'],['clay-pipe',220,66,'#e8dfc9'],
-    ['scallop-shell',72,130,'#d7b892'],['nickel-stub',136,130,'#e8c46a'],['tull-tag',200,130,'#c9963a'],
-  ];
-  for(const[id,x,y,col] of slots){
-    if(found.includes(id)){
-      const ob=box(x-16,y-22,32,26,0.7);fill(ctx,ob,col);ink(ctx,ob,2);
-      dot(ctx,x-6,y-14,2.4,'#fff4cc');
-    } else {
-      ctx.save();ctx.strokeStyle='rgba(226,218,198,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
-      ctx.strokeRect(x-13,y-19,26,22);ctx.restore();
-    }
-  }
-  const pl=box(W/2-48,H-24,96,16,0.5);fill(ctx,pl,P.brass);ink(ctx,pl,1.4);txt(ctx,'CURIOS',W/2,H-12,11,{font:FT,maxW:86});
-};}
-function drawCurioToken(col){return(ctx,W,H)=>{
-  // subtle brass-glinted paper parcel/specimen sitting in the room
-  const sh=path(ell(W/2,H-14,24,8,12,0.05));fill(ctx,sh,'rgba(0,0,0,.35)');
-  const b=box(18,22,W-36,H-38,1);cel(ctx,b,col,{s:5,hatch:false,ra:0.55});ink(ctx,b,2.8);
-  const tag=box(26,30,W-52,18,0.5);fill(ctx,tag,P.paper);ink(ctx,tag,1.5);
-  dot(ctx,W/2,20,5,P.amber);dot(ctx,W/2,20,2,'#fff8dc');
-};}
 function drawLetterRack(ctx,W,H){const c=box(6,6,W-12,H-12,1.5);fill(ctx,c,P.woodDark);ink(ctx,c,3);
   for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=18+k*48,y=18+r*56;const h=box(x,y,42,50,0.6);fill(ctx,h,mix(P.woodDark,P.ink,0.4));ink(ctx,h,1.4);if(R()<0.65){const l=box(x+4,y+18,34,30,0.5);fill(ctx,l,mix(P.paper,P.glowDim,rr(0,0.4)));ink(ctx,l,1.1);}}
   txt(ctx,'LETTERS',W/2,H-2,14,{font:FT,c:P.paper,maxW:W-30});}
@@ -1177,7 +1149,7 @@ function drawCellarWall(room){return(ctx,W,H)=>{// 10 x 6.5 units
    the roof; two arched openings on the ground floor; telegraph poles with crossarms; a lower, darker building on the
    left and an open lot on the right. The photo is small and sepia, so the colours, the sign board, the lamp by the
    door and the neighbours' details are guesses. The facade is drawn at 80 px a unit; px / 80 = world units. */
-const BRICK='#6b3b2d',TRIM='#a59a84',BAYS=[120,320,550,780,980];
+const BRICK='#6b3b2d',TRIM='#a59a84',BAYS=[168,358,550,742,932];
 function bricks(ctx,p,base,[x0,y0,w,h]){fill(ctx,p,base);ctx.save();ctx.clip(p);
   for(let i=0;i<w*h/520;i++){ctx.fillStyle=R()<0.48?hexA(P.ink,rr(0.08,0.22)):R()<0.7?hexA(mix(base,P.leaf,0.35),0.18):hexA(P.paper,0.06);ctx.fillRect(x0+rr(0,w),y0+rr(0,h),rr(16,32),11);}
   ctx.fillStyle=hexA(P.ink,0.26);let row=0;for(let y=y0;y<y0+h;y+=13,row++){ctx.fillRect(x0,y,w,1.6);for(let x=x0+(row%2?17:0);x<x0+w;x+=34)ctx.fillRect(x,y,1.6,13);}
@@ -1213,21 +1185,22 @@ function drawFacade72(ctx,W,H){// 1100 x 1300; the ground is the bottom edge
   for(let x=46;x<1060;x+=56){const b=box(x,330,16,24,1);fill(ctx,b,mix(trim,P.ink,0.2));ink(ctx,b,1.8);}
   // brick walls, darker toward the top; warm near the door lamp
   const wall=box(50,340,1000,900,1);bricks(ctx,wall,brick,[50,340,1000,900]);shade(ctx,wall,0,900,0,340,0.42);
-  ctx.save();ctx.clip(wall);const lg=ctx.createRadialGradient(410,990,10,410,990,460);lg.addColorStop(0,hexA(P.glow,0.3));lg.addColorStop(1,hexA(P.glow,0));ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);ctx.restore();ink(ctx,wall,4);
-  // upper floors: five bays, the middle one a pair. One office upstairs is still lit.
-  for(const[top,h,lit] of [[370,160,-1],[610,180,4]])for(let i=0;i<5;i++){if(i===2){for(const dx of [-38,38])stWin(ctx,BAYS[i]+dx,top,62,h);}else stWin(ctx,BAYS[i],top,96,h,{lit:i===lit,blind:0.45});}
+  ctx.save();ctx.clip(wall);const lg=ctx.createRadialGradient(422,986,10,422,986,460);lg.addColorStop(0,hexA(P.glow,0.3));lg.addColorStop(1,hexA(P.glow,0));ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);ctx.restore();ink(ctx,wall,4);
+  // upper floors: five bays, the middle one a pair, set cleanly inside the brick corners. One office upstairs is still lit.
+  for(const[top,h,lit] of [[370,160,-1],[610,180,4]])for(let i=0;i<5;i++){if(i===2){for(const dx of [-36,36])stWin(ctx,BAYS[i]+dx,top,56,h);}else stWin(ctx,BAYS[i],top,90,h,{lit:i===lit,blind:0.45});}
   // the sign board (a guess: the photo is too small to read one) and the belt course
   const sb=box(250,812,600,46,1);fill(ctx,sb,P.woodDark);ctx.save();ctx.strokeStyle=P.brass;ctx.lineWidth=2;ctx.strokeRect(260,820,580,30);ctx.restore();
   txt(ctx,'NATURAL HISTORY SOCIETY · MUSEUM',550,845,26,{c:P.brass,maxW:540});ink(ctx,sb,3);
   const belt=box(44,862,1012,18,1);fill(ctx,belt,trim);ink(ctx,belt,2.5);
-  // ground floor: a wide arched doorway (bay 1, closed), lit arched windows (the museum is open), and the opening
+  // stone plinth base drawn first so arched doorways sit flush to the ground
+  const base=box(46,1240,1008,60,1);fill(ctx,base,mix(P.stone,P.skyBot,0.3));let x=46;while(x<1054){line(ctx,[[x,1240],[x,1300]],2,P.ink,0.6);x+=rr(90,140);}ink(ctx,base,3);
+  // ground floor: a wide arched doorway (bay 0, closed, set inside the left brick pier), lit arched windows, and the opening
   // for the front door, which is its own cut-out (drawFrontDoor) so it can be clicked
-  const ca=arch(120,930,190,370);fill(ctx,ca,trim);ink(ctx,ca,3);const cd=arch(120,946,158,354);fill(ctx,cd,mix(P.woodDark,P.skyBot,0.25));
-  ctx.save();ctx.clip(cd);for(let x=44;x<200;x+=22)line(ctx,[[x,940],[x,1300]],2,P.ink,0.5);ctx.restore();line(ctx,[[120,1020],[120,1300]],3,P.ink,0.8);ink(ctx,cd,3);
-  for(const i of [1,3,4])stWin(ctx,BAYS[i],940,100,250,{lit:true,arch:true,blind:0.22});
-  fill(ctx,arch(550,880,230,420),P.ink);
-  lantern(ctx,408,920);
-  const base=box(40,1240,1020,60,1);fill(ctx,base,mix(P.stone,P.skyBot,0.3));let x=40;while(x<1060){line(ctx,[[x,1240],[x,1300]],2,P.ink,0.6);x+=rr(90,140);}ink(ctx,base,3);
+  const ca=arch(BAYS[0],934,152,366);fill(ctx,ca,trim);ink(ctx,ca,3);const cd=arch(BAYS[0],950,124,350);fill(ctx,cd,mix(P.woodDark,P.skyBot,0.25));
+  ctx.save();ctx.clip(cd);for(let px=BAYS[0]-62;px<BAYS[0]+64;px+=20)line(ctx,[[px,946],[px,1300]],2,P.ink,0.5);ctx.restore();line(ctx,[[BAYS[0],1014],[BAYS[0],1300]],3,P.ink,0.8);ink(ctx,cd,3);
+  for(const i of [1,3,4])stWin(ctx,BAYS[i],940,92,250,{lit:true,arch:true,blind:0.22});
+  fill(ctx,arch(550,880,224,420),P.ink);
+  lantern(ctx,422,916);
   line(ctx,[[1036,344],[1036,1292]],7,mix(P.stoneDark,P.ink,0.3));}
 // the front door: stone surround, a lit fanlight with the number, two panelled doors, two granite steps. 260 x 420.
 function drawFrontDoor(ctx,W,H){const cx=W/2,trim=mix(TRIM,P.skyBot,0.25);
@@ -1248,16 +1221,31 @@ function drawNeighbour(v){return(ctx,W,H)=>{
     for(const[top,lit] of [[170,-1],[440,1]])for(let i=0;i<4;i++)stWin(ctx,150+i*250,top,88,170,{lit:i===lit,blind:0.6});
     const sf=box(80,700,W-160,250,1);fill(ctx,sf,P.woodDark);ink(ctx,sf,3);const fasc=box(70,672,W-140,36,1);fill(ctx,fasc,mix(P.woodDark,P.skyBot,0.2));ink(ctx,fasc,2.5);
     for(const x of [110,620]){const gl=box(x,730,320,170,1);fill(ctx,gl,mix(P.glass,P.skyBot,0.3));ctx.save();ctx.clip(gl);ctx.strokeStyle=hexA(P.paper,0.15);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+200,730);ctx.lineTo(x+60,900);ctx.stroke();ctx.restore();ink(ctx,gl,2.5);}
-    const dr=box(468,730,114,H-730,1);fill(ctx,dr,mix(P.wood,P.ink,0.3));ink(ctx,dr,3);
+    const dr=box(468,730,114,H-730,1);fill(ctx,dr,mix(P.wood,P.ink,0.3));shade(ctx,dr,468,0,582,0,0.3);
+    const dgl=box(484,752,82,92,1);fill(ctx,dgl,mix(P.glass,P.skyBot,0.35));ink(ctx,dgl,2);panel(ctx,484,858,82,82,mix(P.wood,P.ink,0.3));dot(ctx,564,852,4.5,P.brass);ink(ctx,dr,3);
     const st=box(30,H-50,W-60,50,1);fill(ctx,st,mix(P.stone,P.skyBot,0.4));ink(ctx,st,2.5);return;}
   const wood=mix(v===1?'#5d6a62':'#6d5b48',P.skyBot,0.4),trim=mix(P.paper,P.skyBot,0.45);
   const body=path([[40,H],[40,300],[W/2,60],[W-40,300],[W-40,H]],{smooth:false,jit:1});fill(ctx,body,wood);
   ctx.save();ctx.clip(body);for(let y=70;y<H;y+=18){line(ctx,[[0,y],[W,y+2]],2,P.ink,0.35);line(ctx,[[0,y+2],[W,y+4]],1.5,P.paper,0.06);}ctx.restore();
-  shade(ctx,body,0,H,0,60,0.4);ink(ctx,body,4);const eave=path([[20,316],[W/2,44],[W-20,316]],{closed:false,smooth:false});line(ctx,[[20,316],[W/2,44],[W-20,316]],12,mix(P.ink,wood,0.3));
+  shade(ctx,body,0,H,0,60,0.4);ink(ctx,body,4);
+  // crisp straight gable eaves (two straight slopes meeting at the peak, no curve)
+  const eave=path([[20,316],[W/2,44],[W-20,316]],{closed:false,smooth:false});
+  ctx.save();ctx.strokeStyle=mix(P.ink,wood,0.3);ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='miter';ctx.stroke(eave);
+  ctx.strokeStyle=hexA(trim,0.45);ctx.lineWidth=3;ctx.stroke(eave);ctx.restore();
   stWin(ctx,W/2,170,80,110,{plain:true,lit:v===2});
-  for(const[top,lit] of [[380,v===1?0:-1],[640,-1]])for(let i=0;i<3;i++)stWin(ctx,200+i*(W-400)/2,top,90,170,{plain:true,lit:i===lit,blind:0.5});
-  for(let i=0;i<3;i++)for(const top of [380,640]){const cx=200+i*(W-400)/2;for(const s of [-1,1]){const sh=box(cx+s*72-17,top-6,34,182,1);fill(ctx,sh,mix(trim,P.ink,0.35));ink(ctx,sh,2);}}
-  const dr=box(W/2-60,H-230,120,230,1);fill(ctx,dr,mix(P.wood,P.ink,0.25));ink(ctx,dr,3);const hood=box(W/2-80,H-250,160,22,1);fill(ctx,hood,trim);ink(ctx,hood,2.5);
+  for(const[top,lit] of [[380,v===1?0:-1],[640,-1]])for(let i=0;i<3;i++){
+    if(top===640&&(v===2||i===1))continue;// ground-floor middle bay is the front door (v1) or covered by shopfront (v2)
+    const cx=200+i*(W-400)/2;stWin(ctx,cx,top,90,170,{plain:true,lit:i===lit,blind:0.5});
+    for(const s of [-1,1]){const sh=box(cx+s*72-17,top-6,34,182,1);fill(ctx,sh,mix(trim,P.ink,0.35));ink(ctx,sh,2);}}
+  if(v===1){
+    const df=box(W/2-70,H-248,140,248,1);fill(ctx,df,trim);ink(ctx,df,2.5);
+    const tr=box(W/2-54,H-236,108,34,1);fill(ctx,tr,mix(P.glass,P.skyBot,0.35));ink(ctx,tr,2);
+    const dr=box(W/2-54,H-196,108,196,1);fill(ctx,dr,mix(P.wood,P.ink,0.22));shade(ctx,dr,W/2-54,0,W/2+54,0,0.32);
+    panel(ctx,W/2-40,H-182,80,74,mix(P.wood,P.ink,0.22));panel(ctx,W/2-40,H-96,80,78,mix(P.wood,P.ink,0.22));
+    dot(ctx,W/2+38,H-102,4.5,P.brass);ink(ctx,dr,3);
+    const hood=box(W/2-84,H-268,168,22,1);fill(ctx,hood,trim);shade(ctx,hood,0,H-268,0,H-246,0.3);ink(ctx,hood,2.5);
+    const step=box(W/2-74,H-18,148,18,1);fill(ctx,step,mix(P.stone,P.skyBot,0.25));ink(ctx,step,2);
+  }
   for(const x of [56,W-56])line(ctx,[[x,300],[x,H]],8,trim);
   if(v===2){
     // A shop fitted into the ground floor, with a recessed entry beside the display.
@@ -1984,8 +1972,8 @@ const DOORS={
   'to-union':{approach:'right',from:'square',at:[370.8,-1.4],labelY:4.6,name:'Union Street',verb:'Walk along Union Street to the museum',to:['street',172.6,-2.0],face:'front'},
   'to-lodgings':{from:'square',at:[BH_DOOR,-4.0],labelY:4.4,name:'Mrs. Hanlon’s boarding house',verb:'Go in: Mrs. Hanlon’s boarding house',to:['lodgings',405,3.2],face:'back'},
   'to-sydney':{from:'lodgings',at:[405,4.1],labelY:1.4,name:'the front door',verb:'Go out to Sydney Street',to:['square',BH_DOOR,-3.3],face:'front'},
-  'to-carleton-st':{approach:'crossing',from:'square',at:[333.8,-1.4],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',637.4,-1.8],face:'front'},
-  'to-king':{approach:'right',from:'carleton',at:[638.8,-1.4],labelY:4.6,name:'King Square',verb:'Walk back to King Square',to:['square',333.8,-1.0],face:'front'},
+  'to-carleton-st':{approach:'right',from:'street',at:[226.8,-1.8],labelY:4.6,name:'Carleton Street',verb:'Walk to Carleton Street: the Nickel',to:['carleton',603.4,-1.8],face:'front'},
+  'to-union-c':{approach:'left',from:'carleton',at:[602.2,-1.8],labelY:4.6,name:'Union Street',verb:'Walk back to Union Street',to:['street',225.6,-1.8],face:'front'},
   'to-nickel':{from:'carleton',at:[INST_DOOR,-4.0],labelY:5.4,name:'the Nickel',verb:'Go in: the Nickel',to:['nickel',665,3.2],face:'back'},
   'to-carleton':{from:'nickel',at:[665,4.1],labelY:1.4,name:'the street doors',verb:'Go out to Carleton Street',to:['carleton',INST_DOOR,-3.3],face:'front'},
   'to-library':{from:'museum',at:[GES_DOOR,-4.0],name:'the LIBRARY door',verb:'Go through: the Society Library',to:['library',LIB_DOOR,-3.5]},
@@ -1999,14 +1987,6 @@ const THINGS=[
   {id:'mydesk',kind:'desk',area:'office',at:[84,-1.3],labelY:2.6,verb:'Sit at your desk'},
   {id:'hdiary',kind:'look',area:'office',at:[64.3,-1.6],labelY:2.3,verb:'Pick up Mr. Harrow’s diary'},
   {id:'rowechart',kind:'look',area:'office',at:[82.4,-1.9],labelY:3.6,verb:'Look at Captain Rowe’s chart',off:true},
-  {id:'curioshelf',kind:'curioshelf',area:'office',at:[86.2,-2.2],labelY:3.6,verb:'Look at your Curio Shelf'},
-  {id:'curio:comet-tin',kind:'curio',curio:'comet-tin',area:'square',at:[314.8,-2.1],labelY:1.4,verb:'Pick up: shiny red tin'},
-  {id:'curio:foghorn-reed',kind:'curio',curio:'foghorn-reed',area:'street',at:[189.2,-1.3],labelY:1.4,verb:'Pick up: brass foghorn reed'},
-  {id:'curio:fern-fossil',kind:'curio',curio:'fern-fossil',area:'museum',at:[5.2,-3.1],labelY:1.4,verb:'Pick up: fossil shale fragment'},
-  {id:'curio:clay-pipe',kind:'curio',curio:'clay-pipe',area:'square',at:[355.5,-1.5],labelY:1.4,verb:'Pick up: white clay pipe bowl'},
-  {id:'curio:scallop-shell',kind:'curio',curio:'scallop-shell',area:'hall',at:[776.2,-1.1],labelY:1.4,verb:'Pick up: giant scallop shell'},
-  {id:'curio:nickel-stub',kind:'curio',curio:'nickel-stub',area:'nickel',at:[663.6,-1.9],labelY:1.4,verb:'Pick up: 1907 Nickel ticket stub'},
-  {id:'curio:tull-tag',kind:'curio',curio:'tull-tag',area:'basement',at:[136.4,-3.1],labelY:1.4,verb:'Pick up: bent brass tag'},
   {id:'accessions',kind:'look',area:'museum',at:[-8.35,-3.05],labelY:2.25,verb:'Look at the Recent Accessions'},
   {id:'books',kind:'books',area:'library',at:[723.4,-3.2],labelY:3.5,verb:'Look at Miss Lyle’s picture books'},
   {id:'shelf-a-f',kind:'shelf',area:'basement',at:[102.4,-2.9],labelY:4.4,verb:'Look at shelf A – F',shelf:'a-f'},
@@ -2115,7 +2095,7 @@ function build(){
   TX.caribou=T(520,460,drawCaribou,{border:7});TX.moose=T(240,220,drawMoose);TX.mothTable=T(180,250,drawMothTable,{border:5});
   TX.bench=T(300,120,drawBench,{border:5});TX.stand=T(90,180,drawStand,{border:4});TX.rug=T(640,400,drawRug,{border:0});TX.clock=T(120,300,drawClock,{border:5});TX.pend=T(40,110,drawPendulum,{border:3});
   TX.harBody=T(240,480,drawHarBody);TX.harHead=T(200,220,(ctx,w,h)=>drawHarHead(ctx,w,h,true),{cut:{b:192}});TX.harEyes=T(80,24,drawHarEyes,{border:0});TX.harArm=T(96,220,drawHarArm,{border:4});
-  TX.bigDesk=T(440,300,drawBigDesk);TX.roweChart=T(300,220,drawHarbourChart,{border:4});TX.curioShelf=T(266,184,drawCurioShelf([]),{border:4});TX.accCase=T(240,210,drawAccessionsCase([]),{border:5});TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
+  TX.bigDesk=T(440,300,drawBigDesk);TX.roweChart=T(300,220,drawHarbourChart,{border:4});TX.accCase=T(240,210,drawAccessionsCase([]),{border:5});TX.diary=T(92,52,drawDiary,{border:4});TX.myDesk=T(420,320,drawMyDesk);TX.bookcase=T(260,520,drawBookcase);TX.filing=T(180,300,drawFiling);TX.letters=T(220,200,drawLetterRack);TX.sortTable=T(360,200,drawSortTable,{border:5});
   // the stores' props (Codex's js/basement-props.js): already cut paper with their own outline, so no margin or grain
   TX.bprops={};for(const p of window.BasementProps||[])TX.bprops[p.id]={tex:T(p.w,p.h,(ctx,W,H)=>p.draw(ctx,W,H),{border:0,grain:false}),ppu:p.ppu||110,anchor:p.anchor};
   TX.shelves={};for(const[id,n] of [['a-f','A – F'],['g-o','G – O'],['p-z','P – Z']])TX.shelves[id]=T(300,560,drawShelfUnit(n),{seed:900+id.charCodeAt(0)});
@@ -2204,18 +2184,6 @@ function build(){
   put(TX.myDesk,150,210,320,84.2,0,-2.6,thing('mydesk'));solid(84.2,-2.8,1.45,0.55);
   put(TX.lamp,100,70,320,89.2,0,2.8);solid(89.2,2.7,0.4,0.35);
   W.roweChart=put(TX.roweChart,200,150,220,83.55,2.5,-4.94,thing('rowechart'));// Captain Rowe's chart, pinned up after his visit (placeEarned)
-  W.curioShelf=put(TX.curioShelf,150,133,184,86.35,2.45,-4.93,thing('curioshelf'));// your office Curio Shelf
-  // 7 hidden 1910 Saint John curios around the museum and town (js/desk/curios.js)
-  W.curios={};
-  const CURIO_WORLD=[
-    ['comet-tin',314.8,-2.5,'#a8432f'],['foghorn-reed',189.2,-1.6,'#d1a14b'],['fern-fossil',5.2,-3.6,'#565a62'],
-    ['clay-pipe',355.5,-1.8,'#e8dfc9'],['scallop-shell',776.2,-1.4,'#d7b892'],['nickel-stub',663.6,-2.2,'#e8c46a'],
-    ['tull-tag',136.4,-3.5,'#d1a14b'],
-  ];
-  for(const[id,cx,cz,col] of CURIO_WORLD){
-    const tx=T(84,84,drawCurioToken(col),{border:3,seed:1950+id.length*13});
-    W.curios[id]=put(tx,145,42,76,cx,0,cz,thing('curio:'+id));
-  }
   // Mr. Harrow: a standing rig (body, head, eyes, the arm that holds the letter). He gestures while he talks.
   W.har=new THREE.Group();W.har.scale.setScalar(0.95);scene.add(W.har);const hb=S(TX.harBody,215,120,470);W.har.add(hb);hb.art.userData.ex=thing('harrow');PICK.push(hb.art);
   const harNeck=T(200,220,drawNeck([[80,214],[82,159],[118,159],[120,214]]),{border:0});TX.harNeck=harNeck;
@@ -2319,9 +2287,11 @@ function buildStreet(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0,F=190;// F: the museu
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm));}
   // light: the lamp by the door, the lit windows, a pool on the sidewalk
   const glow=(x,y,z,s,o)=>{const g=S(TX.glow,256/s,128,128,{add:true,fog:false,opacity:o});g.position.set(x,y,z);scene.add(g);W.gas.push(g);return g;};
-  glow(F+408/80,(1300-955)/80,-4.9,2.2,0.75);glow(F+550/80,(1300-905)/80,-4.92,2.6,0.35);
+  glow(F+422/80,(1300-951)/80,-4.9,2.2,0.75);glow(F+550/80,(1300-905)/80,-4.92,2.6,0.35);
   for(const i of [1,3,4])glow(F+BAYS[i]/80,(1300-1060)/80,-4.93,3.4,0.32);glow(F+BAYS[4]/80,(1300-700)/80,-4.93,2.8,0.25);
   const pool=plane(TX.glow,7,3.6,{add:true,opacity:0.3,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(F+480/80,0.012,-3.4);scene.add(pool);
+  TX.postCarleton=T(300,430,drawFingerpost([['CARLETON ST.',1],['THE NICKEL',1]]),{border:5,seed:1418});
+  put(TX.postCarleton,100,150,430,226.8,0,-2.3,thing('to-carleton-st'));solid(226.8,-2.3,0.12,0.12);
   buildCab();}
 
 /* ---------- rig ---------- */
@@ -2671,10 +2641,7 @@ function addClip(id){const c=G.clips||(G.clips=[]);if(!c.includes(id)){c.push(id
 function placeEarned(){const o=Object.keys(window.STORY.stages),at=o.indexOf(G.stage);
   const chart=at>=o.indexOf('letter5');if(W.roweChart)W.roweChart.visible=chart;const t=thing('rowechart');if(t)t.off=!chart;
   const keys=(window.STORY.accessions?.(G.stage,G)||[]).map(a=>a.key),k=keys.join();
-  if(TX.accCase&&W.accKeys!==k){W.accKeys=k;const e=TEXS.find(x=>x.t===TX.accCase);if(e){e.fn=drawAccessionsCase(keys);compose(e);e.t.needsUpdate=true;}}
-  const cf=G.curios||[],ck=cf.join();
-  if(TX.curioShelf&&W.curioKeys!==ck){W.curioKeys=ck;const e=TEXS.find(x=>x.t===TX.curioShelf);if(e){e.fn=drawCurioShelf(cf);compose(e);e.t.needsUpdate=true;}}
-  if(W.curios)for(const[id,sp] of Object.entries(W.curios)){const has=cf.includes(id);sp.visible=!has;const ct=thing('curio:'+id);if(ct)ct.off=has;}}
+  if(TX.accCase&&W.accKeys!==k){W.accKeys=k;const e=TEXS.find(x=>x.t===TX.accCase);if(e){e.fn=drawAccessionsCase(keys);compose(e);e.t.needsUpdate=true;}}}
 // The chapter card reuses #optitle (the opening's "72 Union Street" card): its words swapped for the chapter's, over a
 // dark veil, for about two seconds. Any key, click or tap skips it. Fades in only when motion is welcome.
 function chapterCard(L,next){const el=document.getElementById('optitle'),card=el?.querySelector('.title-card');if(!card)return next();
@@ -2916,7 +2883,7 @@ const flickerOn=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&loc
 
 function buildCarleton(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
   TX.institute=T(1200,1100,drawInstitute,{border:7,seed:1700});TX.nickelDoor=T(300,430,drawNickelDoor,{border:5,seed:1701});TX.church=T(1360,1840,drawStoneChurch,{border:7,seed:1702});
-  TX.postKing=T(300,430,drawFingerpost([['KING SQUARE',1],['SYDNEY ST.',1]]),{border:5,seed:1703});
+  TX.postUnionC=T(300,430,drawFingerpost([['UNION ST.',-1],['MUSEUM',-1]]),{border:5,seed:1703});
   const sky=plane(TX.sky,280,130,{fog:false,order:-20});sky.position.set(cx,45,-75);scene.add(sky);W.skies.push(sky);
   const moon=S(TX.moon,34,100,100,{fog:false});moon.position.set(cx-12,29,-70);scene.add(moon);W.moons.push(moon);
   const sk=S(TX.skyline,38,1024,700);sk.position.set(cx,0,-32);scene.add(sk);
@@ -2938,7 +2905,7 @@ function buildCarleton(a){const cx=(a.x0+a.x1)/2,w=a.x1-a.x0;
     const pool=plane(TX.glow,4,2.4,{add:true,opacity:0.18,order:-5});pool.rotation.x=-Math.PI/2;pool.position.set(x,0.012,-1.9);scene.add(pool);}
   for(const dx of [-2.6,0,2.6])glow(INST_DOOR+dx,(1100-285)/80,-4.9,1.6,0.5);
   const ent=plane(TX.glow,5,3,{add:true,opacity:0.22,order:-5});ent.rotation.x=-Math.PI/2;ent.position.set(INST_DOOR,0.012,-3.6);scene.add(ent);
-  put(TX.postKing,100,150,430,638.8,0,-2.3,thing('to-king'));solid(638.8,-2.3,0.12,0.12);}
+  put(TX.postUnionC,100,150,430,602.2,0,-2.3,thing('to-union-c'));solid(602.2,-2.3,0.12,0.12);}
 function buildNickel(){
   TX.boxOffice=T(360,420,drawBoxOffice,{border:5,seed:1710});TX.nBills=[0,1,2].map(v=>T(220,300,drawNickelBill(v),{border:4,seed:1711+v}));
   TX.seats=[0,1,2].map(v=>T(750,220,drawSeatRow(v),{border:4,seed:1720+v}));TX.pianoUp=T(300,300,drawPianoUp,{border:5,seed:1724});
@@ -3154,10 +3121,7 @@ function buildSquare(a){
   // signposts at both ends, and one on Union Street pointing here
   put(TX.postSquare,100,150,430,370.6,0,-2.3,thing('to-union'));solid(370.6,-2.3,0.12,0.12);
   put(TX.postMarket,100,150,430,301.4,0,-2.3,thing('closed'));solid(301.4,-2.3,0.12,0.12);
-  put(TX.postStreet,100,150,430,171.4,0,-2.3,thing('to-square'));
-  // Carleton Street is a short walk north of the square: the old Institute (the Nickel) and the Stone Church
-  TX.postCarleton=T(300,430,drawFingerpost([['CARLETON ST.',-1],['THE NICKEL',-1]]),{border:5,seed:1418});
-  put(TX.postCarleton,100,150,430,333.8,0,-2.3,thing('to-carleton-st'));solid(333.8,-2.3,0.12,0.12);}
+  put(TX.postStreet,100,150,430,171.4,0,-2.3,thing('to-square'));}
 function buildLodgings(){
   TX.stove=T(300,330,drawStove,{border:5,seed:1420});TX.ktable=T(420,230,drawKitchenTable,{border:5,seed:1421});TX.dresser=T(300,430,drawDresser,{border:5,seed:1422});
   TX.bedTex=T(520,300,drawBed,{border:5,seed:1423});TX.wash=T(200,300,drawWashstand,{border:5,seed:1424});TX.trunk=T(230,150,drawTrunk,{border:5,seed:1425});TX.ntable=T(200,230,drawNightTable,{border:5,seed:1426});
@@ -3453,9 +3417,6 @@ function openNotebook(){if(!ACT()?.notebook||busy()||paused()||document.body.dat
 document.getElementById('notebtn')?.addEventListener('click',()=>openNotebook());
 // Miss Lyle's picture books: optional, for anyone who wants the why behind the work
 function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({onClose:()=>vp.focus({preventScroll:true})});}
-function useCurioShelf(){if(!ACT()?.curioShelf)return;stopWalking();ACT().curioShelf({found:G.curios||[],onClose:()=>vp.focus({preventScroll:true})});}
-function takeCurio(id){const cf=G.curios||(G.curios=[]);if(!cf.includes(id)){cf.push(id);persist();placeEarned();}
-  if(!ACT()?.curioInspect)return;stopWalking();ACT().curioInspect({id,found:G.curios,fresh:true,onClose:()=>vp.focus({preventScroll:true})});}
 // the Nickel: a nickel buys a ticket; the ticket lets you sit and watch (js/desk/film.js). You leave it at the door.
 function useTicket(){const L=window.STORY.nickel;if(G.ticket)return say(L.haveTicket);G.ticket=true;persist();MuseumAudio.play('box',0.3);say(L.buy);}
 function useFilms(){const L=window.STORY.nickel;if(!G.ticket)return say(L.noTicket);
@@ -3491,8 +3452,6 @@ function interact(x){if(!x||GRAB||busy())return;
   if(x.kind==='desk')return useDesk();
   if(x.kind==='shelf')return useShelf(x.shelf);
   if(x.kind==='books')return useBooks();
-  if(x.kind==='curioshelf')return useCurioShelf();
-  if(x.kind==='curio')return takeCurio(x.curio);
   if(x.kind==='ticket')return useTicket();
   if(x.kind==='films')return useFilms();
   if(x.folk!=null)return say(window.STORY.talk.folk(G.stage,x.folk));
