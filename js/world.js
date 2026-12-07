@@ -3416,11 +3416,11 @@ function useDesk(){const st=STAGE();
 function openNotebook(){if(!ACT()?.notebook||busy()||paused()||document.body.dataset.overlay)return;stopWalking();ACT().notebook({desk:G.desk,onClose:()=>vp.focus({preventScroll:true})});}
 document.getElementById('notebtn')?.addEventListener('click',()=>openNotebook());
 // Miss Lyle's picture books: optional, for anyone who wants the why behind the work
-function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({onClose:()=>vp.focus({preventScroll:true})});}
+function useBooks(){if(!ACT()?.books)return;stopWalking();MuseumAudio.play('whoosh',0.22);ACT().books({flags:G.flags,persist,onClose:()=>vp.focus({preventScroll:true})});}
 // the Nickel: a nickel buys a ticket; the ticket lets you sit and watch (js/desk/film.js). You leave it at the door.
 function useTicket(){const L=window.STORY.nickel;if(G.ticket)return say(L.haveTicket);G.ticket=true;persist();MuseumAudio.play('box',0.3);say(L.buy);}
 function useFilms(){const L=window.STORY.nickel;if(!G.ticket)return say(L.noTicket);
-  if(!ACT()?.films)return say(L.notYet);stopWalking();ACT().films({onClose:()=>vp.focus({preventScroll:true})});}
+  if(!ACT()?.films)return say(L.notYet);stopWalking();ACT().films({flags:G.flags,persist,onClose:()=>vp.focus({preventScroll:true})});}
 function useShelf(id){const st=STAGE();if(!ACT())return;stopWalking();
   const mode=st.fetch?'fetch':st.file?'file':'browse';
   ACT().shelf({shelfId:id,mode,need:st.fetch?ACT().caseById(st.fetch).fetch:[],pick:st.fetch?ACT().caseById(st.fetch).pick:null,have:G.have.slice(),carrying:mode==='file'?G.carrying.slice():[],

@@ -1298,6 +1298,337 @@ export const SCENES = {
       finish(ctx);
     },
   },
+
+  // =========================================================================
+  // BOOK 4: Was He There? (Primary & Secondary in plain Grade 4 terms)
+  // =========================================================================
+  thereCover: {
+    len: 8, loop: true, still: 2,
+    draw(ctx, t) {
+      ground(ctx, 113, ['rgba(63,107,139,.22)', 'rgba(209,161,75,.2)']);
+      // a harbour horizon with a tall ship and an open diary
+      cut(ctx, rectP(0, 290, SW, 150), K.sea, { margin: 0, line: 0, shadow: false });
+      for (let i = 0; i < 4; i++) stroke(ctx, [[40 + i * 150, 330 + (i % 2) * 18], [130 + i * 150, 330 + (i % 2) * 18]], 1.6, K.sheet, 0.45);
+      // tall ship swaying gently
+      const sway = Math.sin(t * 1.1) * 0.04;
+      ctx.save(); ctx.translate(450, 296); ctx.rotate(sway);
+      cut(ctx, polyP([[-76, -10], [74, -10], [54, 24], [-58, 24]]), K.woodD, { margin: 2.5 });
+      stroke(ctx, [[-10, -10], [-10, -135]], 4, K.woodD); stroke(ctx, [[32, -10], [32, -110]], 3.5, K.woodD);
+      cut(ctx, polyP([[-10, -128], [-64, -30], [-10, -34]]), K.sheet, { margin: 2 });
+      cut(ctx, polyP([[32, -104], [-6, -28], [32, -32]]), K.sheet, { margin: 2 });
+      cut(ctx, polyP([[32, -98], [76, -24], [32, -26]]), K.sheet, { margin: 2 });
+      ctx.restore();
+      // Ben on the wharf watching
+      cut(ctx, rectP(0, 316, 250, 124), K.wood, { margin: 2.5 });
+      person(ctx, 130, 326, { s: 0.92, kind: 'pupil', cap: true, coat: '#3f6b8b', face: 1, arm: -1.1 + Math.sin(t * 1.4) * 0.1 });
+      // title banner
+      cut(ctx, rectP(44, 34, 340, 108), K.sheet, { margin: 3.5 });
+      words(ctx, 'Was He There?', 214, 92, 36);
+      words(ctx, 'PRIMARY & SECONDARY', 214, 122, 14, { caps: true, c: K.red });
+      finish(ctx);
+    },
+  },
+  thereSaw: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 117, ['rgba(111,151,173,.25)', 'rgba(209,161,75,.16)']);
+      cut(ctx, rectP(0, 286, SW, 154), K.sea, { margin: 0, line: 0, shadow: false });
+      const sx = lerp(690, 445, ease(seg(T, 0.3, 4.2)));
+      ctx.save(); ctx.translate(sx, 294 + Math.sin(t * 1.8) * 3);
+      cut(ctx, polyP([[-80, -8], [78, -8], [58, 26], [-62, 26]]), K.woodD, { margin: 2.5 });
+      stroke(ctx, [[-12, -8], [-12, -142]], 4.5, K.woodD); stroke(ctx, [[34, -8], [34, -116]], 3.5, K.woodD);
+      cut(ctx, polyP([[-12, -134], [-68, -30], [-12, -34]]), K.sheet, { margin: 2 });
+      cut(ctx, polyP([[34, -108], [-6, -28], [34, -32]]), K.sheet, { margin: 2 });
+      cut(ctx, polyP([[34, -100], [80, -24], [34, -26]]), K.sheet, { margin: 2 });
+      ctx.restore();
+      // wharf and Ben pointing in wonder
+      cut(ctx, rectP(0, 320, 270, 120), K.wood, { margin: 2.5 });
+      person(ctx, 160, 330, { s: 1.0, kind: 'pupil', cap: true, coat: '#3f6b8b', face: 1, arm: lerp(-0.2, -1.35, ease(seg(T, 1.4, 3.0))) + Math.sin(t * 2) * 0.05 });
+      if (seg(T, 2.2, 2.8) > 0) {
+        cut(ctx, rectP(184, 86, 176, 48), K.sheet, { margin: 2 });
+        words(ctx, 'I saw it myself!', 272, 118, 20, { c: K.red });
+      }
+      finish(ctx);
+    },
+  },
+  therePrimary: {
+    len: 8, idle: true, still: 6.5,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 121, ['rgba(209,161,75,.24)', 'rgba(63,107,139,.14)']); wall(ctx, 392); floor(ctx, 392);
+      lampGlow(ctx, 140, 140, 210);
+      cut(ctx, rectP(80, 286, 260, 106), K.wood, { margin: 2.5 });
+      person(ctx, 165, 392, { s: 0.94, kind: 'pupil', cap: true, coat: '#3f6b8b', face: 1, arm: -0.9 + Math.sin(t * 6) * 0.08 * (T < 4 ? 1 : 0) });
+      // big open diary with a sketch of the ship
+      ctx.save(); ctx.translate(456, 232); ctx.rotate(0.03);
+      cut(ctx, rectP(-132, -110, 264, 220), K.woodD, { margin: 3 });
+      cut(ctx, rectP(-122, -100, 120, 200), K.sheet, { margin: 0, line: 1.2, shadow: false });
+      cut(ctx, rectP(2, -100, 120, 200), K.sheet, { margin: 0, line: 1.2, shadow: false });
+      words(ctx, 'Ben’s Diary', -62, -70, 18);
+      // tiny drawn ship
+      stroke(ctx, [[-98, 20], [-26, 20], [-36, 36], [-88, 36], [-98, 20]], 2, K.ink);
+      stroke(ctx, [[-62, 20], [-62, -32], [-90, 12], [-62, 12]], 1.8, K.seaD);
+      writeIn(ctx, 16, -64, 92, 4, seg(T, 0.6, 3.6), 501);
+      // PRIMARY stamp
+      const st = ease(seg(T, 4.0, 4.7));
+      if (st > 0) {
+        ctx.save(); ctx.translate(60, 46); ctx.rotate(-0.14); ctx.scale(lerp(1.5, 1, st), lerp(1.5, 1, st)); ctx.globalAlpha = st;
+        cut(ctx, rectP(-62, -22, 124, 44), K.sheet, { margin: 2, line: 2 });
+        words(ctx, 'PRIMARY', 0, 8, 22, { caps: true, c: '#2f6a40' });
+        ctx.restore();
+      }
+      ctx.restore();
+      finish(ctx);
+    },
+  },
+  thereHeard: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 125, ['rgba(168,67,47,.14)', 'rgba(63,107,139,.16)']); wall(ctx, 392); floor(ctx, 392);
+      // "10 YEARS LATER" banner
+      cut(ctx, rectP(200, 32, 240, 44), K.sheet, { margin: 2.5 });
+      words(ctx, 'TEN YEARS LATER', 320, 61, 18, { caps: true, c: K.red });
+      // storyteller talking to Sam
+      person(ctx, 190, 392, { s: 1.0, coat: '#6e5a3a', face: 1, arm: -0.9 + Math.sin(t * 4) * 0.2 });
+      person(ctx, 430, 392, { s: 0.96, coat: '#4a3a30', face: -1, arm: -0.3 });
+      // thought cloud with a fuzzy ship story
+      const b = ease(seg(T, 1.0, 2.2));
+      if (b > 0) {
+        ctx.save(); ctx.globalAlpha = b;
+        cut(ctx, ellP(310, 162, 118, 56), K.sheet, { margin: 2.5 });
+        words(ctx, '“I heard it was', 310, 152, 20);
+        words(ctx, 'a giant ship!”', 310, 180, 20, { c: K.red });
+        ctx.restore();
+      }
+      finish(ctx);
+    },
+  },
+  thereSecondary: {
+    len: 8, idle: true, still: 6.5,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 129, ['rgba(63,107,139,.18)', 'rgba(168,67,47,.14)']); wall(ctx, 392); floor(ctx, 392);
+      cut(ctx, rectP(76, 286, 240, 106), K.wood, { margin: 2.5 });
+      person(ctx, 170, 392, { s: 0.96, coat: '#4a3a30', face: 1, arm: -0.9 + Math.sin(t * 5) * 0.08 * (T < 3.5 ? 1 : 0) });
+      // a printed book cover
+      ctx.save(); ctx.translate(454, 232); ctx.rotate(-0.02);
+      cut(ctx, rectP(-108, -124, 216, 248), '#3f5a6e', { margin: 3.5 });
+      cut(ctx, rectP(-92, -104, 184, 86), K.sheet, { margin: 0, line: 1.4, shadow: false });
+      words(ctx, 'Old Ships', 0, -68, 26);
+      words(ctx, 'by Sam', 0, -36, 18, { c: K.woodD });
+      words(ctx, 'Written 10 years later', 0, 12, 15, { c: K.sheet });
+      const st = ease(seg(T, 3.6, 4.4));
+      if (st > 0) {
+        ctx.save(); ctx.translate(0, 66); ctx.rotate(0.1); ctx.scale(lerp(1.5, 1, st), lerp(1.5, 1, st)); ctx.globalAlpha = st;
+        cut(ctx, rectP(-76, -22, 152, 44), K.sheet, { margin: 2, line: 2 });
+        words(ctx, 'SECONDARY', 0, 8, 21, { caps: true, c: '#3f5a6e' });
+        ctx.restore();
+      }
+      ctx.restore();
+      finish(ctx);
+    },
+  },
+  thereCompare: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 133, ['rgba(209,161,75,.2)', 'rgba(63,107,139,.16)']);
+      // side by side comparison cards
+      const a = ease(seg(T, 0.3, 1.4)), b = ease(seg(T, 1.8, 2.9));
+      if (a > 0) {
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(174, 224 + Math.sin(t * 1.4) * 3);
+        cut(ctx, rectP(-122, -140, 244, 280), K.sheet, { margin: 3 });
+        cut(ctx, rectP(-90, -120, 180, 38), '#2f6a40', { margin: 0, line: 1.2, shadow: false });
+        words(ctx, 'PRIMARY', 0, -94, 20, { caps: true, c: K.sheet });
+        words(ctx, 'Ben’s Diary', 0, -40, 24);
+        words(ctx, 'He was THERE', 0, 8, 20, { c: '#2f6a40' });
+        words(ctx, 'at the time.', 0, 36, 20);
+        ctx.restore();
+      }
+      if (b > 0) {
+        ctx.save(); ctx.globalAlpha = b; ctx.translate(466, 224 + Math.sin(t * 1.4 + 1.2) * 3);
+        cut(ctx, rectP(-122, -140, 244, 280), K.sheet, { margin: 3 });
+        cut(ctx, rectP(-90, -120, 180, 38), '#3f5a6e', { margin: 0, line: 1.2, shadow: false });
+        words(ctx, 'SECONDARY', 0, -94, 20, { caps: true, c: K.sheet });
+        words(ctx, 'Sam’s Book', 0, -40, 24);
+        words(ctx, 'Written LATER', 0, 8, 20, { c: '#3f5a6e' });
+        words(ctx, 'from stories.', 0, 36, 20);
+        ctx.restore();
+      }
+      finish(ctx);
+    },
+  },
+  thereEnd: {
+    len: 8, idle: true, still: 7.5,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 137, ['rgba(209,161,75,.22)', 'rgba(63,107,139,.18)']); wall(ctx, 392); floor(ctx, 392);
+      person(ctx, 190, 392, { s: 1.0, face: 1, arm: -1.1 + Math.sin(t * 1.6) * 0.08 });
+      cut(ctx, rectP(276, 150, 300, 174), K.sheet, { margin: 3.5 }); pin(ctx, 426, 162);
+      words(ctx, 'Ask one question:', 426, 202, 20, { c: K.woodD });
+      words(ctx, 'Was the writer', 426, 246, 28, { c: K.red });
+      words(ctx, 'there at the time?', 426, 282, 28, { c: K.red });
+      const e = ease(seg(T, 3.6, 5.0));
+      if (e > 0) {
+        ctx.save(); ctx.globalAlpha = e;
+        cut(ctx, rectP(220, 40, 200, 68), K.sheet, { margin: 3 });
+        words(ctx, 'The End', 320, 86, 36); stroke(ctx, [[244, 96], [396, 96]], 1.2, K.red);
+        ctx.restore();
+      }
+      finish(ctx);
+    },
+  },
+
+  // =========================================================================
+  // BOOK 5: Who Says So? (Checking big claims & reading the whole source)
+  // =========================================================================
+  whoCover: {
+    len: 8, loop: true, still: 2,
+    draw(ctx, t) {
+      ground(ctx, 141, ['rgba(43,52,72,.26)', 'rgba(209,161,75,.2)']);
+      // Halley's comet streaking across a night sky
+      cut(ctx, rectP(0, 0, SW, 270), K.night, { margin: 0, line: 0, shadow: false });
+      ctx.save();
+      const tail = ctx.createLinearGradient(490, 86, 120, 146);
+      tail.addColorStop(0, 'rgba(255,235,170,.9)'); tail.addColorStop(1, 'rgba(255,235,170,0)');
+      ctx.fillStyle = tail;
+      ctx.beginPath(); ctx.moveTo(490, 86); ctx.lineTo(130, 120); ctx.lineTo(150, 166); ctx.closePath(); ctx.fill();
+      cut(ctx, circP(490, 86, 12 + Math.sin(t * 2) * 1.5), '#fff6d4', { margin: 0, line: 0, shadow: false });
+      ctx.restore();
+      floor(ctx, 392);
+      // magnifying glass over a big "?"
+      ctx.save(); ctx.translate(450, 304 + Math.sin(t * 1.5) * 4);
+      cut(ctx, circP(0, 0, 56), K.sheet, { margin: 3 });
+      words(ctx, '?', 0, 22, 64, { c: K.red });
+      stroke(ctx, [[40, 40], [82, 82]], 10, K.woodD);
+      ctx.restore();
+      cut(ctx, rectP(44, 150, 320, 118), K.sheet, { margin: 3.5 });
+      words(ctx, 'Who Says So?', 204, 212, 38);
+      words(ctx, 'CHECK THE SOURCE', 204, 244, 14, { caps: true, c: K.red });
+      finish(ctx);
+    },
+  },
+  whoClaim: {
+    len: 8, idle: true, still: 5.5,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 145, ['rgba(168,67,47,.16)', 'rgba(209,161,75,.2)']); wall(ctx, 392); floor(ctx, 392);
+      // loud pill seller on a wooden crate
+      cut(ctx, rectP(116, 332, 110, 60), K.wood, { margin: 2 });
+      person(ctx, 170, 332, { s: 1.0, coat: '#6a3a52', face: 1, arm: -1.6 + Math.sin(t * 6) * 0.25 });
+      // giant sign: MAGIC COMET PILLS!
+      cut(ctx, rectP(276, 84, 300, 140), K.sheet, { margin: 3.5 });
+      words(ctx, 'MAGIC PILLS!', 426, 140, 34, { c: K.red });
+      words(ctx, '“Stops comet gas!”', 426, 184, 22);
+      // skeptical pupil looking up
+      person(ctx, 450, 392, { s: 0.9, kind: 'pupil', bow: true, coat: '#3f6b8b', face: -1, arm: lerp(-0.1, -2.5, ease(seg(T, 1.5, 3.0))) });
+      if (seg(T, 2.4, 3.2) > 0) words(ctx, '?', 406, 250 + Math.sin(t * 2) * 4, 42, { c: K.red });
+      finish(ctx);
+    },
+  },
+  whoAsk: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 149, ['rgba(63,107,139,.18)', 'rgba(209,161,75,.2)']); wall(ctx, 392); floor(ctx, 392);
+      person(ctx, 160, 392, { s: 0.96, kind: 'pupil', bow: true, coat: '#3f6b8b', face: 1, arm: -1.2 });
+      const c1 = ease(seg(T, 0.5, 1.5)), c2 = ease(seg(T, 2.2, 3.2));
+      if (c1 > 0) {
+        ctx.save(); ctx.globalAlpha = c1;
+        cut(ctx, rectP(270, 84, 310, 110), K.sheet, { margin: 3 }); pin(ctx, 425, 96);
+        words(ctx, '1. Who says so?', 425, 150, 28, { c: K.red });
+        ctx.restore();
+      }
+      if (c2 > 0) {
+        ctx.save(); ctx.globalAlpha = c2;
+        cut(ctx, rectP(270, 224, 310, 110), K.sheet, { margin: 3 }); pin(ctx, 425, 236);
+        words(ctx, '2. How do they know?', 425, 290, 26, { c: '#3f5a6e' });
+        ctx.restore();
+      }
+      finish(ctx);
+    },
+  },
+  whoHalf: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 153, ['rgba(168,67,47,.16)', 'rgba(43,52,72,.14)']);
+      // a newspaper torn right down the middle
+      const tear = ease(seg(T, 1.0, 3.2));
+      ctx.save(); ctx.translate(210 - tear * 26, 224); ctx.rotate(-tear * 0.08);
+      cut(ctx, polyP([[-120, -130], [72, -130], [58, -70], [80, 0], [54, 70], [70, 130], [-120, 130]]), K.sheet, { margin: 3 });
+      words(ctx, 'COMET GAS', -26, -68, 22, { caps: true, c: K.red });
+      words(ctx, 'COULD', -26, -24, 28, { caps: true, c: K.red });
+      words(ctx, 'HARM US!', -26, 16, 26, { caps: true, c: K.red });
+      ctx.restore();
+      ctx.save(); ctx.translate(430 + tear * 46, 224 + tear * 24); ctx.rotate(tear * 0.14); ctx.globalAlpha = lerp(1, 0.35, tear);
+      cut(ctx, polyP([[-72, -130], [120, -130], [120, 130], [-70, 130], [-86, 70], [-60, 0], [-82, -70]]), K.sheet, { margin: 3 });
+      words(ctx, '...but it is', 24, -40, 22);
+      words(ctx, 'very unlikely!', 24, 2, 22, { c: '#2f6a40' });
+      ctx.restore();
+      finish(ctx);
+    },
+  },
+  whoFull: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 157, ['rgba(63,107,139,.18)', 'rgba(209,161,75,.2)']);
+      // the two halves slide back together!
+      const join = ease(seg(T, 0.6, 2.8));
+      const gap = lerp(52, 0, join);
+      cut(ctx, rectP(110 - gap, 84, 210, 270), K.sheet, { margin: 2.5 });
+      cut(ctx, rectP(320 + gap, 84, 210, 270), K.sheet, { margin: 2.5 });
+      words(ctx, 'THE WHOLE PAGE', 320, 132, 20, { caps: true, c: K.woodD });
+      words(ctx, '“Comet gas could harm us,', 320, 200, 24);
+      words(ctx, 'but it is VERY UNLIKELY.”', 320, 242, 25, { c: '#2f6a40' });
+      if (seg(T, 3.2, 4.0) > 0) {
+        cut(ctx, rectP(210, 286, 220, 44), '#2f6a40', { margin: 2 });
+        words(ctx, 'Read ALL of it!', 320, 316, 22, { c: K.sheet });
+      }
+      finish(ctx);
+    },
+  },
+  whoCheck: {
+    len: 8, idle: true, still: 6,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 161, ['rgba(209,161,75,.2)', 'rgba(168,67,47,.14)']); wall(ctx, 392); floor(ctx, 392);
+      // seller holding a coin bag on the left, astronomer with a telescope on the right
+      person(ctx, 160, 392, { s: 0.96, coat: '#6a3a52', face: 1, arm: -1.1 });
+      cut(ctx, circP(220, 260, 20), K.brass, { margin: 2 });
+      words(ctx, '$', 220, 270, 26, { c: K.ink });
+      words(ctx, 'Wants your money', 180, 114, 20, { c: K.red });
+      // astronomer on right
+      person(ctx, 480, 392, { s: 0.96, coat: '#2f3d5a', face: -1, arm: -1.2 });
+      stroke(ctx, [[370, 220], [450, 260]], 10, K.brass);
+      words(ctx, 'Studies the stars', 460, 114, 20, { c: '#2f6a40' });
+      if (seg(T, 2.0, 2.8) > 0) words(ctx, 'vs.', 320, 240, 32, { c: K.woodD });
+      finish(ctx);
+    },
+  },
+  whoEnd: {
+    len: 8, idle: true, still: 7.5,
+    draw(ctx, t) {
+      const T = Math.min(t, 8);
+      ground(ctx, 165, ['rgba(209,161,75,.22)', 'rgba(63,107,139,.18)']); wall(ctx, 392); floor(ctx, 392);
+      person(ctx, 160, 392, { s: 1.0, face: 1, arm: -1.2 + Math.sin(t * 1.5) * 0.08 });
+      cut(ctx, rectP(256, 134, 336, 200), K.sheet, { margin: 3.5 }); pin(ctx, 424, 146);
+      words(ctx, '1. Ask who says so.', 424, 198, 24, { c: K.red });
+      words(ctx, '2. Read the whole page.', 424, 244, 24, { c: '#3f5a6e' });
+      words(ctx, '3. Check how they know.', 424, 290, 24, { c: '#2f6a40' });
+      const e = ease(seg(T, 3.6, 5.0));
+      if (e > 0) {
+        ctx.save(); ctx.globalAlpha = e;
+        cut(ctx, rectP(220, 36, 200, 68), K.sheet, { margin: 3 });
+        words(ctx, 'The End', 320, 82, 36); stroke(ctx, [[244, 92], [396, 92]], 1.2, K.red);
+        ctx.restore();
+      }
+      finish(ctx);
+    },
+  },
 };
 
 // The paper-cut toolkit, shared with the Nickel's films (js/desk/filmart.js), which use the same puppets.

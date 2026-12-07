@@ -91,6 +91,49 @@ function walkTo(t, a, b, x0, x1) {
   const u = seg(t, a, b), x = lerp(x0, x1, u);
   return { x, walking: u > 0 && u < 1, walk: Math.abs(x - x0) * 0.09 };
 }
+// ---------- slapstick & silent-film theatre helpers (shake, iris mask, comic burst, pop-in word, dust puffs)
+function shake(ctx, t, a, b, amp = 8) {
+  const u = seg(t, a, b);
+  if (u <= 0 || u >= 1) return;
+  const k = Math.sin(u * Math.PI) * amp;
+  ctx.translate(Math.sin(t * 70) * k, Math.cos(t * 53) * k * 0.7);
+}
+function iris(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.fillStyle = '#090807';
+  ctx.beginPath(); ctx.rect(0, 0, FW, FH);
+  if (r > 0) ctx.arc(cx, cy, r, 0, TAU, true);
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+function burst(ctx, x, y, r, n = 10, rot = 0, c = '#f5d278') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * TAU, rr = i % 2 ? r * 0.45 : r;
+    pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+  }
+  cut(ctx, polyP(pts), c, { margin: 2, line: 1.8, cel: false });
+  ctx.restore();
+}
+function comicPop(ctx, text, x, y, t, a, b, { size = 34, c = K.red, bg = '#fbf7ec', rot = -0.08 } = {}) {
+  const u = seg(t, a, b);
+  if (u <= 0) return;
+  const sc = u < 0.25 ? lerp(0.3, 1.18, ease(u / 0.25)) : u < 0.45 ? lerp(1.18, 1, (u - 0.25) / 0.2) : 1;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  const w = Math.max(84, text.length * size * 0.56 + 26), h = size + 20;
+  cut(ctx, rectP(-w / 2, -h / 2, w, h), bg, { margin: 2.5, line: 2, cel: false });
+  words(ctx, text, 0, size * 0.34, size, { caps: true, c });
+  ctx.restore();
+}
+function dust(ctx, x, y, t, n = 4) {
+  for (let i = 0; i < n; i++) {
+    const u = (t * 2.2 + i / n) % 1;
+    ctx.save(); ctx.globalAlpha = (1 - u) * 0.65;
+    cut(ctx, circP(x - u * 46, y - u * 16 - Math.sin(u * Math.PI) * 8, 6 + u * 12), '#e8e0cc', { margin: 0, line: 1, shadow: false, cel: false });
+    ctx.restore();
+  }
+}
 
 
 // ---------- things
@@ -802,30 +845,23 @@ export const FILM_SCENES = {
     },
   },
   fishGrow: {
-    len: 6.5, still: 6.3, tint: 'sepia', say: 'Local man’s monster fish. Wonders of the Bay of Fundy: a fish as long as a rowboat.',
+    len: 5.8, still: 5.4, tint: 'amber', stage: true,
     draw(ctx, t) {
-      cached(ctx, 'table', tabletop);
-      const a = ease(seg(t, 0.2, 1.2)), b = ease(seg(t, 2.6, 3.6));
-      ctx.save(); ctx.translate(lerp(-200, 180, a), 230); ctx.rotate(-0.05);
-      cut(ctx, rectP(-140, -170, 280, 330), '#f1ead8', { margin: 3, cel: false });
-      words(ctx, 'THE EVENING NEWS · 1895', 0, -140, 14, { caps: true });
-      words(ctx, 'LOCAL MAN’S', 0, -100, 26, { caps: true }); words(ctx, 'MONSTER FISH!', 0, -70, 26, { caps: true, c: K.red });
-      fish(ctx, 110, 10, 200);
-      S.person(ctx, 'eliOld', -100, 120, { s: 0.45, face: 1, arm: -1.4 });
-      for (let i = 0; i < 2; i++) scribble(ctx, -120, 120, 140 + i * 12, 1, 30 + i);
-      ctx.restore();
-      if (b > 0) {
-        ctx.save(); ctx.translate(lerp(840, 450, b), 240); ctx.rotate(0.04);
-        cut(ctx, rectP(-150, -150, 300, 300), '#efe2c2', { margin: 3, cel: false });
-        stroke(ctx, [[0, -146], [0, 146]], 2, K.ink, 0.6);
-        words(ctx, 'WONDERS OF THE', -75, -110, 13, { caps: true }); words(ctx, 'BAY OF FUNDY', -75, -90, 16, { caps: true });
-        words(ctx, '1910', -75, -62, 14, { caps: true });
-        for (let i = 0; i < 6; i++) scribble(ctx, -136, -14, -30 + i * 16, 1, 50 + i);
-        cut(ctx, P2((p) => { p.moveTo(10, 70); p.lineTo(140, 70); p.lineTo(126, 96); p.lineTo(24, 96); p.closePath(); }), K.woodD, { margin: 1.5, line: 1.2 }); // a rowboat
-        fish(ctx, 146, 50, 140, 0.03);
-        words(ctx, 'As long as a rowboat!', 75, 130, 14, { c: K.red });
-        ctx.restore();
-      }
+      S.backdrop(ctx, 'lodge-kitchen');
+      const s1 = seg(t, 0.8, 1.3), s2 = seg(t, 2.2, 2.7), s3 = seg(t, 3.6, 4.1);
+      const step = t < 1.0 ? 0 : t < 2.4 ? 1 : t < 3.8 ? 2 : 3;
+      const lens = [64, 150, 290, 460];
+      const len = step === 0 ? lens[0] : step === 1 ? lerp(lens[0], lens[1], ease(s1)) : step === 2 ? lerp(lens[1], lens[2], ease(s2)) : lerp(lens[2], lens[3], ease(s3));
+      const wide = lerp(-0.8, -1.9, ease(seg(t, 0.4, 4.2)));
+      S.person(ctx, 'eliOld', 160, 456, { face: 1, arm: wide + Math.sin(t * 5) * 0.08, bob: step > 0 ? Math.abs(Math.sin(t * 7)) * 4 : 0 });
+      S.person(ctx, 'boy', 490, 458, { face: -1, arm: step >= 2 ? -2.4 : -0.1, up: step >= 2 });
+      // escalating fish in a giant comic cloud
+      if (step >= 1 && seg(t, 1.0, 1.5) < 1) burst(ctx, 320, 160, 74, 10, t * 2);
+      if (step >= 2 && seg(t, 2.4, 2.9) < 1) burst(ctx, 320, 150, 118, 12, -t * 2);
+      if (step >= 3 && seg(t, 3.8, 4.3) < 1) burst(ctx, 320, 145, 168, 14, t * 2);
+      fish(ctx, 320 + len / 2, 165, len, Math.sin(t * 4) * 0.04);
+      const tags = ['BOOT-SIZED!', 'ROWBOAT-SIZED!', 'MUSEUM-SIZED!!'];
+      if (step >= 1) comicPop(ctx, tags[step - 1], 320, 62, t, [0, 1.0, 2.4, 3.8][step], 5.8, { size: step === 3 ? 32 : 24, rot: step % 2 ? -0.05 : 0.05 });
     },
   },
   fishStampP: {
@@ -967,6 +1003,255 @@ export const FILM_SCENES = {
       cut(ctx, circP(bx, 236, 7), '#fbf7ec', { margin: 1.5, line: 1.1 });
       S.person(ctx, 'umpire', 110, 322, { s: 1.05, face: 1, arm: cyc > 1.6 ? -2.9 : -0.2 }); // the umpire
       words(ctx, 'OUT!', 110, 90, 34, { caps: true, c: K.red, a: seg(cyc, 1.6, 1.8) });
+    },
+  },
+
+  // ======================= The Night the Labels Blew Away
+  labQuiet: {
+    len: 4.8, still: 3.2, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-curator');
+      // three museum display pedestals: whale bone, fern fossil, old iron key
+      const drawCases = (withLabels = true) => {
+        const xs = [150, 320, 490];
+        xs.forEach((x, i) => {
+          cut(ctx, rectP(x - 52, 316, 104, 140), K.wood, { margin: 2 });
+          cut(ctx, rectP(x - 58, 306, 116, 14), K.woodD, { margin: 1.5 });
+          // glass case top
+          ctx.save(); ctx.globalAlpha = 0.28; cut(ctx, rectP(x - 44, 210, 88, 96), '#c8e0ee', { margin: 0, line: 1.5, shadow: false, cel: false }); ctx.restore();
+          stroke(ctx, [[x - 44, 306], [x - 44, 210], [x + 44, 210], [x + 44, 306]], 1.8, '#e8f2f8', 0.7);
+          if (i === 0) { // whale bone (curved white arc)
+            cut(ctx, polyP([[x - 32, 286], [x - 16, 250], [x + 18, 240], [x + 34, 260], [x + 22, 272], [x - 8, 268], [x - 20, 294]]), '#efe9d8', { margin: 1.5 });
+          } else if (i === 1) { // fern fossil on flat rock
+            cut(ctx, ellP(x, 276, 30, 18), '#7a756b', { margin: 1.5 });
+            stroke(ctx, [[x - 18, 278], [x + 18, 270]], 2, '#2d3a28');
+            for (let k = -2; k <= 2; k++) stroke(ctx, [[x + k * 7, 275], [x + k * 7 - 3, 265]], 1.4, '#2d3a28');
+          } else { // old iron key
+            cut(ctx, circP(x - 18, 272, 11), '#4a4a50', { margin: 1.2 });
+            cut(ctx, rectP(x - 8, 268, 38, 7), '#4a4a50', { margin: 1 });
+            cut(ctx, rectP(x + 20, 275, 8, 10), '#4a4a50', { margin: 0.8 });
+          }
+          if (withLabels) {
+            cut(ctx, rectP(x - 36, 336, 72, 34), K.sheet, { margin: 1.5, cel: false });
+            words(ctx, ['#42 BONE', '#43 FOSSIL', '#44 KEY'][i], x, 358, 11, { caps: true, c: K.ink });
+          }
+        });
+      };
+      drawCases(true);
+      const w = walkTo(t, 0.2, 3.6, 80, 560);
+      S.archivist(ctx, w.x, 456, { s: 0.9, face: 1, walking: w.walking, walk: w.walk, arm: -0.9 });
+      iris(ctx, 320, 240, lerp(40, 520, ease(seg(t, 0, 0.8))));
+    },
+  },
+  labSneeze: {
+    len: 4.5, still: 2.2, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      ctx.save();
+      shake(ctx, t, 0.9, 2.2, 12);
+      S.backdrop(ctx, 'office-curator');
+      // janitor inhales, then giant comic ACHOO blows all 3 labels into the air!
+      const blast = ease(seg(t, 0.9, 2.8));
+      const xs = [260, 410, 540];
+      xs.forEach((x, i) => {
+        cut(ctx, rectP(x - 42, 326, 84, 130), K.wood, { margin: 2 });
+        cut(ctx, rectP(x - 48, 316, 96, 12), K.woodD, { margin: 1.5 });
+      });
+      // janitor on left
+      S.person(ctx, 'dudley', 110, 456, { s: 1.1, face: 1, tilt: t < 0.9 ? -0.35 * seg(t, 0, 0.8) : 0.35 * (1 - seg(t, 1.4, 2.2)), arm: -1.8 });
+      // giant wind lines + flying labels
+      if (blast > 0) {
+        burst(ctx, 175, 250, 56 * Math.sin(Math.min(1, blast * 1.4) * Math.PI), 10, t * 4, '#fff4d2');
+        for (let k = 0; k < 4; k++) {
+          const x0 = lerp(170, 620, blast) - k * 36, y = 210 + k * 42;
+          stroke(ctx, [[x0 - 60, y], [x0, y + Math.sin(t * 14 + k) * 10]], 3, '#f8f3e6', 0.75 * (1 - blast * 0.6));
+        }
+        xs.forEach((x, i) => {
+          const lx = lerp(x, 700 + i * 40, blast), ly = lerp(350, 60 + i * 50, blast) + Math.sin(blast * 10 + i) * 32;
+          ctx.save(); ctx.translate(lx, ly); ctx.rotate(blast * (6 + i * 2));
+          cut(ctx, rectP(-34, -16, 68, 32), K.sheet, { margin: 1.5, cel: false });
+          words(ctx, ['#42', '#43', '#44'][i], 0, 6, 12, { caps: true });
+          ctx.restore();
+        });
+        comicPop(ctx, 'ACHOO!!', 340, 118, t, 0.9, 4.5, { size: 46, rot: -0.09 });
+      }
+      ctx.restore();
+    },
+  },
+  labChaos: {
+    len: 5.0, still: 3.4, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-curator');
+      // two pedestals with NO labels; confused visitors guess silly things!
+      for (const x of [200, 440]) {
+        cut(ctx, rectP(x - 50, 324, 100, 132), K.wood, { margin: 2 });
+        cut(ctx, rectP(x - 56, 314, 112, 12), K.woodD, { margin: 1.5 });
+      }
+      // bone on left, fossil on right
+      cut(ctx, polyP([[168, 298], [184, 262], [218, 252], [234, 272], [222, 284], [192, 280], [180, 304]]), '#efe9d8', { margin: 1.5 });
+      cut(ctx, ellP(440, 294, 34, 18), '#7a756b', { margin: 1.5 });
+      S.person(ctx, 'folk:0', 110, 456, { face: 1, arm: -2.2 + Math.sin(t * 4) * 0.15 });
+      S.person(ctx, 'folk:2', 536, 456, { face: -1, arm: -2.1 + Math.cos(t * 4) * 0.15 });
+      // funny thought bubbles: GIANT BANANA? / OLD PANCAKE?
+      if (t > 0.6) {
+        balloon(ctx, 185, 118, 220, 108, 125, 240, true);
+        words(ctx, 'A GIANT', 185, 108, 20, { caps: true, c: K.red });
+        words(ctx, 'BANANA?!', 185, 138, 24, { caps: true, c: K.red });
+      }
+      if (t > 1.8) {
+        balloon(ctx, 455, 118, 220, 108, 515, 240, true);
+        words(ctx, 'AN OLD', 455, 108, 20, { caps: true, c: K.red });
+        words(ctx, 'PANCAKE?!', 455, 138, 24, { caps: true, c: K.red });
+      }
+      comicPop(ctx, '?!', 320, 210, t, 2.4, 5.0, { size: 42, rot: 0.08 });
+    },
+  },
+  labBook: {
+    len: 4.8, still: 4.2, tint: 'amber', say: 'Catalogue Book. Number 42: Whale Bone, Bay of Fundy, 1888.',
+    draw(ctx, t) {
+      cached(ctx, 'table', tabletop);
+      cut(ctx, rectP(82, 54, 476, 372), '#4e2b20', { margin: 3 });
+      cut(ctx, rectP(98, 66, 220, 348), K.sheet, { margin: 0, line: 1.2, shadow: false, cel: false });
+      cut(ctx, rectP(322, 66, 220, 348), K.sheet, { margin: 0, line: 1.2, shadow: false, cel: false });
+      words(ctx, 'CATALOGUE', 208, 108, 22, { caps: true, c: K.red });
+      words(ctx, '#42 · WHALE BONE', 208, 168, 17, { caps: true });
+      words(ctx, 'Bay of Fundy, 1888', 208, 198, 18, { c: '#2f6a40' });
+      words(ctx, '#43 · FERN FOSSIL', 208, 258, 17, { caps: true });
+      words(ctx, 'Saint John, 1865', 208, 288, 18, { c: '#2f6a40' });
+      words(ctx, '#44 · HARBOUR KEY', 208, 348, 17, { caps: true });
+      // right page: fresh label being written
+      cut(ctx, rectP(350, 140, 166, 128), '#fbf7ec', { margin: 2, line: 2, cel: false });
+      words(ctx, 'NEW LABEL', 433, 172, 15, { caps: true, c: K.red });
+      writeIn(ctx, 'Whale Bone', 433, 212, 22, seg(t, 0.8, 2.0));
+      writeIn(ctx, 'Bay of Fundy, 1888', 433, 244, 17, seg(t, 2.0, 3.2));
+      if (t > 3.2) comicPop(ctx, 'FOUND IT!', 433, 336, t, 3.2, 4.8, { size: 26, c: '#2f6a40', rot: -0.06 });
+    },
+  },
+  labFixed: {
+    len: 5.0, still: 3.4, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-curator');
+      const xs = [160, 320, 480];
+      const ax = lerp(60, 560, ease(seg(t, 0.2, 3.0)));
+      xs.forEach((x, i) => {
+        cut(ctx, rectP(x - 48, 320, 96, 136), K.wood, { margin: 2 });
+        cut(ctx, rectP(x - 54, 310, 108, 12), K.woodD, { margin: 1.5 });
+        if (ax >= x - 10) {
+          cut(ctx, rectP(x - 38, 342, 76, 36), K.sheet, { margin: 1.5, cel: false });
+          words(ctx, ['WHALE BONE', 'FERN FOSSIL', 'OLD KEY'][i], x, 364, 10, { caps: true, c: '#2f6a40' });
+        }
+      });
+      S.archivist(ctx, ax, 456, { s: 0.92, face: 1, walking: t < 3.0, walk: t * 14, arm: -1.4 });
+      if (t < 3.0) dust(ctx, ax - 30, 450, t);
+      if (t > 3.1) {
+        S.person(ctx, 'folk:0', 96, 456, { face: 1, arm: -2.4 + Math.sin(t * 10) * 0.25 });
+        comicPop(ctx, 'BRAVO!', 320, 120, t, 3.2, 5.0, { size: 38, c: '#2f6a40', rot: -0.04 });
+      }
+      if (t > 4.1) iris(ctx, 320, 240, lerp(440, 0, ease(seg(t, 4.1, 4.9))));
+    },
+  },
+
+  // ======================= The Great Paper Avalanche
+  avaDump: {
+    len: 4.8, still: 3.6, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-mine');
+      // desk on right with a growing mountain of messy paper
+      cut(ctx, rectP(270, 340, 290, 116), K.wood, { margin: 2.5 });
+      const count = Math.min(18, Math.floor(t * 4.5) + 3);
+      const r = rnd(77);
+      for (let i = 0; i < count; i++) {
+        const px = 310 + r() * 210, py = 334 - i * 11 - r() * 8;
+        ctx.save(); ctx.translate(px, py); ctx.rotate((r() - 0.5) * 0.8);
+        cut(ctx, rectP(-32, -20, 64, 40), K.sheet, { margin: 1, line: 1.2, cel: false });
+        ctx.restore();
+      }
+      // Dudley tossing papers over his shoulder without looking!
+      const toss = (t * 1.4) % 1;
+      S.person(ctx, 'dudley', 156, 456, { s: 1.05, face: 1, arm: lerp(-0.4, -2.6, Math.sin(toss * Math.PI)) });
+      const fx = lerp(190, 400, toss), fy = lerp(290, 150, Math.sin(toss * Math.PI));
+      ctx.save(); ctx.translate(fx, fy); ctx.rotate(toss * 6);
+      cut(ctx, rectP(-26, -16, 52, 32), K.sheet, { margin: 1.2, cel: false });
+      ctx.restore();
+      iris(ctx, 320, 240, lerp(40, 520, ease(seg(t, 0, 0.7))));
+    },
+  },
+  avaMayor: {
+    len: 4.2, still: 2.8, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-mine');
+      // giant paper mountain looming on right
+      cut(ctx, rectP(340, 344, 240, 112), K.wood, { margin: 2 });
+      const r = rnd(77);
+      for (let i = 0; i < 18; i++) {
+        const px = 380 + r() * 170, py = 338 - i * 11;
+        ctx.save(); ctx.translate(px, py); ctx.rotate((r() - 0.5) * 0.7);
+        cut(ctx, rectP(-34, -20, 68, 40), K.sheet, { margin: 1, line: 1.2, cel: false });
+        ctx.restore();
+      }
+      const w = walkTo(t, 0.1, 1.4, -40, 150);
+      S.person(ctx, 'bluster', w.x, 456, { s: 1.08, face: 1, walking: w.walking, walk: w.walk * 2, arm: -2.2 + Math.sin(t * 10) * 0.25 });
+      if (t < 1.4) dust(ctx, w.x - 30, 450, t);
+      S.person(ctx, 'dudley', 286, 456, { s: 1.0, face: -1, arm: -1.4 });
+      comicPop(ctx, 'BRIDGE MAP!', 210, 130, t, 1.2, 4.2, { size: 30, rot: -0.06 });
+    },
+  },
+  avaCrash: {
+    len: 4.8, still: 3.4, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      ctx.save();
+      shake(ctx, t, 0.8, 2.2, 14);
+      S.backdrop(ctx, 'office-mine');
+      const fall = ease(seg(t, 0.8, 2.0));
+      // Mayor and Dudley get buried up to their hats!
+      S.person(ctx, 'bluster', 200, lerp(456, 540, fall), { s: 1.05, face: 1, arm: -2.5 });
+      S.person(ctx, 'dudley', 360, lerp(456, 540, fall), { s: 1.0, face: -1, arm: -2.5 });
+      const r = rnd(91);
+      for (let i = 0; i < 34; i++) {
+        const x0 = 360 + r() * 200, y0 = 120 + r() * 210;
+        const x1 = 70 + r() * 500, y1 = 270 + r() * 190;
+        ctx.save(); ctx.translate(lerp(x0, x1, fall), lerp(y0, y1, fall)); ctx.rotate(r() * 6 + fall * 3);
+        cut(ctx, rectP(-36, -24, 72, 48), K.sheet, { margin: 1.2, line: 1.2, cel: false });
+        ctx.restore();
+      }
+      if (t > 0.9) comicPop(ctx, 'CRASH!!', 320, 124, t, 0.9, 4.8, { size: 46, rot: 0.08 });
+      ctx.restore();
+    },
+  },
+  avaSort: {
+    len: 4.8, still: 3.2, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-mine');
+      const openKey = ['A', 'H', 'P', 'H'][Math.floor(t * 2) % 4];
+      drawerCab(ctx, 300, 456, { [openKey]: 0.9 });
+      // fast-motion Archivist zipping back and forth sorting papers into A-Z!
+      const zip = 180 + Math.sin(t * 7) * 90;
+      S.archivist(ctx, zip, 456, { s: 0.95, face: Math.cos(t * 7) >= 0 ? 1 : -1, walking: true, walk: t * 18, arm: -1.8 });
+      dust(ctx, zip, 450, t * 1.6);
+      // flying neat papers zooming into cabinet
+      for (let i = 0; i < 3; i++) {
+        const u = (t * 1.8 + i / 3) % 1;
+        ctx.save(); ctx.translate(lerp(zip + 20, 390, u), lerp(280, 220 + i * 40, u)); ctx.rotate(u * 3);
+        cut(ctx, rectP(-22, -14, 44, 28), K.sheet, { margin: 1, cel: false });
+        ctx.restore();
+      }
+      comicPop(ctx, 'A TO Z!', 150, 118, t, 0.6, 4.8, { size: 32, c: '#2f6a40', rot: -0.07 });
+    },
+  },
+  avaSave: {
+    len: 5.0, still: 3.0, tint: 'amber', stage: true,
+    draw(ctx, t) {
+      S.backdrop(ctx, 'office-mine');
+      drawerCab(ctx, 326, 456, { H: ease(seg(t, 0.2, 1.0)) });
+      S.archivist(ctx, 250, 456, { s: 0.95, face: -1, arm: -1.3 });
+      S.person(ctx, 'bluster', 120, 456, { s: 1.06, face: 1, arm: -1.6 + Math.sin(t * 8) * 0.2, bob: Math.abs(Math.sin(t * 6)) * 5 });
+      // glowing map handed over
+      const u = ease(seg(t, 0.9, 2.0));
+      ctx.save(); ctx.translate(lerp(360, 186, u), lerp(250, 278, u));
+      cut(ctx, rectP(-36, -24, 72, 48), '#efe2c2', { margin: 2, cel: false });
+      words(ctx, 'HILL MAP', 0, 5, 11, { caps: true, c: '#2f6a40' });
+      ctx.restore();
+      if (t > 1.6) comicPop(ctx, 'SAVED!', 210, 114, t, 1.6, 5.0, { size: 38, c: '#2f6a40', rot: -0.05 });
+      if (t > 4.1) iris(ctx, 220, 260, lerp(440, 0, ease(seg(t, 4.1, 4.9))));
     },
   },
 };

@@ -821,18 +821,44 @@ body.at-title .hud,body.at-title .obj,body.at-title .prompt,body.at-title .menub
 .book-glue{white-space:nowrap}
 .bookroom button.hear-sentence{display:inline-grid;place-items:center;width:34px;height:34px;margin-inline:0 10px;border:1.5px solid currentColor;border-radius:50%;color:#60451f;background:#fff5da;font:15px/1 sans-serif;vertical-align:.2em}
 .bookroom .hear-sentence:is(:hover,:focus-visible){background:#ffe3a0}
-/* the shelf: the three covers, to pick one */
-.book-shelf{flex:1;min-height:0;width:min(100%,1180px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+/* the shelf: the five covers, to pick one, plus Miss Lyle's Reading Card progress */
+.book-shelf{flex:1;min-height:0;width:min(100%,1180px);display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:8px}
+.book-shelf-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
 .book-shelf-note{margin:0;font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:22px;color:#efe3c4}
-.book-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-content:start}
-.bookroom button.book-tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 10px 14px;background:#f4ecd8;color:var(--ink);
-  border:10px solid #6e2b22;outline-offset:3px;border-radius:6px;box-shadow:6px 7px 0 rgba(0,0,0,.5);transition:transform .12s}
+.book-shelf-prog{font-family:var(--f-type);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#151820;background:#e6c478;border:2px solid #151820;padding:4px 10px;border-radius:4px;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.book-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;align-content:start}
+.bookroom button.book-tile{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 10px 14px;background:#f4ecd8;color:var(--ink);
+  border:9px solid #6e2b22;outline-offset:3px;border-radius:6px;box-shadow:6px 7px 0 rgba(0,0,0,.5);transition:transform .12s}
 .bookroom button.book-tile:nth-child(2){border-color:#2f4f6b}
 .bookroom button.book-tile:nth-child(3){border-color:#4f6b3a}
+.bookroom button.book-tile:nth-child(4){border-color:#7a4a24}
+.bookroom button.book-tile:nth-child(5){border-color:#5b3556}
 .bookroom button.book-tile:is(:hover,:focus-visible){transform:translateY(-4px)}
 .book-tile-pic{display:block;width:100%;aspect-ratio:640/440;border:1.5px solid rgba(21,24,32,.35)}
-.book-tile-title{font-family:"IM Fell English",var(--f-read);font-size:24px;line-height:1.15}
-.book-tile-by{font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:17px;color:var(--soft)}
+.book-tile-title{font-family:"IM Fell English",var(--f-read);font-size:22px;line-height:1.15}
+.book-tile-by{font-family:"IM Fell English",var(--f-read);font-style:italic;font-size:15px;color:var(--soft)}
+.book-stamp{position:absolute;top:16px;right:16px;background:#2f6a40;color:#f8f3e6;font-family:var(--f-type);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 8px;border:2px solid #f8f3e6;border-radius:4px;box-shadow:2px 2px 0 rgba(0,0,0,.45);transform:rotate(-5deg)}
+.book-stamp[hidden]{display:none}
+.book-done-note{margin:2px 0 0;font-family:var(--f-type);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#2f6a40;font-weight:700}
+
+/* back-of-book practice sheet */
+.book-spread.on-sheet .bpage.words{background:repeating-linear-gradient(to bottom,#f4ecd8 0 31px,rgba(63,107,139,.14) 31px 32px)}
+.sheet-head{font-family:var(--f-type);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a2e26;border-bottom:2px solid rgba(122,46,38,.35);padding-bottom:4px}
+.sheet-ask{margin:4px 0 6px;font-family:"IM Fell English",var(--f-read);font-size:clamp(20px,2.1vw,25px);line-height:1.35}
+.sheet-opts{display:flex;flex-direction:column;gap:9px}
+.bookroom button.sheet-opt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;background:#fbf7ec;color:var(--ink);
+  border:2px solid #2a241c;border-radius:5px;box-shadow:3px 3px 0 rgba(0,0,0,.25);font-family:var(--f-read);font-size:17px;line-height:1.25}
+.bookroom button.sheet-opt:hover{background:#fff4d2}
+.sheet-let{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#e6d9b8;border:1.5px solid #2a241c;font-family:var(--f-type);font-size:14px;font-weight:700}
+.bookroom button.sheet-opt.right{background:#dff0e0;border-color:#2f6a40}
+.bookroom button.sheet-opt.right .sheet-let{background:#2f6a40;color:#fbf7ec;border-color:#2f6a40}
+.bookroom button.sheet-opt.wrong{background:#f7e2dd;border-color:#a8432f;opacity:.78}
+.sheet-fb{margin:6px 0 0;padding:9px 12px;border-radius:5px;font-size:16px;line-height:1.35;border:1.5px solid}
+.sheet-fb.ok{background:#e3f3e4;border-color:#2f6a40;color:#1b4527}
+.sheet-fb.no{background:#fcebe4;border-color:#a8432f;color:#6e2518}
+.sheet-stamp-win{margin-top:6px;padding:8px 12px;background:#d1a14b;color:#151820;border:2px solid #151820;border-radius:5px;font-family:var(--f-type);font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+
 @media (prefers-reduced-motion:reduce){.bookroom button.book-tile{transition:none}}
 /* a narrow or short screen: the picture above the words */
 @media (max-width:860px),(max-aspect-ratio:1/1){
